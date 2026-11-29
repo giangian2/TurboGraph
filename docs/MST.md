@@ -1,6 +1,6 @@
 # Minimum spanning forest: Kruskal variants
 
-Six Kruskal variants live in `src/traversal.c`. They take the edges of an
+Six Kruskal variants live in `src/mst.c` (API in `include/Mst.h`). They take the edges of an
 undirected graph, each once, as one of two types (`include/Graph.h`):
 
 - `EdgeList`: the edges in any order;
@@ -596,7 +596,7 @@ below.
 K-best, quick star, lazy quicksort, full sort) on graphs of 10M - 151M
 edges, read straight into a `StarEdgeList` from the binary format (no
 adjacency structure, so 151M edges fit in 15 GB). `BIGFLAGS` is
-compiled into `src/traversal.c`, so both can run at the same target
+compiled into `src/mst.c` and `src/mst_parallel.c`, so both can run at the same target
 (`FS_TARGET` for filter, `FKB_TARGET` and `KB_K` for the hybrid):
 
 ```sh

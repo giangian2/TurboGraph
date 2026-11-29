@@ -194,7 +194,6 @@ over the four sample graphs, in both STAR and LIST).
 - DFS gains little from inlining: its iterators must live in the stack
   frames, in memory. A smaller CSR frame of vertex, cursor and end is
   planned.
-- `graph_mst_prim()` is declared but not yet implemented.
 - `graph_convert()` between representations is not implemented yet.
 
 ## Roadmap
@@ -269,13 +268,16 @@ large graphs often matter more.
 ## Project layout
 
 ```
-include/     public API: Graph.h, Traversal.h, Sorting.h, Importer.h, Export.h,
-             Stack.h, Queue.h, DHeap.h, FibHeap.h, UnionFInd.h, hashmap.h
+include/     public API: Graph.h, Traversal.h, Mst.h, MstParallel.h, Sorting.h,
+             Importer.h, Export.h, Stack.h, Queue.h, DHeap.h, FibHeap.h, UnionFInd.h, hashmap.h
 src/         library sources, private headers and the demo:
                internal.h   shared by every representation (iterator signatures)
                star.h       CSR internals: block accessors, inline iterators
                *_impl.c     the three representations
-               traversal.c  BFS, DFS, components, Kruskal
+               traversal.c  BFS, DFS, components
+               mst.c        Kruskal variants (filter, K-best, hybrid) and Prim
+               mst_parallel.c  parallel Borůvka and parallel hybrid (pthreads)
+               mst_internal.h  K-best and filter pieces shared by the two
                main.c       demo, not part of the library
 cuda/        optional CUDA add-on: GPU Boruvka, its benchmark, the V1 prototype
 tools/       profile.sh, cgdiff.c

@@ -2,7 +2,7 @@
 
 An optional add-on: the C11 engine does not depend on it and the top-level
 `Makefile` does not build it. It holds a CUDA minimum spanning forest and the
-benchmark that compares it with the Kruskal variants of `src/traversal.c`.
+benchmark that compares it with the Kruskal variants of `src/mst.c`.
 
 | file | what |
 |---|---|
