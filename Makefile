@@ -11,7 +11,7 @@ OPT     ?= -O0
 #   make            LOG_DEBUG/LOG_ERROR compile to nothing
 #   make DEBUG=1    -DDEBUG, every LOG_DEBUG/LOG_ERROR prints to stderr
 DEBUG   ?= 0
-CFLAGS  = -std=c11 -Wall -Wextra -g -Iinclude $(OPT)
+CFLAGS  = -std=c11 -Wall -Wextra -g -pthread -Iinclude $(OPT)
 ifeq ($(DEBUG),1)
 CFLAGS += -DDEBUG
 endif
@@ -19,7 +19,7 @@ endif
 # library sources (main.c is NOT part of the library)
 # DHeap.h, FibHeap.h, AVL.h, UnionFInd.h, Sorting.h and hashmap.h are single headers: nothing to compile
 SRC = src/graph.c src/list.c src/star_impl.c src/matrix_impl.c src/queue.c src/stack.c \
-      src/importer.c src/traversal.c src/export.c
+      src/importer.c src/traversal.c src/mst.c src/mst_parallel.c src/export.c
 HDR = $(wildcard include/*.h) $(wildcard src/*.h)
 OBJ = $(SRC:src/%.c=build/%.o)
 LIB = bin/libgraph.a
@@ -113,7 +113,8 @@ bin/gen_mst_bin: tools/gen_mst_bin.c bench/jaccard.h $(HDR) | bin
 # --- big MST bench ----------------------------------------------------------
 # Filter-Kruskal, hybrid and K-best on graphs of 10M - 120M edges (see
 # bench/mst_big.c; tools/fetch_mst_graphs.sh big fetches and generates them).
-# BIGFLAGS is compiled into src/traversal.c, so the bench is always relinked:
+# BIGFLAGS is compiled into src/mst.c and src/mst_parallel.c, so the bench is
+# always relinked:
 #
 #   make big                                              defaults
 #   make big BIG="orkut 5"                                one graph, best of 5
@@ -123,8 +124,9 @@ BIGFLAGS ?=
 
 big:
 	$(MAKE) --no-print-directory OPT=-O2 $(LIB)
-	$(CC) -std=c11 -Wall -Wextra -g -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
-		bench/mst_big.c src/traversal.c $(filter-out build/traversal.o,$(OBJ)) -lm -o bin/mst_big
+	$(CC) -std=c11 -Wall -Wextra -g -pthread -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
+		bench/mst_big.c src/mst.c src/mst_parallel.c \
+		$(filter-out build/mst.o build/mst_parallel.o,$(OBJ)) -lm -o bin/mst_big
 	bin/mst_big $(BIG)
 
 clean:

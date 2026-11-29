@@ -1,10 +1,11 @@
 /*
- * Filter-Kruskal against its K-best variants, and the other CPU variants
- * (lazy star quicksort, lazy quicksort, full sort), on large clustered and
- * hub-dominated graphs.
+ * Filter-Kruskal against its K-best variants, the other CPU variants
+ * (lazy star quicksort, lazy quicksort, full sort) and Prim with a d-ary heap
+ * (on a CSR given for free) and the parallel hybrid (MST_THREADS threads), on large
+ * clustered and hub-dominated graphs.
  *
- *   make big                                   every graph found, best of 3
- *   make big BIG="orkut 5"                     only the names containing orkut, best of 5
+ *   make big                                   every graph found, median of 3
+ *   make big BIG="orkut 5"                     only the names containing orkut, median of 5
  *   make big BIGFLAGS="-DFS_TARGET=8 -DFKB_TARGET=8 -DKB_K=8"
  *   make big BIG="grid 5 filter,hybrid"        the grid, without K-best
  *
@@ -26,13 +27,16 @@
  * The forests are checked against each other (size and weight), not against
  * a full sort: three independent algorithms agreeing is the check.
  */
-#define _POSIX_C_SOURCE 200809L /* clock_gettime, strdup and dirent under -std=c11 */
+#define _POSIX_C_SOURCE 200809L /* clock_gettime, strdup, dirent and getenv under -std=c11 */
 #include "../include/Graph.h"
-#include "../include/Traversal.h"
+#include "../include/Mst.h"
+#include "../include/MstParallel.h"
 #include "jaccard.h"
 #include <dirent.h>
 #include <math.h>
 #include <time.h>
+
+#define MAX_RUNS 64
 
 #ifndef BIGFLAGS
 #define BIGFLAGS ""
@@ -68,6 +72,32 @@ static GraphEdge* run_kruskal(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_kruskal(g, star_as_edge_list(l), s);
 }
 
+/* Prim needs an adjacency: the CSR of the graph being measured, built by
+ * run_graph outside the timer (the Kruskal variants get their edge list for
+ * free as well) */
+static const Graph* prim_csr;
+
+static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
+{
+    (void)g, (void)l;
+    return graph_mst_prim(prim_csr, s);
+}
+
+/* The parallel hybrid: MST_THREADS threads from the environment, the
+ * library default (FKB_THREADS) when unset */
+static GraphEdge* run_parallel(const Graph* g, StarEdgeList l, int* s)
+{
+    const char* env = getenv("MST_THREADS");
+    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, env ? atoi(env) : 0);
+}
+
+/* Parallel Borůvka, the baseline of the parallel hybrid, same threads */
+static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
+{
+    const char* env = getenv("MST_THREADS");
+    return graph_mst_boruvka_parallel(g, l, s, env ? atoi(env) : 0);
+}
+
 static const struct
 {
     const char* name;
@@ -79,6 +109,9 @@ static const struct
     {"q-star", graph_mst_quick_star_kruskal},
     {"quick", run_quick},
     {"kruskal", run_kruskal},
+    {"prim", run_prim},
+    {"parallel", run_parallel},
+    {"boruvka", run_boruvka},
 };
 enum
 {
@@ -90,6 +123,12 @@ static double now_ms(void)
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (double)t.tv_sec * 1e3 + (double)t.tv_nsec / 1e6;
+}
+
+static int cmp_double(const void* a, const void* b)
+{
+    double x = *(const double*)a, y = *(const double*)b;
+    return (x > y) - (x < y);
 }
 
 static int cmp_int_desc(const void* a, const void* b)
@@ -170,10 +209,30 @@ static int run_graph(const char* name, const char* path, const char* what, int r
     double top, es2;
     star_stats(e, m, n, &top, &es2);
 
-    double best[N_VARIANTS], w[N_VARIANTS];
+    // PRIM READS A CSR: BUILT ONCE, OUTSIDE THE TIMER, ITS COST PRINTED APART
+    Graph* csr   = NULL;
+    int    prim  = -1;
+    for (int v = 0; v < N_VARIANTS; v++)
+        if (VARIANTS[v].fn == run_prim)
+            prim = v;
+    if (mask >> prim & 1)
+    {
+        double tc = now_ms();
+        csr       = graph_from_edges(n, false, e, m, GRAPH_STAR);
+        if (!csr)
+        {
+            fprintf(stderr, "out of memory building the CSR for Prim\n");
+            exit(1);
+        }
+        prim_csr = csr;
+        printf("  CSR for prim built in %.0f ms (not in its time)\n", now_ms() - tc);
+    }
+
+    // EVERY RUN IS KEPT: THE MEDIAN IS REPORTED, MIN AND MAX SHOW THE SPREAD
+    double times[N_VARIANTS][MAX_RUNS], best[N_VARIANTS], w[N_VARIANTS];
     int    size[N_VARIANTS];
     for (int v = 0; v < N_VARIANTS; v++)
-        best[v] = 1e30, w[v] = 0, size[v] = 0;
+        best[v] = 0, w[v] = 0, size[v] = 0;
     for (int r = 0; r < runs; r++)
         for (int v = 0; v < N_VARIANTS; v++)
         {
@@ -183,10 +242,20 @@ static int run_graph(const char* name, const char* path, const char* what, int r
             double     t   = now_ms();
             GraphEdge* mst = VARIANTS[v].fn(g, (StarEdgeList){work, m}, &size[v]);
             t              = now_ms() - t;
-            if (t < best[v])
-                best[v] = t;
+            times[v][r] = t;
             w[v] = mst ? weight_of(mst, size[v]) : -1;
             free(mst);
+        }
+
+    double lo[N_VARIANTS], hi[N_VARIANTS];
+    for (int v = 0; v < N_VARIANTS; v++)
+        if (mask >> v & 1)
+        {
+            qsort(times[v], (size_t)runs, sizeof(double), cmp_double);
+            lo[v]   = times[v][0];
+            hi[v]   = times[v][runs - 1];
+            best[v] = runs % 2 ? times[v][runs / 2]
+                               : (times[v][runs / 2 - 1] + times[v][runs / 2]) / 2;
         }
 
     int bad = 0, ref = -1;
@@ -199,10 +268,12 @@ static int run_graph(const char* name, const char* path, const char* what, int r
             ref = v;
         bool ok = size[v] == size[ref] && fabs(w[v] - w[ref]) <= 1e-9 * fabs(w[ref]);
         bad += !ok;
-        printf("%s %.1f%s   ", VARIANTS[v].name, best[v], ok ? "" : " (!)");
+        printf("%s %.1f [%.0f-%.0f]%s   ", VARIANTS[v].name, best[v], lo[v], hi[v], ok ? "" : " (!)");
     }
     if ((mask & 3) == 3)
         printf("| hybrid vs filter: %.2fx", best[0] / best[1]);
+    if ((mask & 2) && (mask >> prim & 1))
+        printf("  prim vs hybrid: %.2fx", best[prim] / best[1]);
     printf("\n");
     // name, avg degree, top 1% share, E[s^2]/E[s], then the time of each variant (-1 = not run)
     printf("RESULT %s %.1f %.1f %.0f", name, 2.0 * (double)m / n, top, es2);
@@ -213,6 +284,8 @@ static int run_graph(const char* name, const char* path, const char* what, int r
 
     free(work), free(e);
     graph_free(g);
+    if (csr)
+        graph_free(csr);
     return bad;
 }
 
@@ -228,10 +301,12 @@ int main(int argc, char** argv)
     unsigned    mask   = 0;
     if (runs < 1)
         runs = 1;
+    if (runs > MAX_RUNS)
+        runs = MAX_RUNS;
     for (int v = 0; v < N_VARIANTS; v++) // comma separated names, all by default
         if (argc <= 3 || strstr(argv[3], VARIANTS[v].name))
             mask |= 1u << v;
-    printf("best of %d, times in ms, build flags: \"%s\"\n", runs, BIGFLAGS);
+    printf("median of %d [min-max], times in ms, build flags: \"%s\"\n", runs, BIGFLAGS);
 
     int bad = 0;
     for (size_t i = 0; i < sizeof GRAPHS / sizeof GRAPHS[0]; i++)

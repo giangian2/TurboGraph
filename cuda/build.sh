@@ -18,5 +18,5 @@ fi
 nvcc -O3 -arch="$ARCH" -Xcompiler -fPIC -shared -o build/libboruvka_cuda.so cuda/boruvka.cu
 
 gcc -std=gnu11 -O2 -Iinclude cuda/bench_mst.c src/graph.c src/list.c src/star_impl.c src/matrix_impl.c \
-    src/queue.c src/stack.c src/importer.c src/traversal.c src/export.c -lm -ldl -o bin/bench_mst
+    src/queue.c src/stack.c src/importer.c src/traversal.c src/mst.c src/mst_parallel.c src/export.c -pthread -lm -ldl -o bin/bench_mst
 echo "built build/libboruvka_cuda.so ($ARCH) and bin/bench_mst"

@@ -1,5 +1,5 @@
 /*
- * MST suite: every CPU Kruskal variant on graphs with precise, named
+ * MST suite: every CPU Kruskal variant, and Prim with a d-ary heap, on graphs with precise, named
  * characteristics, each result checked against the full-sort Kruskal
  * (forest size and weight).
  *
@@ -35,7 +35,8 @@
 #define _POSIX_C_SOURCE 199309L /* clock_gettime under -std=c11 */
 #include "../include/Graph.h"
 #include "../include/Importer.h"
-#include "../include/Traversal.h"
+#include "../include/Mst.h"
+#include "../include/MstParallel.h"
 #include "jaccard.h"
 #include <math.h>
 #include <stdint.h>
@@ -325,6 +326,26 @@ static GraphEdge* run_quick(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_quick_kruskal(g, star_as_edge_list(l), s);
 }
 
+/* Prim reads the adjacency of g (every case is a GRAPH_STAR graph), given
+ * for free */
+static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
+{
+    (void)l;
+    return graph_mst_prim(g, s);
+}
+
+/* The parallel hybrid at the library default number of threads */
+static GraphEdge* run_parallel(const Graph* g, StarEdgeList l, int* s)
+{
+    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, 0);
+}
+
+/* Parallel Borůvka, the baseline of the parallel hybrid, same threads */
+static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
+{
+    return graph_mst_boruvka_parallel(g, l, s, 0);
+}
+
 static const struct
 {
     const char* name;
@@ -336,6 +357,9 @@ static const struct
     {"filter", graph_mst_filter_star_kruskal},
     {"kbest", graph_mst_kbest_star_kruskal},
     {"hybrid", graph_mst_filter_kbest_kruskal},
+    {"prim", run_prim},
+    {"parallel", run_parallel},
+    {"boruvka", run_boruvka},
 };
 enum
 {

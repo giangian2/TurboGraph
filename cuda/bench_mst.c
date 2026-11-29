@@ -16,7 +16,7 @@
 #include "../include/Generator.h"
 #include "../include/Graph.h"
 #include "../include/Importer.h"
-#include "../include/Traversal.h"
+#include "../include/Mst.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
