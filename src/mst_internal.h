@@ -71,6 +71,7 @@ static inline uint64_t xorshift64(uint64_t* state)
 
 /* Called once per round: out of line in mst.c */
 kbest_star* kb_alloc(int n);
+void        kb_free(kbest_star* stars);
 void        kb_heapify(kbest_head* heap, size_t size);
 void        kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
                      int* union_find, int n, GraphEdge* MST, int* mst_size);

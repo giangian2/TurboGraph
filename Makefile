@@ -11,7 +11,16 @@ OPT     ?= -O0
 #   make            LOG_DEBUG/LOG_ERROR compile to nothing
 #   make DEBUG=1    -DDEBUG, every LOG_DEBUG/LOG_ERROR prints to stderr
 DEBUG   ?= 0
-CFLAGS  = -std=c11 -Wall -Wextra -g -pthread -Iinclude $(OPT)
+
+# Threads of src/mst_parallel.c: pthreads, except on Windows where it calls
+# the Win32 API directly (CreateThread) and needs no flag
+ifeq ($(OS),Windows_NT)
+THREADS =
+else
+THREADS = -pthread
+endif
+
+CFLAGS  = -std=c11 -Wall -Wextra -g $(THREADS) -Iinclude $(OPT)
 ifeq ($(DEBUG),1)
 CFLAGS += -DDEBUG
 endif
@@ -124,7 +133,7 @@ BIGFLAGS ?=
 
 big:
 	$(MAKE) --no-print-directory OPT=-O2 $(LIB)
-	$(CC) -std=c11 -Wall -Wextra -g -pthread -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
+	$(CC) -std=c11 -Wall -Wextra -g $(THREADS) -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
 		bench/mst_big.c src/mst.c src/mst_parallel.c \
 		$(filter-out build/mst.o build/mst_parallel.o,$(OBJ)) -lm -o bin/mst_big
 	bin/mst_big $(BIG)

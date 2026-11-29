@@ -265,7 +265,21 @@ kbest_star* kb_alloc(int n)
 
     // aligned_alloc WANTS A SIZE MULTIPLE OF THE ALIGNMENT
     bytes = (bytes + 63) & ~(size_t)63;
+#ifdef _WIN32
+    return (kbest_star*)_aligned_malloc(bytes, 64); // NO aligned_alloc IN THE WINDOWS CRT
+#else
     return (kbest_star*)aligned_alloc(64, bytes);
+#endif
+}
+
+/* Frees the blocks of kb_alloc: on Windows they need _aligned_free */
+void kb_free(kbest_star* stars)
+{
+#ifdef _WIN32
+    _aligned_free(stars);
+#else
+    free(stars);
+#endif
 }
 
 /*
@@ -388,7 +402,7 @@ GraphEdge* graph_mst_kbest_star_kruskal(const Graph* g, StarEdgeList list, int* 
 cleanup:
     if (union_find != NULL)
         uf_free(union_find);
-    free(stars);
+    kb_free(stars);
     free(heap);
     return MST;
 }
@@ -823,7 +837,7 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
 cleanup:
     if (union_find != NULL)
         uf_free(union_find);
-    free(stars);
+    kb_free(stars);
     free(init);
     free(light);
     return MST;

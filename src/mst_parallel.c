@@ -5,12 +5,21 @@
 #include "mst_internal.h"
 #include <limits.h>
 #include <math.h>
-#include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Threads: pthreads on POSIX, the native Win32 API on Windows (CreateThread
+ * and WaitForSingleObject), behind the same two calls of parallel_run */
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
 
 /****************************************************************************************** */
 /*                                  PARALLEL HYBRID (pthreads)                              */
@@ -41,8 +50,8 @@
  * Before the rounds, FKB_SEED_ROUNDS rounds of the parallel Borůvka below
  * on the same slices: they leave them without internal edges.
  *
- * Only pthreads: parallel_run starts threads - 1 threads and runs share 0
- * on the caller. A few phases per round, so starting threads costs microseconds
+ * parallel_run starts threads - 1 threads (pthreads, or Win32 threads on
+ * Windows) and runs share 0 on the caller. A few phases per round, so starting threads costs microseconds
  * against passes of milliseconds.
  */
 
@@ -84,12 +93,56 @@ typedef struct
     int             n;
 } parallel_state;
 
-/* The argument of one thread: the context shared by all threads, and t */
+/* The argument of one thread: the context shared by all threads, t, and
+ * the phase it runs (the Win32 entry point has no room for it) */
 typedef struct
 {
     void* ctx;
     int   t;
+    void* (*fn)(void*);
 } parallel_task;
+
+#ifdef _WIN32
+
+typedef HANDLE parallel_thread;
+
+/* Win32 wants DWORD WINAPI fn(LPVOID): the phase is called from here */
+static DWORD WINAPI parallel_thread_main(LPVOID arg)
+{
+    parallel_task* task = (parallel_task*)arg;
+    task->fn(task);
+    return 0;
+}
+
+/* true when the thread started */
+static bool parallel_thread_start(parallel_thread* th, parallel_task* task)
+{
+    *th = CreateThread(NULL, 0, parallel_thread_main, task, 0, NULL);
+    return *th != NULL;
+}
+
+static void parallel_thread_join(parallel_thread th)
+{
+    WaitForSingleObject(th, INFINITE);
+    CloseHandle(th);
+}
+
+#else
+
+typedef pthread_t parallel_thread;
+
+/* true when the thread started */
+static bool parallel_thread_start(parallel_thread* th, parallel_task* task)
+{
+    return pthread_create(th, NULL, task->fn, task) == 0;
+}
+
+static void parallel_thread_join(parallel_thread th)
+{
+    pthread_join(th, NULL);
+}
+
+#endif
 
 /*
  * fn on `threads` threads, each with its own parallel_task, t = 0 on the
@@ -99,18 +152,18 @@ typedef struct
  */
 static void parallel_run(void* (*fn)(void*), void* ctx, int threads)
 {
-    pthread_t     tid[PARALLEL_MAX_THREADS];
-    parallel_task task[PARALLEL_MAX_THREADS];
-    bool          started[PARALLEL_MAX_THREADS];
+    parallel_thread tid[PARALLEL_MAX_THREADS];
+    parallel_task   task[PARALLEL_MAX_THREADS];
+    bool            started[PARALLEL_MAX_THREADS];
 
     for (int t = 0; t < threads; t++)
     {
-        task[t] = (parallel_task){ctx, t};
+        task[t] = (parallel_task){ctx, t, fn};
     }
 
     for (int t = 1; t < threads; t++)
     {
-        started[t] = pthread_create(&tid[t], NULL, fn, &task[t]) == 0;
+        started[t] = parallel_thread_start(&tid[t], &task[t]);
     }
 
     fn(&task[0]);
@@ -119,7 +172,7 @@ static void parallel_run(void* (*fn)(void*), void* ctx, int threads)
     {
         if (started[t])
         {
-            pthread_join(tid[t], NULL);
+            parallel_thread_join(tid[t]);
         }
         else
         {
@@ -593,7 +646,7 @@ cleanup:
     boruvka_free(&b);
     parallel_state_free(&s);
     free(h.heads);
-    free(h.stars);
+    kb_free(h.stars);
     free(h.light);
     return MST;
 }
