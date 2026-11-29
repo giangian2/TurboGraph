@@ -45,6 +45,9 @@ typedef struct
 #define uf_count(uf) (uf__hdr(uf)->count)
 #define uf_sets(uf) (uf__hdr(uf)->sets)
 #define uf_find(uf, u) (uf__find(uf__hdr(uf), (UF_TYPE)(u)))
+// Root of u without path compression: only reads, safe while other threads read too
+#define uf_root(uf, u) (uf__root(uf__hdr(uf), (UF_TYPE)(u)))
+#define uf_is_root(uf, u) (uf__parent(uf__hdr(uf))[(u)] == UF_NULL_VALUE)
 // Returns true if u and v were in different trees (i.e. a merge happened)
 #define uf_union(uf, u, v) (uf__union(uf__hdr(uf), (UF_TYPE)(u), (UF_TYPE)(v)))
 #define uf_connected(uf, u, v) (uf_find(uf, u) == uf_find(uf, v))
@@ -94,6 +97,18 @@ static inline void uf__free(uf_header_t* uf_head)
     free(uf_head);
 }
 
+// Walks parent[] up to the root of u, writing nothing
+static inline UF_TYPE uf__root(uf_header_t* uf_header, UF_TYPE u)
+{
+    const UF_TYPE* parent = uf__parent(uf_header);
+
+    while (parent[u] != UF_NULL_VALUE)
+    {
+        u = parent[u];
+    }
+    return u;
+}
+
 static inline UF_TYPE uf__find(uf_header_t* uf_header, UF_TYPE u)
 {
     if ((size_t)u >= uf_header->count)
@@ -103,12 +118,7 @@ static inline UF_TYPE uf__find(uf_header_t* uf_header, UF_TYPE u)
     }
 
     UF_TYPE* parent = uf__parent(uf_header);
-    UF_TYPE  root   = u;
-
-    while (parent[root] != UF_NULL_VALUE)
-    {
-        root = parent[root];
-    }
+    UF_TYPE  root   = uf__root(uf_header, u);
 
     // Fast path: u is the root or already hooked to it, nothing to compress
     if (u == root || parent[u] == root)
