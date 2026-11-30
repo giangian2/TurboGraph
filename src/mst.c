@@ -823,9 +823,12 @@ static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge** lig
 #define FS_TARGET 2
 #endif
 
-/* Average degree below which the hybrid runs the plain full-sort Kruskal */
+/* Average degree below which the hybrid runs the plain full-sort Kruskal.
+ * Measured on DC-SBM graphs with Jaccard weights kept apart from the bench
+ * (n 100k, degree 4-24, with and without hubs): the hybrid loses to Kruskal
+ * up to degree ~12 and wins from ~14-16 with hubs, ~20 without */
 #ifndef FKB_SPARSE_DEGREE
-#define FKB_SPARSE_DEGREE 10.0
+#define FKB_SPARSE_DEGREE 16.0
 #endif
 
 /* Ablation only: 1 sorts the light edges of a round whole instead of lazily */
