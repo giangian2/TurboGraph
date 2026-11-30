@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* One star of the quick star Kruskal: its edges sorted lazily, cur is the
  * lightest one not yet extracted. Kept small: the heap moves it by value. */
@@ -142,7 +143,8 @@ KB_FORCE_INLINE void kb_heap_sink(kbest_head* heap, size_t size, size_t i, kbest
  * from the last one up to the root */
 void kb_heapify(kbest_head* heap, size_t size)
 {
-    if (size <= 1)
+    // THE RADIX HEAP IS BUILT BY kb_drain ITSELF
+    if (KB_RADIX || size <= 1)
     {
         return;
     }
@@ -193,7 +195,7 @@ KB_FORCE_INLINE int kb_refill(kbest_star* star, GraphEdge* edges, int* union_fin
     kbest_buffer buffer;
 
     // deg >= 1: THE HEAD JUST EXTRACTED IS STILL IN THE STAR
-    int root_u = uf_find(union_find, star_edges[0].u);
+    int root_u = kb_find(union_find, star_edges[0].u);
 
     buffer.len = 0;
     for (int i = 0; i < star->deg; i++)
@@ -207,7 +209,7 @@ KB_FORCE_INLINE int kb_refill(kbest_star* star, GraphEdge* edges, int* union_fin
         }
 
         // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if (uf_find(union_find, edge.v) == root_u)
+        if (kb_find(union_find, edge.v) == root_u)
         {
             continue;
         }
@@ -239,10 +241,10 @@ KB_FORCE_INLINE bool kb_skip_internal(kbest_star* star, GraphEdge* edges, int* u
         // find(u) ONCE, AND ONLY IF THE BUFFER STILL HAS AN EDGE
         if (root_u < 0)
         {
-            root_u = uf_find(union_find, edge->u);
+            root_u = kb_find(union_find, edge->u);
         }
 
-        if (uf_find(union_find, edge->v) != root_u)
+        if (kb_find(union_find, edge->v) != root_u)
         {
             return true;
         }
@@ -297,12 +299,212 @@ static int kb_load(kbest_star* stars, StarEdgeList list, kbest_head* heads)
     return count;
 }
 
+#if KB_RADIX
+/****************************************************************************************** */
+/*                                  RADIX HEAP OF THE HEADS                                 */
+/****************************************************************************************** */
+
+/**
+ * Kruskal extracts the heads in non decreasing order, and a new head is
+ * never lighter than the last one extracted: the keys are monotone, so a
+ * radix heap fits. Bucket 0 holds the keys equal to `last`, bucket b >= 1
+ * the keys whose highest bit differing from `last` is b - 1. An extraction
+ * from an empty bucket 0 empties the first non empty bucket into the lower
+ * ones; every entry moves down at most 64 times, without comparisons
+ * between entries.
+ */
+typedef struct
+{
+    uint64_t key;
+    int      u;
+} kb_radix_entry;
+
+typedef struct
+{
+    kb_radix_entry* data;
+    size_t          len;
+    size_t          cap;
+} kb_radix_bucket;
+
+typedef struct
+{
+    kb_radix_bucket bucket[65];
+    uint64_t        last;
+    uint64_t        busy; /* bit b - 1 set: bucket b >= 1 not empty */
+} kb_radix;
+
+/* Order preserving map of a double to an unsigned key */
+KB_FORCE_INLINE uint64_t kb_radix_key(double w)
+{
+    uint64_t bits;
+    memcpy(&bits, &w, sizeof bits);
+    return (bits >> 63) ? ~bits : bits | (1ULL << 63);
+}
+
+KB_FORCE_INLINE int kb_radix_index(const kb_radix* heap, uint64_t key)
+{
+    return key == heap->last ? 0 : 64 - __builtin_clzll(key ^ heap->last);
+}
+
+/* false when the bucket cannot grow */
+KB_FORCE_INLINE bool kb_radix_push(kb_radix* heap, uint64_t key, int u)
+{
+    int              index  = kb_radix_index(heap, key);
+    kb_radix_bucket* bucket = &heap->bucket[index];
+
+    if (bucket->len == bucket->cap)
+    {
+        size_t          cap  = bucket->cap ? 2 * bucket->cap : 64;
+        kb_radix_entry* data = (kb_radix_entry*)realloc(bucket->data, cap * sizeof *data);
+        if (data == NULL)
+        {
+            return false;
+        }
+        bucket->data = data;
+        bucket->cap  = cap;
+    }
+
+    bucket->data[bucket->len++] = (kb_radix_entry){.key = key, .u = u};
+    if (index > 0)
+    {
+        heap->busy |= 1ULL << (index - 1);
+    }
+    return true;
+}
+
+/* The star of the lightest head; the heap must not be empty */
+KB_FORCE_INLINE bool kb_radix_pop(kb_radix* heap, int* u)
+{
+    kb_radix_bucket* zero = &heap->bucket[0];
+
+    if (zero->len == 0)
+    {
+        // THE FIRST NON EMPTY BUCKET: ITS MINIMUM BECOMES last, ITS ENTRIES MOVE DOWN
+        int              index  = __builtin_ctzll(heap->busy) + 1;
+        kb_radix_bucket* bucket = &heap->bucket[index];
+        uint64_t         min    = bucket->data[0].key;
+
+        for (size_t i = 1; i < bucket->len; i++)
+        {
+            min = bucket->data[i].key < min ? bucket->data[i].key : min;
+        }
+
+        heap->last = min;
+        heap->busy &= ~(1ULL << (index - 1));
+
+        size_t len  = bucket->len;
+        bucket->len = 0;
+        for (size_t i = 0; i < len; i++)
+        {
+            // EVERY ENTRY LANDS IN A BUCKET BELOW index: NEVER THIS ONE
+            if (!kb_radix_push(heap, bucket->data[i].key, bucket->data[i].u))
+            {
+                return false;
+            }
+        }
+    }
+
+    *u = zero->data[--zero->len].u;
+    return true;
+}
+
+static void kb_radix_free(kb_radix* heap)
+{
+    for (int b = 0; b < 65; b++)
+    {
+        free(heap->bucket[b].data);
+    }
+}
+#endif
+
 /*
  * The Kruskal loop of K-best: extracts the edge at the heap top, the
  * lightest not yet extracted, until the heap is empty or the forest has
  * n - 1 edges. The accepted edges are appended to MST[*mst_size ...].
  */
-void kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
+#if KB_RADIX
+bool kb_drain(kbest_star* stars, kbest_head* heads, size_t size, GraphEdge* edges,
+              int* union_find, int n, GraphEdge* MST, int* mst_size)
+{
+    kb_radix heap = {0};
+    bool     ok   = true;
+
+    for (size_t i = 0; i < size && ok; i++)
+    {
+        ok = kb_radix_push(&heap, kb_radix_key(heads[i].w), heads[i].u);
+    }
+
+    while (ok && *mst_size < n - 1 && size > 0)
+    {
+        // THE LIGHTEST HEAD: THE LIGHTEST EDGE NOT YET EXTRACTED
+        int u;
+        if (!kb_radix_pop(&heap, &u))
+        {
+            ok = false;
+            break;
+        }
+
+#if KB_PREFETCH
+        // BUCKET 0 POPS FROM ITS END: len - 1 IS THE NEXT STAR, len - 2 THE ONE AFTER.
+        // THE NEXT STAR'S BLOCK WAS PREFETCHED ONE STEP AGO: ITS HEAD, OR ITS EDGES
+        // WHEN A REFILL IS COMING, GO TO CACHE NOW; THE ONE AFTER GETS ITS BLOCK
+        {
+            const kb_radix_bucket* zero = &heap.bucket[0];
+            if (zero->len >= 1)
+            {
+                const kbest_star* next = &stars[zero->data[zero->len - 1].u];
+                __builtin_prefetch(kb_head(next, edges));
+                if (next->next + 1 >= next->ready)
+                {
+                    // ITS LAST BUFFERED EDGE: THE REFILL WILL STREAM THE STAR FROM start
+                    __builtin_prefetch(edges + next->start);
+                    __builtin_prefetch(edges + next->start + 4);
+                }
+            }
+            if (zero->len >= 2)
+            {
+                __builtin_prefetch(&stars[zero->data[zero->len - 2].u]);
+            }
+        }
+#endif
+
+        kbest_star*     star = &stars[u];
+        const GraphEdge edge = *kb_head(star, edges);
+
+        star->next++;
+
+        // A merge happens only if u and v were in different trees: no cycle
+        if (uf_union(union_find, edge.u, edge.v))
+        {
+            MST[(*mst_size)++] = edge;
+        }
+
+        // THE NEXT REFILL STARTS ABOVE THE LAST EDGE EXTRACTED
+        star->last_w = edge.w;
+        star->last_v = edge.v;
+
+        // NEXT HEAD: FROM THE BUFFER IF IT STILL HAS ONE, OTHERWISE FROM A REFILL
+        if (kb_skip_internal(star, edges, union_find) || kb_refill(star, edges, union_find) > 0)
+        {
+            // NOT LIGHTER THAN THE HEAD JUST EXTRACTED: THE KEYS STAY MONOTONE
+            ok = kb_radix_push(&heap, kb_radix_key(kb_head(star, edges)->w), u);
+        }
+        else
+        {
+            size--; // EXHAUSTED STAR
+        }
+
+    }
+
+    kb_radix_free(&heap);
+    if (!ok)
+    {
+        LOG_ERROR("K-best radix heap allocation failed (%zu heads)", size);
+    }
+    return ok;
+}
+#else
+bool kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
               int* union_find, int n, GraphEdge* MST, int* mst_size)
 {
     while (*mst_size < n - 1 && size > 0)
@@ -342,7 +544,10 @@ void kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges
         // THE NEW HEAD IS HEAVIER THAN THE OLD ONE: IT CAN ONLY SINK
         kb_heap_sink(heap, size, 0, (kbest_head){.w = kb_head(star, edges)->w, .u = u});
     }
+
+    return true;
 }
+#endif
 
 /*
  * Kruskal on K-best scans of the stars, merged through a heap of 16-byte
@@ -381,7 +586,11 @@ GraphEdge* graph_mst_kbest_star_kruskal(const Graph* g, StarEdgeList list, int* 
     // the heads are built in place into a heap: no copy, no position map
     size_t tops = (size_t)kb_load(stars, list, heap);
     kb_heapify(heap, tops);
-    kb_drain(stars, heap, tops, edges, union_find, g->n, MST, mst_size);
+    if (!kb_drain(stars, heap, tops, edges, union_find, g->n, MST, mst_size))
+    {
+        free(MST);
+        MST = NULL;
+    }
 
     LOG_DEBUG("K-best star Kruskal: %d edges in the spanning forest", *mst_size);
 
@@ -556,7 +765,7 @@ static double filter_threshold(const GraphEdge* edges, size_t alive, size_t targ
  * returns the number of light edges.
  */
 static size_t filter_pass(GraphEdge* edges, size_t* alive, GraphEdge* light, double tau,
-                          int* union_find)
+                          int* union_find, const int* comp)
 {
     size_t kept        = 0;
     size_t light_count = 0;
@@ -571,11 +780,11 @@ static size_t filter_pass(GraphEdge* edges, size_t* alive, GraphEdge* light, dou
         if (edge.u != current_u)
         {
             current_u = edge.u;
-            root_u    = uf_find(union_find, edge.u);
+            root_u    = comp ? comp[edge.u] : uf_find(union_find, edge.u);
         }
 
         // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if (uf_find(union_find, edge.v) == root_u)
+        if ((comp ? comp[edge.v] : uf_find(union_find, edge.v)) == root_u)
         {
             continue;
         }
@@ -597,9 +806,10 @@ static size_t filter_pass(GraphEdge* edges, size_t* alive, GraphEdge* light, dou
 
 /* The sequential pass: the whole list, the union-find with path compression */
 static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge* light, double tau,
-                                int* union_find, kbest_star* stars, kbest_head* heads)
+                                int* union_find, const int* comp, kbest_star* stars,
+                                kbest_head* heads)
 {
-    return filter_pass_kbest_with(edges, alive, light, 0, tau, union_find, NULL, stars, heads);
+    return filter_pass_kbest_with(edges, alive, light, 0, tau, union_find, comp, stars, heads);
 }
 
 /*
@@ -609,6 +819,16 @@ static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge* ligh
  */
 #ifndef FS_TARGET
 #define FS_TARGET 2
+#endif
+
+/* Average degree below which the hybrid runs the plain full-sort Kruskal */
+#ifndef FKB_SPARSE_DEGREE
+#define FKB_SPARSE_DEGREE 10.0
+#endif
+
+/* Ablation only: 1 sorts the light edges of a round whole instead of lazily */
+#ifndef FS_FULLSORT
+#define FS_FULLSORT 0
 #endif
 
 /*
@@ -642,8 +862,9 @@ GraphEdge* graph_mst_filter_star_kruskal(const Graph* g, StarEdgeList list, int*
     GraphEdge*        light      = (GraphEdge*)malloc(sizeof(GraphEdge) * capacity);
     quick_sort_frame* frames     = (quick_sort_frame*)malloc(sizeof(quick_sort_frame) * capacity);
     int*              union_find = uf_create(g->n);
+    int*              comp       = (int*)malloc(sizeof(int) * ((size_t)g->n + 1));
 
-    if (MST == NULL || light == NULL || frames == NULL || union_find == NULL)
+    if (MST == NULL || light == NULL || frames == NULL || union_find == NULL || comp == NULL)
     {
         LOG_ERROR("filter star Kruskal allocation failed (n=%d, m=%zu)", g->n, m);
         free(MST);
@@ -657,8 +878,34 @@ GraphEdge* graph_mst_filter_star_kruskal(const Graph* g, StarEdgeList list, int*
 
     while (*mst_size < g->n - 1 && alive > 0)
     {
-        double tau         = filter_threshold(edges, alive, target, &rng);
-        size_t light_count = filter_pass(edges, &alive, light, tau, union_find);
+        double tau = filter_threshold(edges, alive, target, &rng);
+
+#if KB_FASTFIND
+        // SAME ROOT SNAPSHOT AS THE HYBRID: THE TWO SHARE AN IDENTICAL FILTER PASS
+        for (int v = 0; v < g->n; v++)
+        {
+            comp[v] = kb_find(union_find, v);
+        }
+#endif
+        size_t light_count =
+            filter_pass(edges, &alive, light, tau, union_find, KB_FASTFIND ? comp : NULL);
+
+#if FS_FULLSORT
+        // ABLATION: THE LIGHT EDGES SORTED WHOLE, THEN READ IN ORDER (NO LAZINESS)
+        if (light_count > 0)
+        {
+            QUICK_SORT(light, (int)light_count, 0, (int)light_count - 1);
+            for (size_t i = 0; i < light_count && *mst_size < g->n - 1; i++)
+            {
+                if (uf_union(union_find, light[i].u, light[i].v))
+                {
+                    MST[(*mst_size)++] = light[i];
+                }
+            }
+        }
+        target *= 2;
+        continue;
+#endif
 
         // THE LIGHT EDGES COME OUT BY WEIGHT, SORTED ONLY AS FAR AS THE FOREST NEEDS
         quick_sort_iter sorting;
@@ -684,6 +931,7 @@ GraphEdge* graph_mst_filter_star_kruskal(const Graph* g, StarEdgeList list, int*
 cleanup:
     if (union_find != NULL)
         uf_free(union_find);
+    free(comp);
     free(frames);
     free(light);
     return MST;
@@ -775,6 +1023,13 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
         return NULL;
     }
 
+    // SPARSE GRAPH: ALMOST EVERY EDGE READ JOINS THE FOREST, NONE BECOMES INTERNAL
+    // IN BULK, SO ROUNDS AND STARS ARE PURE OVERHEAD: ONE SORT AND KRUSKAL
+    if (g->n > 0 && 2.0 * (double)m < FKB_SPARSE_DEGREE * (double)g->n)
+    {
+        return graph_mst_kruskal(g, star_as_edge_list(list), mst_size);
+    }
+
     *mst_size = 0;
 
     size_t      max_edges  = g->n > 1 ? (size_t)(g->n - 1) : 1;
@@ -783,8 +1038,10 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
     kbest_head* init       = (kbest_head*)malloc(sizeof(kbest_head) * ((size_t)g->n + 1));
     int*        union_find = uf_create(g->n);
     kbest_star* stars      = kb_alloc(g->n);
+    int*        comp       = (int*)malloc(sizeof(int) * ((size_t)g->n + 1));
 
-    if (MST == NULL || light == NULL || init == NULL || union_find == NULL || stars == NULL)
+    if (MST == NULL || light == NULL || init == NULL || union_find == NULL || stars == NULL ||
+        comp == NULL)
     {
         LOG_ERROR("filter K-best Kruskal allocation failed (n=%d, m=%zu)", g->n, m);
         free(MST);
@@ -807,12 +1064,27 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
 
         // THE LIGHT EDGES ARE STILL GROUPED BY SOURCE: K-BEST READS THEM AS STARS,
         // LOADED BY THE FILTER PASS ITSELF
-        size_t tops = filter_pass_kbest(edges, &alive, light, tau, union_find, stars, init);
+#if KB_FASTFIND
+        // ROOT SNAPSHOT: NO MERGE HAPPENS DURING THE PASS, SO comp[v] STAYS EXACT
+        // AND THE INTERNAL TEST IS ONE LOAD INSTEAD OF A WALK
+        for (int v = 0; v < g->n; v++)
+        {
+            comp[v] = kb_find(union_find, v);
+        }
+#endif
+        size_t tops =
+            filter_pass_kbest(edges, &alive, light, tau, union_find, KB_FASTFIND ? comp : NULL,
+                              stars, init);
 
         if (tops > 0)
         {
             kb_heapify(init, tops);
-            kb_drain(stars, init, tops, light, union_find, g->n, MST, mst_size);
+            if (!kb_drain(stars, init, tops, light, union_find, g->n, MST, mst_size))
+            {
+                free(MST);
+                MST = NULL;
+                goto cleanup;
+            }
         }
 
         target *= 2;
@@ -826,6 +1098,7 @@ cleanup:
     free(stars);
     free(init);
     free(light);
+    free(comp);
     return MST;
 }
 

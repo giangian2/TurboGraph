@@ -581,7 +581,12 @@ GraphEdge* graph_mst_filter_kbest_kruskal_parallel(const Graph* g, StarEdgeList 
         if (tops > 0)
         {
             kb_heapify(h.heads, tops);
-            kb_drain(h.stars, h.heads, tops, h.light, s.union_find, n, MST, mst_size);
+            if (!kb_drain(h.stars, h.heads, tops, h.light, s.union_find, n, MST, mst_size))
+            {
+                free(MST);
+                MST = NULL;
+                goto cleanup;
+            }
         }
 
         target *= 2;

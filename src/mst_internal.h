@@ -27,6 +27,29 @@
 #define KB_K 3 /* buffer slots per star: the star stays 64 bytes up to KB_K = 10 */
 #endif
 
+/* K-best finds through kb_find (no bounds check, path halving); the
+ * sequential hybrid filters with a root snapshot comp[] per round */
+#ifndef KB_FASTFIND
+#define KB_FASTFIND 1
+#endif
+
+/* (w, v) comparison without short circuit: no data dependent jumps */
+#ifndef KB_BRANCHLESS
+#define KB_BRANCHLESS 0
+#endif
+
+/* The radix heap prefetches the stars about to be popped, and their edges
+ * when a refill is coming */
+#ifndef KB_PREFETCH
+#define KB_PREFETCH 1
+#endif
+
+
+/* Heads in a radix heap (monotone keys) instead of the 4-ary heap */
+#ifndef KB_RADIX
+#define KB_RADIX 1
+#endif
+
 /* One star, one 64-byte block (one cache line): extracting from a star
  * touches only its own block */
 typedef struct
@@ -69,10 +92,11 @@ static inline uint64_t xorshift64(uint64_t* state)
     return *state;
 }
 
-/* Called once per round: out of line in mst.c */
+/* Called once per round: out of line in mst.c. kb_drain returns false when
+ * its radix heap cannot grow (out of memory). */
 kbest_star* kb_alloc(int n);
 void        kb_heapify(kbest_head* heap, size_t size);
-void        kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
+bool        kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
                      int* union_find, int n, GraphEdge* MST, int* mst_size);
 double      threshold_of_sample(sampled_weight* sample, size_t samples, size_t alive, size_t target);
 
@@ -84,7 +108,37 @@ double      threshold_of_sample(sampled_weight* sample, size_t samples, size_t a
  * splits the star exactly into taken and not taken. */
 KB_FORCE_INLINE bool kb_lighter(double w1, int v1, double w2, int v2)
 {
+#if KB_BRANCHLESS
+    // EVALUATED WHOLE: setcc AND or, NO JUMP THE PREDICTOR CAN MISS
+    return (w1 < w2) | ((w1 == w2) & (v1 < v2));
+#else
     return w1 < w2 || (w1 == w2 && v1 < v2);
+#endif
+}
+
+/*
+ * Root of u for the hot loops of K-best: the union-find pointer is parent[]
+ * itself, every index is a vertex of the graph, so no bounds check. Path
+ * halving: every node visited is hooked to its grandparent, one pass.
+ */
+KB_FORCE_INLINE int kb_find(int* parent, int u)
+{
+#if KB_FASTFIND
+    while (parent[u] != UF_NULL_VALUE)
+    {
+        const int up = parent[u];
+        const int gp = parent[up];
+        if (gp == UF_NULL_VALUE)
+        {
+            return up;
+        }
+        parent[u] = gp;
+        u         = gp;
+    }
+    return u;
+#else
+    return uf_find(parent, u);
+#endif
 }
 
 /****************************************************************************************** */
@@ -203,13 +257,13 @@ KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, G
             }
 
             current_u  = edge.u;
-            root_u     = comp ? comp[edge.u] : uf_find(union_find, edge.u);
+            root_u     = comp ? comp[edge.u] : kb_find(union_find, edge.u);
             star_start = light_count;
             buffer.len = 0;
         }
 
         // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if ((comp ? comp[edge.v] : uf_find(union_find, edge.v)) == root_u)
+        if ((comp ? comp[edge.v] : kb_find(union_find, edge.v)) == root_u)
         {
             continue;
         }
