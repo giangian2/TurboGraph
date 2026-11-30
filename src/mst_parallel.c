@@ -137,6 +137,30 @@ KB_FORCE_INLINE void parallel_thread_range(int count, int threads, int t, int* f
 
 /* Phase on a parallel_state: comp[x] = root of x for the vertex range of thread
  * t. uf_root only reads the union-find, so the threads never write to it */
+/* The stars of slice t, counted on its alive edges: what the Borůvka scan
+ * counts, for the hybrid when no Borůvka round ran before it */
+static void* parallel_count_stars(void* arg)
+{
+    const parallel_task* task  = (const parallel_task*)arg;
+    parallel_state*      s     = (parallel_state*)task->ctx;
+    parallel_slice*      slice = &s->slice[task->t];
+    const GraphEdge*     edges = s->edges;
+    size_t               stars = 0;
+    int                  star  = -1;
+
+    for (size_t k = slice->start; k < slice->start + slice->alive; k++)
+    {
+        if (edges[k].u != star)
+        {
+            star = edges[k].u;
+            stars++;
+        }
+    }
+
+    slice->stars = stars;
+    return NULL;
+}
+
 static void* parallel_label_roots(void* arg)
 {
     const parallel_task* task = (const parallel_task*)arg;
@@ -538,12 +562,21 @@ GraphEdge* graph_mst_filter_kbest_kruskal_parallel(const Graph* g, StarEdgeList 
     }
 
     // BORŮVKA ROUNDS ON THE SAME SLICES: THEY LEAVE THEM WITHOUT INTERNAL EDGES
+    bool seeded = false;
     for (int r = 0; r < FKB_SEED_ROUNDS && *mst_size < n - 1; r++)
     {
+        seeded = true; // THE SCAN OF THE ROUND HAS COUNTED THE STARS OF EVERY SLICE
         if (boruvka_round(&b, MST, mst_size) == 0)
         {
             break;
         }
+    }
+
+    // NO BORŮVKA SCAN RAN: THE STARS OF THE SLICES ARE STILL UNCOUNTED, AND THE
+    // HEADS OF EVERY SLICE WOULD START AT SLOT 0, OVERWRITING EACH OTHER
+    if (!seeded)
+    {
+        parallel_run(parallel_count_stars, &s, s.threads);
     }
 
     // ROOM FOR THE HEADS OF EVERY SLICE: AT MOST ONE PER STAR
