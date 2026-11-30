@@ -334,22 +334,10 @@ static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_prim(g, s);
 }
 
-/* Threads of the parallel variants: 0 = library default, 1 to compare them
- * with the sequential ones (-DSUITE_THREADS=1) */
-#ifndef SUITE_THREADS
-#define SUITE_THREADS 0
-#endif
-
-/* The parallel hybrid at SUITE_THREADS threads */
-static GraphEdge* run_parallel(const Graph* g, StarEdgeList l, int* s)
-{
-    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, SUITE_THREADS);
-}
-
-/* Parallel Borůvka, the baseline of the parallel hybrid, same threads */
+/* Borůvka on one thread: a sequential rival like the others */
 static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
 {
-    return graph_mst_boruvka_parallel(g, l, s, SUITE_THREADS);
+    return graph_mst_boruvka_parallel(g, l, s, 1);
 }
 
 static const struct
@@ -364,7 +352,6 @@ static const struct
     {"kbest", graph_mst_kbest_star_kruskal},
     {"hybrid", graph_mst_filter_kbest_kruskal},
     {"prim", run_prim},
-    {"parallel", run_parallel},
     {"boruvka", run_boruvka},
 };
 enum

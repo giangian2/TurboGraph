@@ -1,7 +1,7 @@
 /*
  * Filter-Kruskal against its K-best variants, the other CPU variants
  * (lazy star quicksort, lazy quicksort, full sort) and Prim with a d-ary heap
- * (on a CSR given for free) and the parallel hybrid (MST_THREADS threads), on large
+ * (on a CSR given for free) and Borůvka (one thread, MST_THREADS to change it), on large
  * clustered and hub-dominated graphs.
  *
  *   make big                                   every graph found, median of 3
@@ -83,19 +83,12 @@ static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_prim(prim_csr, s);
 }
 
-/* The parallel hybrid: MST_THREADS threads from the environment, the
- * library default (FKB_THREADS) when unset */
-static GraphEdge* run_parallel(const Graph* g, StarEdgeList l, int* s)
-{
-    const char* env = getenv("MST_THREADS");
-    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, env ? atoi(env) : 0);
-}
-
-/* Parallel Borůvka, the baseline of the parallel hybrid, same threads */
+/* Borůvka on one thread by default, a sequential rival like the others;
+ * MST_THREADS threads when set */
 static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
 {
     const char* env = getenv("MST_THREADS");
-    return graph_mst_boruvka_parallel(g, l, s, env ? atoi(env) : 0);
+    return graph_mst_boruvka_parallel(g, l, s, env ? atoi(env) : 1);
 }
 
 static const struct
@@ -110,7 +103,6 @@ static const struct
     {"quick", run_quick},
     {"kruskal", run_kruskal},
     {"prim", run_prim},
-    {"parallel", run_parallel},
     {"boruvka", run_boruvka},
 };
 enum
