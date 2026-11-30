@@ -334,16 +334,22 @@ static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_prim(g, s);
 }
 
-/* The parallel hybrid at the library default number of threads */
+/* Threads of the parallel variants: 0 = library default, 1 to compare them
+ * with the sequential ones (-DSUITE_THREADS=1) */
+#ifndef SUITE_THREADS
+#define SUITE_THREADS 0
+#endif
+
+/* The parallel hybrid at SUITE_THREADS threads */
 static GraphEdge* run_parallel(const Graph* g, StarEdgeList l, int* s)
 {
-    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, 0);
+    return graph_mst_filter_kbest_kruskal_parallel(g, l, s, SUITE_THREADS);
 }
 
 /* Parallel Borůvka, the baseline of the parallel hybrid, same threads */
 static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
 {
-    return graph_mst_boruvka_parallel(g, l, s, 0);
+    return graph_mst_boruvka_parallel(g, l, s, SUITE_THREADS);
 }
 
 static const struct
@@ -517,6 +523,10 @@ static bool file_exists(const char* path)
 }
 
 /* Runs every variant on one case; returns the number of mismatches */
+/* Variants to run, as in bench/mst_big.c ("kbest,hybrid"); NULL: all. The
+ * full-sort reference always runs, the others are checked against it. */
+static const char* only_variants;
+
 static int run_case(const Case* c, int runs)
 {
     if ((c->make == mk_dot || c->make == mk_bin) && !file_exists((const char*)c->arg))
@@ -554,6 +564,11 @@ static int run_case(const Case* c, int runs)
         int        size = 0;
         GraphEdge* mst  = NULL;
         best[v]         = 1e30;
+        if (v > 0 && only_variants && !strstr(only_variants, VARIANTS[v].name))
+        {
+            printf(" %9s ", "-");
+            continue;
+        }
         for (int r = 0; r < runs; r++)
         {
             free(mst);
@@ -582,7 +597,7 @@ static int run_case(const Case* c, int runs)
     // the fastest variant, the full-sort reference excluded
     int win = 1;
     for (int v = 2; v < N_VARIANTS; v++)
-        if (best[v] < best[win])
+        if (best[v] < best[win] || best[win] >= 1e30)
             win = v;
     printf(" | %s\n", VARIANTS[win].name);
 
@@ -598,6 +613,7 @@ int main(int argc, char** argv)
     int         runs   = argc > 2 ? atoi(argv[2]) : 3;
     if (runs < 1)
         runs = 1;
+    only_variants = argc > 3 ? argv[3] : NULL;
 
     printf("times in ms, best of %d; '!' = forest size or weight differs from the full-sort Kruskal\n\n",
            runs);
