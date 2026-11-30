@@ -805,11 +805,13 @@ static size_t filter_pass(GraphEdge* edges, size_t* alive, GraphEdge* light, dou
 }
 
 /* The sequential pass: the whole list, the union-find with path compression */
-static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge* light, double tau,
+static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge** light,
+                                size_t* light_cap, double tau,
                                 int* union_find, const int* comp, kbest_star* stars,
                                 kbest_head* heads)
 {
-    return filter_pass_kbest_with(edges, alive, light, 0, tau, union_find, comp, stars, heads);
+    return filter_pass_kbest_with(edges, alive, light, light_cap, tau, union_find, comp, stars,
+                                  heads);
 }
 
 /*
@@ -978,7 +980,12 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
 
     size_t      max_edges  = g->n > 1 ? (size_t)(g->n - 1) : 1;
     GraphEdge*  MST        = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges);
-    GraphEdge*  light      = (GraphEdge*)malloc(sizeof(GraphEdge) * (m > 0 ? m : 1));
+    // THE LIGHT PART OF A ROUND IS ABOUT target EDGES: START AT TWICE THE FIRST
+    // target, NEVER ABOVE m, AND LET filter_pass_kbest GROW IT
+    size_t      light_cap  = (size_t)(2.0 * FKB_TARGET * (double)g->n);
+    light_cap              = light_cap < m ? light_cap : m;
+    light_cap              = light_cap > 0 ? light_cap : 1;
+    GraphEdge*  light      = (GraphEdge*)malloc(sizeof(GraphEdge) * light_cap);
     kbest_head* init       = (kbest_head*)malloc(sizeof(kbest_head) * ((size_t)g->n + 1));
     int*        union_find = uf_create(g->n);
     kbest_star* stars      = kb_alloc(g->n);
@@ -1013,8 +1020,16 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
         }
 #endif
         size_t tops =
-            filter_pass_kbest(edges, &alive, light, tau, union_find, KB_FASTFIND ? comp : NULL,
-                              stars, init);
+            filter_pass_kbest(edges, &alive, &light, &light_cap, tau, union_find,
+                              KB_FASTFIND ? comp : NULL, stars, init);
+
+        if (tops == SIZE_MAX)
+        {
+            LOG_ERROR("filter K-best Kruskal: light buffer cannot grow past %zu edges", light_cap);
+            free(MST);
+            MST = NULL;
+            goto cleanup;
+        }
 
         if (tops > 0)
         {

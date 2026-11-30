@@ -219,19 +219,24 @@ KB_FORCE_INLINE kbest_star* kb_open(kbest_star* stars, int u, size_t start, size
  * When the source changes, the star just closed is stored and its head goes
  * to heads[]. Same drops and same compaction as filter_pass.
  *
- * The core serves the parallel hybrid too, where a thread filters its own
- * slice: light_base is the index of light[0] in the light buffer K-best
- * reads (the stars record their start there), and comp, when not NULL,
- * holds the root of every vertex, so the union-find is only read.
+ * comp, when not NULL, holds the root of every vertex taken at the start of
+ * the round, so the union-find is only read.
+ *
+ * The light buffer grows on demand: the light part of a round is a few
+ * percent of m, so *light starts small (*light_cap edges) and doubles when a
+ * round fills it. The stars record positions, not pointers, so a move is
+ * harmless.
  *
  * *alive becomes the number of edges kept; returns the number of stars with
- * light edges (their heads are in heads[0 ..)).
+ * light edges (their heads are in heads[0 ..)), SIZE_MAX when the buffer
+ * cannot grow (the list is then half filtered: the caller gives up).
  */
-KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, GraphEdge* light,
-                                              size_t light_base, double tau, int* union_find,
+KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, GraphEdge** light,
+                                              size_t* light_cap, double tau, int* union_find,
                                               const int* comp, kbest_star* stars,
                                               kbest_head* heads)
 {
+    GraphEdge*   buffer_out  = *light;
     size_t       kept        = 0;
     size_t       light_count = 0;
     size_t       star_start  = 0; // first light edge of the current star
@@ -250,8 +255,8 @@ KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, G
         {
             if (buffer.len > 0)
             {
-                kbest_star* star = kb_open(stars, current_u, light_base + star_start,
-                                           light_count - star_start);
+                kbest_star* star =
+                    kb_open(stars, current_u, star_start, light_count - star_start);
                 kb_store(star, &buffer);
                 heads[count++] = (kbest_head){.w = buffer.w[0], .u = current_u};
             }
@@ -271,8 +276,21 @@ KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, G
         if (edge.w <= tau)
         {
             // POSITION INSIDE THE STAR, AS kb_scan_first WOULD GIVE IT
+            // FULL BUFFER: RARE, SO THE BRANCH IS PREDICTED
+            if (light_count == *light_cap)
+            {
+                size_t     cap   = 2 * *light_cap;
+                GraphEdge* grown = (GraphEdge*)realloc(buffer_out, sizeof(GraphEdge) * cap);
+                if (grown == NULL)
+                {
+                    return SIZE_MAX;
+                }
+                *light     = buffer_out = grown;
+                *light_cap = cap;
+            }
+
             kb_buffer_offer(&buffer, (int)(light_count - star_start), edge.w, edge.v);
-            light[light_count++] = edge;
+            buffer_out[light_count++] = edge;
         }
         else
         {
@@ -284,8 +302,7 @@ KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, G
     // THE LAST STAR HAS NO SUCCESSOR TO CLOSE IT
     if (buffer.len > 0)
     {
-        kbest_star* star =
-            kb_open(stars, current_u, light_base + star_start, light_count - star_start);
+        kbest_star* star = kb_open(stars, current_u, star_start, light_count - star_start);
         kb_store(star, &buffer);
         heads[count++] = (kbest_head){.w = buffer.w[0], .u = current_u};
     }
