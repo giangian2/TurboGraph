@@ -596,7 +596,7 @@ below.
 K-best, quick star, lazy quicksort, full sort) on graphs of 10M - 151M
 edges, read straight into a `StarEdgeList` from the binary format (no
 adjacency structure, so 151M edges fit in 15 GB). `BIGFLAGS` is
-compiled into `src/mst.c` and `src/mst_parallel.c`, so both can run at the same target
+compiled into `src/mst.c` and `src/mst_parallel.c`, so every variant runs at the same target
 (`FS_TARGET` for filter, `FKB_TARGET` and `KB_K` for the hybrid):
 
 ```sh
@@ -851,6 +851,149 @@ Use the hybrid when the 1% largest stars hold ~800 edges or more on
 average; Filter-Kruskal otherwise. Its best configuration is K = 8 /
 target 8n on most of the grid, K = 3 / 2n on hollywood (4373 against
 4655).
+
+## K-best on the filter: what it adds, and why (2026-11-30)
+
+All numbers on one laptop core (i5-7200U, WSL2), sequential code, Borůvka
+on one thread. Two identical runs differ by 15-20% on this machine, so only
+comparisons inside one run count, and anything under ~1.15x is a tie.
+
+### Engineering kept and dropped
+
+| change | flag | kept | why |
+|---|---|---|---|
+| heads in a radix heap | `KB_RADIX` | yes | Kruskal extracts monotone keys; buckets are read in sequence. -7% instructions on jsbm dense-40k, 10-20% time on social graphs |
+| `kb_find`: no bounds check, path halving | `KB_FASTFIND` | yes | `uf_find` was 30% of the instructions, its bounds check alone 9% |
+| root snapshot `comp[]` in both filter passes | `KB_FASTFIND` | yes | no merge happens during a pass, so the internal test is one load. The largest gain: hybrid 1.3-1.7x |
+| prefetch of the star popped next | `KB_PREFETCH` | yes | `perf`: RAM loads -30 to -53%, cycles -17 to -31% |
+| light buffer grown on demand | - | yes | the light part of a round is 3-21% of m |
+| full-sort Kruskal below average degree 16 | `FKB_SPARSE_DEGREE` | yes | see below |
+| cut before `find(v)` in the refill | - | no | finds 160M -> 23M instructions, total 499M -> 843M: the find is what shrinks the star, without it the refills reread internal edges |
+| short stars sorted whole | - | no | neutral |
+| staged prefetch (2-3 pops ahead, whole star) | - | no | better on pure K-best, worse in the hybrid (short light stars) |
+| `(w, v)` compare without branches | `KB_BRANCHLESS` | off | -25% on pure K-best with hubs, +5-15% in the hybrid |
+| Borůvka seed / parallel hybrid | - | removed | seeding hands the hub graphs to Borůvka, and `kb_drain` stays serial |
+
+Where pure K-best still spends (callgrind on jsbm dense-40k, cycle estimate
+Ir + 10 L1m + 100 LLm + 15 Bm): refills 48% (the star read back from RAM,
+40% of the RAM misses; `find(v)` and the buffer offer, 60% of the
+mispredictions: v is a root 31% of the time and a child of the root 68%,
+an offer is rejected 72% and taken 28%), first scan 28%, radix heap 9%.
+
+### Ablation: what K-best adds on top of the same filter
+
+Same rounds, same threshold, same `filter_pass` with `comp[]`; only the
+reader of the light edges changes. "filter-full" sorts the light edges of a
+round whole (`-DFS_FULLSORT=1`). Best of two runs, ms.
+
+| graph | top 1% stars (mean size) | filter | filter-full | hybrid | K-best over the better filter |
+|---|---|---|---|---|---|
+| DC-SBM 60k, deg 55, gamma 2.2 | 570 | 89.6 | 89.3 | **59.2** | **1.51x** |
+| DC-SBM 60k, deg 98, gamma 2.2 | 903 | 131 | 155 | **104** | **1.26x** |
+| DC-SBM 60k, deg 137, gamma 2.5 | 786 | 196 | 313 | **159** | **1.23x** |
+| DC-SBM 60k, deg 186, no hubs | 201 | 88.4 | 102 | 84.6 | tie |
+| jsbm dense-40k (no hubs) | - | **62.9** | 91.7 | 77.0 | 0.82x |
+| facebook (ego, hubs) | 236 | 6.6 | 6.7 | **3.5** | **1.9x** |
+| twitter-ego (hubs) | 374 | 178 | 114 | **87** | **1.31x** |
+| gplus-ego | 2699 | 652 | **421** | 452 | 0.93x |
+
+K-best adds 1.2-1.9x when the graph has hubs, and nothing without them. The
+laziness of the quicksort is worth nothing on Jaccard graphs: Kruskal reads
+every light edge anyway, so the full sort is as fast. On small graphs that
+fit in cache K-best pays with shorter top stars than the ~800 of the rule
+above, which was measured on 10-150M edges.
+
+### Robustness: the choice when the graph is unknown
+
+22 graphs (sparse roads and co-purchase, ego networks, block models,
+DC-SBM with and without hubs, uniform weights as a control), each time
+divided by the best of the five on that graph:
+
+| over 22 graphs | Kruskal | filter | **hybrid** | Prim (CSR free) | Borůvka |
+|---|---|---|---|---|---|
+| geometric mean | 3.35x | 1.47x | **1.13x** | 1.45x | 1.47x |
+| worst case | 16.1x | 5.36x | 2.51x | 2.29x | 3.42x |
+| fastest on | 1 | 6 | 5 | 3 | 7 |
+
+The hybrid is the fastest on few graphs but never far from the best: every
+rival collapses somewhere (Borůvka on dense graphs without hubs, 3.3x;
+filter on facebook, 5.4x; Kruskal on dense graphs, 16x). Where K-best helps
+most, sequential Borůvka is equal or better: both feed on hubs, Borůvka by
+hooking many leaves to a hub in one round, K-best by dropping the edges
+among the neighbours of a hub in bulk.
+
+With the CSR build counted, Prim loses to the hybrid by 2-7x (gplus: 342 +
+1507 ms of CSR against 412). The CSR builder of this project is not tuned;
+a two-pass counting build would still leave Prim behind on gplus.
+
+The sparse switch was chosen on graphs kept apart from the 22 (DC-SBM,
+Jaccard, n 100k, degree 4-24): the hybrid loses to the full-sort Kruskal up
+to degree ~12 and wins from ~14-16 with hubs, ~20 without.
+
+### Memory beyond the input list (16 bytes per edge)
+
+| variant | extra | at m/n ~ 100 |
+|---|---|---|
+| Kruskal | ~24 n, in place | +2% |
+| Borůvka (1 thread) | ~44 n, in place | +3% |
+| K-best | ~140 n, in place | +9% |
+| hybrid | ~140 n + light buffer (worst measured ~0.4 m edges) | +10-50% |
+| Filter-Kruskal | light buffer m + quicksort frames m, + 28 n | +150% |
+| Prim | CSR, 2m entries, + ~45 n (and the list it is built from) | +150% |
+
+The hybrid is 3-15x lighter than Prim and Filter-Kruskal, not lighter than
+Borůvka or Kruskal. The buffers of Filter-Kruskal could be bounded the same
+way: that difference is implementation, not structure.
+
+### Theory
+
+**Correctness.** Order the edges by `(w, v)` inside a star and by `w`
+across stars.
+
+- A star hands out its edges in strict `(w, v)` order: the buffer holds its
+  K smallest above the last edge extracted, and the head is the smallest of
+  them. Two edges of a star compare equal only if they are parallel copies
+  of one edge (same `u`, `v`, `w`); dropping the second as "extracted" is
+  safe, a parallel copy never enters a forest.
+- The heap holds the head of every star, so its minimum is the lightest
+  edge not yet extracted: the extractions are non decreasing in `w`, and
+  Kruskal accepts any order of equal weights. The same monotonicity is what
+  the radix heap needs: a new head is never lighter than the last key.
+- An edge dropped as internal (skip, refill, filter pass) closes a cycle in
+  which, by the order above, it is a heaviest edge: by the cycle property it
+  is in no minimum spanning forest. `comp[]` is exact during a pass because
+  no merge happens there; the rounds hand out light edges (`<= tau`) before
+  heavy ones (`> tau`), so their concatenation keeps the order.
+
+**Work.** Let L be the light edges of a round and q the share of the edges
+a refill finds internal. Filter-Kruskal pays about log L comparisons per
+light edge, including those that become internal before Kruskal reaches
+them. K-best reads a star once in the first scan; every refill reads what
+is left and drops the internal part in one sequential pass, so a star of d
+edges costs about d (1 + 1/q) reads, without comparisons between edges,
+plus one radix-heap operation per extraction. Measured: q = 0.58 on the
+first refill of jsbm dense-40k, 2.5 reads per edge in total. K-best wins
+when q is high on long stars, which is what hubs whose neighbours are
+linked among themselves give: indochina keeps 34% of what its long stars
+reread, wiki-topcats 96%, and wiki-topcats is where the hybrid loses.
+
+**Parallel.** The filter passes split among threads; `kb_drain` is serial,
+about f = 10% of the hybrid on gplus. Against a Borůvka that scales close to
+linearly, the hybrid wins on p threads only if
+`T_hybrid(1) / T_boruvka(1) < 1 / (p f + 1 - f)`: 1.3x faster on 4 threads,
+4.1x on 32. Sequentially the two tie on hub graphs, so the parallel hybrid
+cannot beat parallel Borůvka there; seeding the hybrid with Borůvka rounds
+moves the work to Borůvka and K-best stops contributing. It was removed.
+
+### Related work to cite
+
+Filter-Kruskal (Osipov, Sanders, Singler 2009), whose Filter-Kruskal+
+already adds edges without sorting; the incremental sort of Navarro and
+Paredes (the `quick` variant here); the cycle-property filter of Katriel,
+Sanders and Träff; Borůvka's per-vertex minimum (K-best with K = 1, one
+candidate per component). A first search found no per-vertex buffer of K
+candidates with lazy refills inside Kruskal; a full literature check is
+still to do.
 
 ## Boruvka on the GPU
 
