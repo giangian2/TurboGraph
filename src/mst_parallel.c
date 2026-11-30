@@ -2,7 +2,6 @@
 #include "../include/Graph.h"
 #include "../include/MstParallel.h"
 #include "../include/UnionFInd.h"
-#include "mst_internal.h"
 #include <limits.h>
 #include <math.h>
 #include <pthread.h>
@@ -13,60 +12,34 @@
 #include <string.h>
 
 /****************************************************************************************** */
-/*                                  PARALLEL HYBRID (pthreads)                              */
+/*                                  PARALLEL BORŮVKA (pthreads)                             */
 /****************************************************************************************** */
 
 /*
- * The hybrid with its passes over the list split among threads. Each thread
- * owns one slice of the list for the whole run, made of whole stars, so the
- * block of a star and its light edges are only ever written by one thread:
- *
- *   edges[]   slice t keeps its alive (heavy) edges compacted at its start
- *   light[]   slice t writes its light edges at the same offsets: they are
- *             at most as many as its edges, so slices never overlap. The
- *             gaps between slices are never read: a K-best star knows its
- *             start, and the heap names only the stars written
- *   heads[]   slice t writes its heads from heads_at, the number of stars
- *             in the slices before it
- *
- * Per round:
- *
- *   1. comp[x] = root of x, by vertex ranges (parallel_label_roots, uf_root):
- *      the parallel passes then never write to the union-find;
- *   2. tau from a sample, single thread;
- *   3. the filter pass of every slice, in parallel (hybrid_filter_slice);
- *   4. the heads are packed, heapified, and kb_drain runs single thread: it
- *      is the only phase that merges trees.
- *
- * Before the rounds, FKB_SEED_ROUNDS rounds of the parallel Borůvka below
- * on the same slices: they leave them without internal edges.
+ * Borůvka with its passes over the list split among threads. Each thread
+ * owns one slice of the list for the whole run, made of whole stars, and
+ * keeps its alive edges compacted at the start of the slice.
  *
  * Only pthreads: parallel_run starts threads - 1 threads and runs share 0
- * on the caller. A few phases per round, so starting threads costs microseconds
- * against passes of milliseconds.
+ * on the caller. A few phases per round, so starting threads costs
+ * microseconds against passes of milliseconds. The benches run it on one
+ * thread, as a sequential rival of the Kruskal variants.
  */
 
-/* Borůvka rounds before the rounds of the parallel hybrid */
-#ifndef FKB_SEED_ROUNDS
-#define FKB_SEED_ROUNDS 1
-#endif
-
-#ifndef FKB_THREADS
-#define FKB_THREADS 4 /* threads of graph_mst_filter_kbest_kruskal_parallel when given <= 0 */
+#ifndef BORUVKA_THREADS
+#define BORUVKA_THREADS 4 /* threads of graph_mst_boruvka_parallel when given <= 0 */
 #endif
 
 #define PARALLEL_MAX_THREADS 64
 
+#define PARALLEL_INLINE static inline __attribute__((always_inline))
+
 /* The slice of the list owned by one thread: whole stars only */
 typedef struct
 {
-    size_t start;    /* first edge of the slice in edges[] and light[]          */
-    size_t alive;    /* edges still alive, compacted at edges[start ..]         */
-    size_t stars;    /* stars in the slice, counted by the Borůvka scan         */
-    size_t heads_at; /* hybrid: first slot of the heads of the slice in heads[] */
-    size_t heads;    /* hybrid: heads written by the last filter pass           */
-} 
-parallel_slice;
+    size_t start; /* first edge of the slice in edges[]              */
+    size_t alive; /* edges still alive, compacted at edges[start ..] */
+} parallel_slice;
 
 /*
  * What every parallel phase shares: the list cut in slices, the forest as a
@@ -129,7 +102,7 @@ static void parallel_run(void* (*fn)(void*), void* ctx, int threads)
 }
 
 /* The share [*from, *to) of thread t of count items split in equal ranges */
-KB_FORCE_INLINE void parallel_thread_range(int count, int threads, int t, int* from, int* to)
+PARALLEL_INLINE void parallel_thread_range(int count, int threads, int t, int* from, int* to)
 {
     *from = (int)((int64_t)count * t / threads);
     *to   = (int)((int64_t)count * (t + 1) / threads);
@@ -137,30 +110,6 @@ KB_FORCE_INLINE void parallel_thread_range(int count, int threads, int t, int* f
 
 /* Phase on a parallel_state: comp[x] = root of x for the vertex range of thread
  * t. uf_root only reads the union-find, so the threads never write to it */
-/* The stars of slice t, counted on its alive edges: what the Borůvka scan
- * counts, for the hybrid when no Borůvka round ran before it */
-static void* parallel_count_stars(void* arg)
-{
-    const parallel_task* task  = (const parallel_task*)arg;
-    parallel_state*      s     = (parallel_state*)task->ctx;
-    parallel_slice*      slice = &s->slice[task->t];
-    const GraphEdge*     edges = s->edges;
-    size_t               stars = 0;
-    int                  star  = -1;
-
-    for (size_t k = slice->start; k < slice->start + slice->alive; k++)
-    {
-        if (edges[k].u != star)
-        {
-            star = edges[k].u;
-            stars++;
-        }
-    }
-
-    slice->stars = stars;
-    return NULL;
-}
-
 static void* parallel_label_roots(void* arg)
 {
     const parallel_task* task = (const parallel_task*)arg;
@@ -174,17 +123,6 @@ static void* parallel_label_roots(void* arg)
         s->comp[x] = uf_root(s->union_find, x);
     }
     return NULL;
-}
-
-/* Alive edges of all the slices */
-static size_t parallel_alive_edges(const parallel_state* s)
-{
-    size_t alive = 0;
-    for (int t = 0; t < s->threads; t++)
-    {
-        alive += s->slice[t].alive;
-    }
-    return alive;
 }
 
 /*
@@ -217,13 +155,13 @@ static void parallel_cut_slices(const GraphEdge* edges, size_t m, parallel_slice
 }
 
 /*
- * Clamps threads (FKB_THREADS when <= 0), allocates the union-find, comp[]
+ * Clamps threads (BORUVKA_THREADS when <= 0), allocates the union-find, comp[]
  * and the slices, and cuts the list. false when an allocation fails;
  * parallel_state_free is safe either way.
  */
 static bool parallel_state_init(parallel_state* s, StarEdgeList list, int n, int threads)
 {
-    threads = threads <= 0 ? FKB_THREADS : threads;
+    threads = threads <= 0 ? BORUVKA_THREADS : threads;
     threads = threads > PARALLEL_MAX_THREADS ? PARALLEL_MAX_THREADS : threads;
 
     *s = (parallel_state){
@@ -255,12 +193,11 @@ static void parallel_state_free(parallel_state* s)
 }
 
 /****************************************************************************************** */
-/*                                  PARALLEL BORŮVKA (pthreads)                             */
+/*                                  BORŮVKA ROUNDS                                          */
 /****************************************************************************************** */
 
 /*
- * Borůvka on the slices of a parallel_state, used alone (graph_mst_boruvka_parallel)
- * and as the first rounds of the parallel hybrid. Every round:
+ * Borůvka on the slices of a parallel_state. Every round:
  *
  *   1. comp[x] = root of x, by vertex ranges (parallel_label_roots);
  *   2. one pass per slice (boruvka_scan): an internal edge is dropped and
@@ -321,7 +258,7 @@ static void boruvka_free(boruvka_ctx* b)
 }
 
 /* best[c] = edge k of weight w if it comes before best[c] in (w, k) order */
-KB_FORCE_INLINE void boruvka_keep_lighter(int* best, double* best_w, int c, int k, double w)
+PARALLEL_INLINE void boruvka_keep_lighter(int* best, double* best_w, int c, int k, double w)
 {
     if (best[c] < 0 || w < best_w[c] || (w == best_w[c] && k < best[c]))
     {
@@ -342,8 +279,6 @@ static void* boruvka_scan(void* arg)
     int*                 best   = b->best + (size_t)t * (size_t)b->s->n;
     double*              best_w = b->best_w + (size_t)t * (size_t)b->s->n;
     size_t               kept   = slice->start;
-    size_t               stars  = 0;
-    int                  star   = -1;
 
     // ONLY THE ROOTS ARE READ BACK: ONLY THEIRS ARE RESET
     for (int i = 0; i < b->root_count; i++)
@@ -357,12 +292,6 @@ static void* boruvka_scan(void* arg)
         int       cu   = comp[edge.u];
         int       cv   = comp[edge.v];
 
-        // STARS ONLY SHRINK: THE COUNT OF THIS SCAN BOUNDS EVERY LATER ONE
-        if (edge.u != star)
-        {
-            star = edge.u;
-            stars++;
-        }
 
         // INTERNAL EDGE: NEVER AGAIN
         if (cu == cv)
@@ -378,7 +307,6 @@ static void* boruvka_scan(void* arg)
     }
 
     slice->alive = kept - slice->start;
-    slice->stars = stars;
     return NULL;
 }
 
@@ -449,197 +377,9 @@ static int boruvka_round(boruvka_ctx* b, GraphEdge* MST, int* mst_size)
     return merged;
 }
 
-/****************************************************************************************** */
-/*                              PARALLEL HYBRID ROUNDS (pthreads)                           */
-/****************************************************************************************** */
-
-/* The state of the hybrid rounds on top of the shared parallel_state */
-typedef struct
-{
-    parallel_state* s;
-    GraphEdge*      light; /* m: slice t writes its light edges from slice[t].start */
-    kbest_star*     stars;
-    kbest_head*     heads; /* n + 1: slice t writes its heads from slice[t].heads_at */
-    double          tau;
-} hybrid_ctx;
-
-/* The filter pass of slice t, with the first K-best scan of its stars */
-static void* hybrid_filter_slice(void* arg)
-{
-    const parallel_task* task  = (const parallel_task*)arg;
-    hybrid_ctx*          h     = (hybrid_ctx*)task->ctx;
-    const int            t     = task->t;
-    parallel_state*      s     = h->s;
-    parallel_slice*      slice = &s->slice[t];
-
-    slice->heads = filter_pass_kbest_with(
-        s->edges + slice->start, &slice->alive, h->light + slice->start, slice->start, h->tau,
-        s->union_find, s->comp, h->stars, h->heads + slice->heads_at);
-    return NULL;
-}
-
-/* tau of a round on the alive edges of every slice (filter_threshold on a
- * list made of pieces): a random alive index is mapped to its slice */
-static double hybrid_sample_threshold(const parallel_state* s, size_t alive, size_t target,
-                                      uint64_t* rng)
-{
-    if (target >= alive)
-    {
-        return HUGE_VAL;
-    }
-
-    sampled_weight sample[FILTER_SAMPLE];
-    size_t         samples = alive < FILTER_SAMPLE ? alive : FILTER_SAMPLE;
-
-    for (size_t i = 0; i < samples; i++)
-    {
-        size_t r = xorshift64(rng) % alive;
-        int    t = 0;
-
-        while (r >= s->slice[t].alive)
-        {
-            r -= s->slice[t].alive;
-            t++;
-        }
-
-        sample[i].w = s->edges[s->slice[t].start + r].w;
-    }
-
-    return threshold_of_sample(sample, samples, alive, target);
-}
-
-/**
- * The hybrid of graph_mst_filter_kbest_kruskal, seeded by FKB_SEED_ROUNDS
- * Borůvka rounds, with its passes over the list run by `threads` pthreads
- * (FKB_THREADS when <= 0). The forest has the same weight; with ties it may
- * hold other edges. Extra memory over the sequential hybrid: n ints of
- * roots and threads * n (int, double) Borůvka candidates.
- *
- * The list is reordered in place. NULL on error or directed g.
- *
- * @author Gianluca Bianchi
- * @version 0.1.19
- */
-GraphEdge* graph_mst_filter_kbest_kruskal_parallel(const Graph* g, StarEdgeList list, int* mst_size,
-                                                   int threads)
-{
-    const size_t m = list.count;
-
-    if (g == NULL || mst_size == NULL || g->directed || (m > 0 && list.edges == NULL))
-    {
-        LOG_ERROR("Kruskal needs an undirected graph and non NULL arguments");
-        return NULL;
-    }
-
-    // THE STARS AND THE CANDIDATES HOLD EDGE POSITIONS IN int
-    if (m > (size_t)INT_MAX)
-    {
-        LOG_ERROR("parallel hybrid: %zu edges, more than int positions hold", m);
-        return NULL;
-    }
-
-    *mst_size = 0;
-
-    const int      n         = g->n;
-    size_t         max_edges = n > 1 ? (size_t)(n - 1) : 1;
-    parallel_state s;
-    boruvka_ctx    b = {0};
-    hybrid_ctx     h = {
-            .s     = &s,
-            .light = (GraphEdge*)malloc(sizeof(GraphEdge) * (m > 0 ? m : 1)),
-            .stars = kb_alloc(n),
-            .heads = (kbest_head*)malloc(sizeof(kbest_head) * ((size_t)n + 1)),
-    };
-    GraphEdge* MST = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges);
-    bool       ok  = parallel_state_init(&s, list, n, threads) && boruvka_init(&b, &s);
-
-    if (!ok || MST == NULL || h.light == NULL || h.stars == NULL || h.heads == NULL)
-    {
-        LOG_ERROR("parallel hybrid allocation failed (n=%d, m=%zu, threads=%d)", n, m, s.threads);
-        free(MST);
-        MST = NULL;
-        goto cleanup;
-    }
-
-    // BORŮVKA ROUNDS ON THE SAME SLICES: THEY LEAVE THEM WITHOUT INTERNAL EDGES
-    bool seeded = false;
-    for (int r = 0; r < FKB_SEED_ROUNDS && *mst_size < n - 1; r++)
-    {
-        seeded = true; // THE SCAN OF THE ROUND HAS COUNTED THE STARS OF EVERY SLICE
-        if (boruvka_round(&b, MST, mst_size) == 0)
-        {
-            break;
-        }
-    }
-
-    // NO BORŮVKA SCAN RAN: THE STARS OF THE SLICES ARE STILL UNCOUNTED, AND THE
-    // HEADS OF EVERY SLICE WOULD START AT SLOT 0, OVERWRITING EACH OTHER
-    if (!seeded)
-    {
-        parallel_run(parallel_count_stars, &s, s.threads);
-    }
-
-    // ROOM FOR THE HEADS OF EVERY SLICE: AT MOST ONE PER STAR
-    for (int t = 0, at = 0; t < s.threads; t++)
-    {
-        s.slice[t].heads_at = (size_t)at;
-        at += (int)s.slice[t].stars;
-    }
-
-    uint64_t rng    = 88172645463325252ULL;
-    size_t   target = (size_t)(FKB_TARGET * (double)n);
-
-    while (*mst_size < n - 1)
-    {
-        size_t alive = parallel_alive_edges(&s);
-        if (alive == 0)
-        {
-            break;
-        }
-
-        h.tau = hybrid_sample_threshold(&s, alive, target, &rng);
-
-        parallel_run(parallel_label_roots, &s, s.threads);
-        parallel_run(hybrid_filter_slice, &h, s.threads);
-
-        // THE HEADS OF THE SLICES MOVE LEFT INTO ONE RUN: EVERY heads_at >= WHAT PRECEDES IT
-        size_t tops = 0;
-        for (int t = 0; t < s.threads; t++)
-        {
-            memmove(h.heads + tops, h.heads + s.slice[t].heads_at,
-                    sizeof(kbest_head) * s.slice[t].heads);
-            tops += s.slice[t].heads;
-        }
-
-        if (tops > 0)
-        {
-            kb_heapify(h.heads, tops);
-            if (!kb_drain(h.stars, h.heads, tops, h.light, s.union_find, n, MST, mst_size))
-            {
-                free(MST);
-                MST = NULL;
-                goto cleanup;
-            }
-        }
-
-        target *= 2;
-    }
-
-    LOG_DEBUG("parallel hybrid: %d edges in the spanning forest", *mst_size);
-
-cleanup:
-    boruvka_free(&b);
-    parallel_state_free(&s);
-    free(h.heads);
-    free(h.stars);
-    free(h.light);
-    return MST;
-}
-
 /**
  * Minimum spanning forest by Borůvka on a StarEdgeList, its passes split
- * among `threads` pthreads (FKB_THREADS when <= 0): the parallel baseline of
- * graph_mst_filter_kbest_kruskal_parallel, on the same slices.
+ * among `threads` pthreads (BORUVKA_THREADS when <= 0).
  *
  * The list is compacted in place. NULL on error or directed g.
  *

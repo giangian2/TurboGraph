@@ -6,7 +6,7 @@
 #   tools/bench_stable.sh <tag> "<BIGFLAGS>" <runs> <variants> <graph>...
 #   tools/bench_stable.sh k3t2 "" 7 filter,hybrid hub/indochina real/gplus-ego
 #
-# CORE picks the cores (default 2; e.g. CORE=0-3 for the parallel hybrid),
+# CORE picks the cores (default 2; e.g. CORE=0-3 for Borůvka on several threads),
 # MST_THREADS its threads.
 #
 # The binary is built once per tag (bin/mst_big_<tag>) with BIGFLAGS compiled

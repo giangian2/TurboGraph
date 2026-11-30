@@ -6,16 +6,9 @@
 /* ---- parallel MST (pthreads) ------------------------------------------- */
 
 /*
- * The hybrid of graph_mst_filter_kbest_kruskal (Mst.h) seeded by Borůvka
- * rounds, its passes over the list split among `threads` pthreads (a
- * default when <= 0). Same contract as the sequential variants.
- */
-GraphEdge* graph_mst_filter_kbest_kruskal_parallel(const Graph* g, StarEdgeList edges, int* mst_size,
-                                              int threads);
-
-/*
  * Borůvka on the list, its passes split among `threads` pthreads (a default
- * when <= 0): the parallel baseline of the hybrid above. The list is
+ * when <= 0); with threads = 1 it is the sequential Borůvka the benches
+ * compare. Same contract as the sequential variants (Mst.h). The list is
  * compacted in place.
  */
 GraphEdge* graph_mst_boruvka_parallel(const Graph* g, StarEdgeList edges, int* mst_size, int threads);

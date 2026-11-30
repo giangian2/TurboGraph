@@ -276,7 +276,7 @@ src/         library sources, private headers and the demo:
                *_impl.c     the three representations
                traversal.c  BFS, DFS, components
                mst.c        Kruskal variants (filter, K-best, hybrid) and Prim
-               mst_parallel.c  parallel Borůvka and parallel hybrid (pthreads)
+               mst_parallel.c  Borůvka, its passes split among pthreads
                mst_internal.h  K-best and filter pieces shared by the two
                main.c       demo, not part of the library
 cuda/        optional CUDA add-on: GPU Boruvka, its benchmark, the V1 prototype

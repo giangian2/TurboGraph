@@ -938,62 +938,6 @@ cleanup:
 }
 
 
-/*
- * One Borůvka round before the hybrid rounds: 1 = on (bench/mst_big.c
- * compares the two through BIGFLAGS)
- */
-#ifndef FKB_BORUVKA
-#define FKB_BORUVKA 0
-#endif
-
-/* (w, index) order of the edges of the list: total, so every vertex picks
- * one lightest edge and the picks of all vertices form a forest */
-KB_FORCE_INLINE bool boruvka_lighter(const GraphEdge* edges, size_t a, size_t b)
-{
-    return edges[a].w < edges[b].w || (edges[a].w == edges[b].w && a < b);
-}
-
-#if FKB_BORUVKA
-/*
- * One Borůvka round on the list, with no contracted graph: the lightest
- * edge of every vertex belongs to the MST (cut property), so all of them go
- * to the forest and to the union-find at once. One pass over the list, then
- * n unions. Every vertex leaves the round in a tree of >= 2 vertices (unless
- * it is isolated), so at least half of the trees are merged before the first
- * filter_pass, and that pass drops every edge they made internal.
- *
- * lightest is scratch of n entries. The list is only read.
- */
-static void boruvka_seed(const GraphEdge* edges, size_t m, int n, int* lightest, int* union_find,
-                         GraphEdge* MST, int* mst_size)
-{
-    // -1: NO EDGE SEEN YET
-    memset(lightest, 0xFF, sizeof(int) * (size_t)n);
-
-    for (size_t k = 0; k < m; k++)
-    {
-        int u = edges[k].u, v = edges[k].v;
-
-        if (lightest[u] < 0 || boruvka_lighter(edges, k, (size_t)lightest[u]))
-        {
-            lightest[u] = (int)k;
-        }
-        if (lightest[v] < 0 || boruvka_lighter(edges, k, (size_t)lightest[v]))
-        {
-            lightest[v] = (int)k;
-        }
-    }
-
-    // AN EDGE PICKED BY BOTH ITS ENDS IS ADDED ONCE: THE SECOND UNION FAILS
-    for (int x = 0; x < n; x++)
-    {
-        if (lightest[x] >= 0 && uf_union(union_find, edges[lightest[x]].u, edges[lightest[x]].v))
-        {
-            MST[(*mst_size)++] = edges[lightest[x]];
-        }
-    }
-}
-#endif
 
 /**
 
@@ -1053,10 +997,6 @@ GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int
     size_t   alive  = m;
     size_t   target = (size_t)(FKB_TARGET * (double)g->n);
 
-#if FKB_BORUVKA
-    // THE HEADS ARRAY IS FREE UNTIL THE FIRST ROUND: n ints OF SCRATCH FOR THE PICKS
-    boruvka_seed(edges, m, g->n, (int*)(void*)init, union_find, MST, mst_size);
-#endif
 
     while (*mst_size < g->n - 1 && alive > 0)
     {
