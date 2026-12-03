@@ -30,6 +30,8 @@
  *   -q  pivot percentile, default 0.75
  *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
  *       (the light subgraph must stay above its percolation threshold to prune much)
+ *   -m msf  ablation: solve the light part with its full MSF (as GBBS and ECL-MST do) instead of
+ *           only its connected components; same pivot, rounds and finisher
  *   -t  stop pruning when a round removes less than this fraction of the active edges,
  *       default 0.05 (0 = only when a round removes nothing,
  *       above 1 = no pruning at all: the finisher alone, for the ablation)
@@ -291,6 +293,62 @@ __global__ void k_fin_compact(const int4 *__restrict__ E, int na, const int *__r
 }
 
 // ---------------------------------------------------------------------------------------------
+// ablation (-m msf): the light part solved as GBBS and ECL-MST do, with its full MSF
+// (the same Borůvka as the finisher), light edges resolved and gone, heavy edges filtered
+// against the components of that MSF. Everything else is the same code as PRD.
+
+__global__ void k_split(const int4 *__restrict__ E, int na, const int *pivot, int4 *L, int *nL, int4 *H, int *nH) {
+    const int p = *pivot;
+    const int stride = gridDim.x * blockDim.x;
+    int limit = (na + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= na) break;
+        bool valid = i < na;
+        int4 e = valid ? E[i] : make_int4(0, 0, 0, 0);
+        bool light = valid && e.z <= p, heavy = valid && e.z > p;
+        int pl = warp_append(light, nL);
+        int ph = warp_append(heavy, nH);
+        if (light) L[pl] = e;
+        if (heavy) H[ph] = e;
+    }
+}
+
+__global__ void k_roots(const int *__restrict__ parent, int n, int *out, int *nout) {
+    const int stride = gridDim.x * blockDim.x;
+    int limit = (n + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= n) break;
+        bool keep = i < n && parent[i] == i;
+        int pos = warp_append(keep, nout);
+        if (keep) out[pos] = i;
+    }
+}
+
+// heavy edges: relabel to the current roots (full chase: roots dropped early by the
+// Borůvka keep a pointer that may be one hook old), drop the internal ones
+__global__ void k_filter(const int4 *__restrict__ E, int na, const int *__restrict__ parent, unsigned char *state,
+                         int4 *out, int *nout) {
+    const int stride = gridDim.x * blockDim.x;
+    int limit = (na + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= na) break;
+        bool keep = false;
+        int4 e = make_int4(0, 0, 0, 0);
+        if (i < na) {
+            e = E[i];
+            int a = e.x, b = e.y;
+            while (a != parent[a]) a = parent[a];
+            while (b != parent[b]) b = parent[b];
+            e.x = a; e.y = b;
+            keep = a != b;
+            if (!keep) state[e.w] = REMOVED;
+        }
+        int pos = warp_append(keep, nout);
+        if (keep) out[pos] = e;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // host
 
 struct Graph {
@@ -381,9 +439,34 @@ static int grid_for(size_t work, int sms) {
     return b ? (int)b : 1;
 }
 
+// Borůvka on the na edges in *cur (labels = roots listed in *rcur), until no edge is left.
+// dCnt[0], dCnt[1] must be 0 on entry and are 0 on exit; dCnt[2] counts the MST edges.
+static int boruvka(int4 **cur, int4 **nxt, int na, int **rcur, int **rnxt, int nr, int *dParent,
+                   unsigned long long *dBest, unsigned char *dState, int *dCnt, unsigned long long *dW, int sms,
+                   bool verbose, const char *tag) {
+    int iters = 0;
+    while (na > 0) {
+        k_fin_min<<<grid_for(na, sms), TPB>>>(*cur, na, dBest);
+        k_fin_hook<<<grid_for(nr, sms), TPB>>>(*cur, *rcur, nr, dBest, dParent, dState, dW, dCnt + 2);
+        k_fin_jump<<<grid_for(nr, sms), TPB>>>(*rcur, nr, dParent, dBest, *rnxt, dCnt + 1);
+        k_fin_compact<<<grid_for(na, sms), TPB>>>(*cur, na, dParent, *nxt, dCnt);
+        int c2[2];
+        CK(cudaMemcpy(c2, dCnt, 2 * sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt, 0, 2 * sizeof(int)));
+        iters++;
+        if (verbose) printf("  %s %d: active %d -> %d, roots %d -> %d\n", tag, iters, na, c2[0], nr, c2[1]);
+        int4 *t = *cur; *cur = *nxt; *nxt = t;
+        int *rt = *rcur; *rcur = *rnxt; *rnxt = rt;
+        na = c2[0];
+        nr = c2[1];
+    }
+    return iters;
+}
+
 static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, int *dRoots,
                   unsigned long long *dBest, unsigned char *dState, int *dCnt, int *dPivot,
-                  unsigned long long *dW, float q, float cfac, float tmin, int sms, bool verbose) {
+                  unsigned long long *dW, float q, float cfac, float tmin, int sms, bool verbose,
+                  bool msf, int4 *dL, int4 *dL2) {
     Result R = {};
     cudaEvent_t t0, t1, tp;
     CK(cudaEventCreate(&t0)); CK(cudaEventCreate(&t1)); CK(cudaEventCreate(&tp));
@@ -396,8 +479,41 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
     CK(cudaMemsetAsync(dState, ACTIVE, g.m));
     int4 *cur = dA, *nxt = dB;
     const int gn = grid_for(n, sms);
+    int *rcur = dRoots, *rnxt = dRoots + n;
+    if (msf) {
+        k_fin_init<<<gn, TPB>>>(dParent, dRoots, dBest, n);
+        CK(cudaMemsetAsync(dW, 0, sizeof(unsigned long long)));
+        CK(cudaMemsetAsync(dCnt, 0, 5 * sizeof(int)));
+    }
+    for (int round = 0; msf && tmin <= 1.0f && na > 0 && na >= n; round++) {
+        float qr = q;
+        if (cfac > 0) {
+            qr = cfac * (float)n / (float)na;
+            if (qr > 0.9f) qr = 0.9f;
+            if (qr < 0.05f) qr = 0.05f;
+        }
+        k_pivot<<<1, SAMPLE>>>(cur, na, 0x1234u + round, qr, dPivot);
+        k_split<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dL, dCnt + 3, nxt, dCnt + 4);
+        k_roots<<<gn, TPB>>>(dParent, n, rcur, dCnt + 1);
+        int c5[5];
+        CK(cudaMemcpy(c5, dCnt, 5 * sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt + 1, 0, sizeof(int)));
+        CK(cudaMemsetAsync(dCnt + 3, 0, 2 * sizeof(int)));
+        int nl = c5[3], nh = c5[4], nr0 = c5[1];
+        int4 *lc = dL, *ln = dL2;
+        R.fin_iters += boruvka(&lc, &ln, nl, &rcur, &rnxt, nr0, dParent, dBest, dState, dCnt, dW, sms, verbose, "light msf");
+        k_filter<<<grid_for(nh, sms), TPB>>>(nxt, nh, dParent, dState, cur, dCnt);
+        int ns;
+        CK(cudaMemcpy(&ns, dCnt, sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
+        R.rounds++;
+        if (verbose) printf("  round %d (msf): light %d resolved, heavy %d -> %d\n", round, nl, nh, ns);
+        int removed = na - ns;  // light edges resolved + heavy edges dropped
+        na = ns;
+        if (removed == 0 || removed < tmin * (na + removed)) break;
+    }
     // pruning rounds
-    for (int round = 0; tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
+    for (int round = 0; !msf && tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
         // fixed percentile q, or (cfac > 0) the one that leaves about cfac * n light edges
         float qr = q;
         if (cfac > 0) {
@@ -430,26 +546,18 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
     CK(cudaEventRecord(tp));
 
     // finisher: hooking on the survivors
-    k_fin_init<<<gn, TPB>>>(dParent, dRoots, dBest, n);
-    CK(cudaMemsetAsync(dW, 0, sizeof(unsigned long long)));
-    CK(cudaMemsetAsync(dCnt, 0, 3 * sizeof(int)));
-    int nr = n;
-    int *rcur = dRoots, *rnxt = dRoots + n;
-    while (na > 0) {
-        k_fin_min<<<grid_for(na, sms), TPB>>>(cur, na, dBest);
-        k_fin_hook<<<grid_for(nr, sms), TPB>>>(cur, rcur, nr, dBest, dParent, dState, dW, dCnt + 2);
-        k_fin_jump<<<grid_for(nr, sms), TPB>>>(rcur, nr, dParent, dBest, rnxt, dCnt + 1);
-        k_fin_compact<<<grid_for(na, sms), TPB>>>(cur, na, dParent, nxt, dCnt);
-        int c2[2];
-        CK(cudaMemcpy(c2, dCnt, 2 * sizeof(int), cudaMemcpyDeviceToHost));
-        CK(cudaMemsetAsync(dCnt, 0, 2 * sizeof(int)));
-        R.fin_iters++;
-        if (verbose) printf("  finisher %d: active %d -> %d, roots %d -> %d\n", R.fin_iters, na, c2[0], nr, c2[1]);
-        int4 *t = cur; cur = nxt; nxt = t;
-        int *rt = rcur; rcur = rnxt; rnxt = rt;
-        na = c2[0];
-        nr = c2[1];
+    int nr;
+    if (msf) {
+        k_roots<<<gn, TPB>>>(dParent, n, rcur, dCnt + 1);
+        CK(cudaMemcpy(&nr, dCnt + 1, sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt + 1, 0, sizeof(int)));
+    } else {
+        k_fin_init<<<gn, TPB>>>(dParent, dRoots, dBest, n);
+        CK(cudaMemsetAsync(dW, 0, sizeof(unsigned long long)));
+        CK(cudaMemsetAsync(dCnt, 0, 5 * sizeof(int)));
+        nr = n;
     }
+    R.fin_iters += boruvka(&cur, &nxt, na, &rcur, &rnxt, nr, dParent, dBest, dState, dCnt, dW, sms, verbose, "finisher");
     CK(cudaEventRecord(t1));
     CK(cudaEventSynchronize(t1));
     float ms;
@@ -468,13 +576,14 @@ int main(int argc, char **argv) {
     const char *path = NULL;
     float q = 0.75f, cfac = 0.0f, tmin = 0.05f;
     int runs = 5;
-    bool check = true, verbose = false;
+    bool check = true, verbose = false, msf = false;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-q") && i + 1 < argc) q = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) cfac = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-t") && i + 1 < argc) tmin = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) runs = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-nocheck")) check = false;
+        else if (!strcmp(argv[i], "-m") && i + 1 < argc) msf = !strcmp(argv[++i], "msf");
         else if (!strcmp(argv[i], "-v")) verbose = true;
         else if (!strcmp(argv[i], "-plainhook")) hook_plain = true;
         else path = argv[i];
@@ -485,7 +594,9 @@ int main(int argc, char **argv) {
     double load_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - h0).count();
     printf("PRD-MST  input %s: n %d, m %zu undirected (avg degree %.2f), loaded in %.0f ms\n",
            path ? path : "generated 2000x2000 mesh", g.n, g.m, 2.0 * g.m / g.n, load_ms);
-    printf("  pivot quantile %.2f, finisher below %.1f%% removed per round\n", q, 100.0 * tmin);
+    if (cfac > 0) printf("  adaptive pivot: about %.2f n light edges per round", cfac);
+    else printf("  pivot quantile %.2f", q);
+    printf(", finisher below %.1f%% removed per round%s\n", 100.0 * tmin, msf ? ", light part: MSF (ablation)" : "");
 
     cudaDeviceProp prop;
     CK(cudaGetDeviceProperties(&prop, 0));
@@ -503,8 +614,13 @@ int main(int argc, char **argv) {
     CK(cudaMalloc(&dRoots, 2 * (size_t)g.n * sizeof(int)));
     CK(cudaMalloc(&dBest, g.n * sizeof(unsigned long long)));
     CK(cudaMalloc(&dState, g.m));
-    CK(cudaMalloc(&dCnt, 3 * sizeof(int)));
+    CK(cudaMalloc(&dCnt, 5 * sizeof(int)));
     CK(cudaMalloc(&dPivot, sizeof(int)));
+    int4 *dL = NULL, *dL2 = NULL;
+    if (msf) {
+        CK(cudaMalloc(&dL, g.m * sizeof(int4)));
+        CK(cudaMalloc(&dL2, g.m * sizeof(int4)));
+    }
     CK(cudaMalloc(&dW, sizeof(unsigned long long)));
     cudaEvent_t c0, c1;
     CK(cudaEventCreate(&c0)); CK(cudaEventCreate(&c1));
@@ -519,7 +635,7 @@ int main(int argc, char **argv) {
     best.ms = 1e30;
     for (int r = 0; r < runs; r++) {
         Result R = run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, tmin, sms,
-                       verbose && r == 0);
+                       verbose && r == 0, msf, dL, dL2);
         if (R.ms < best.ms) best = R;
     }
     printf("  rounds %d, active after pruning %zu (%.1f%% of m, %.2f n), finisher iterations %d\n",

@@ -132,3 +132,29 @@ suite the pivot rounds cost more than the work they remove, except at m/n ~ 8.
 Here the pruning pays: 2-3 rounds of connected components on the light edges
 remove 84-97% of the edges, and PRD beats both ECL-MST and its own finisher.
 The regime is the opposite of the sparse one: pruning wins from m/n ~ 16 up.
+
+**Fair ECL-MST check.** ECL-MST rebuilt from the official source
+(github.com/burtscher/ECL-MST, `ECL-MST_10.cu`) with `-O3 -arch=sm_52` and 5
+runs per process (best kept, like PRD) gives the same times as `bin/ecl-mst.exe`
+(sm_50, one cold run) within 1%. On Windows the source needs `ULONG_MAX` ->
+`ULLONG_MAX` (`unsigned long` is 32 bit there: no minimum is ever recorded and
+the loop never ends) and `sys/time.h` replaced by `std::chrono`.
+
+**Ablation: connected components vs MSF of the light part** (`-m msf` solves the
+light edges with their full MSF, as GBBS and ECL-MST do; same pivot, rounds and
+finisher), ms, best of 5, all checked against Kruskal:
+
+| graph | m/n | ECL-MST | PRD-MSF | PRD-CC | MSF / CC |
+|---|---|---|---|---|---|
+| bayarea | 1.2 | 5.5 | 3.7 | 3.5 | 1.05 |
+| grid2d-2k | 2 | 93.5 | **52.7** | 63.8 | 0.83 |
+| rgg-4m-d8 | 4 | 156.8 | **60.4** | 71.1 | 0.85 |
+| rgg-1m-d32 | 16 | 76.9 | 38.1 | **34.7** | 1.10 |
+| rgg-250k-d128 | 63 | 62.1 | 26.4 | **17.7** | 1.49 |
+| er-1m-d32 | 16 | 111.1 | 82.7 | **67.6** | 1.22 |
+| er-250k-d128 | 64 | 209.2 | 36.6 | **22.9** | 1.59 |
+
+Components only pay from m/n ~ 16 and the gain grows with density (up to
+1.6x); on sparse graphs resolving the light edges at once is better. Most of
+the gap to ECL-MST is not the components: PRD-MSF, the same scheme as ECL-MST,
+already beats it 1.5-5.7x on this GPU.
