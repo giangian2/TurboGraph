@@ -54,3 +54,81 @@ Each round works on the edges that still join two different components:
 
 The number of components at least halves per round. Results and the
 comparison with the CPU algorithms are in `docs/MST.md`.
+
+## PRD-MST (Pivot Reverse-Delete)
+
+`prd_mst.cu` is a standalone, top-down alternative (plain C/CUDA, no Thrust or
+CUB): each round samples 256 active weights, takes a percentile as pivot `p`,
+computes the connected components of the light edges (`w <= p`) by atomic
+hooking, and deletes every heavy edge whose ends fall in the same light
+component (cycle property). When a round prunes little, a Borůvka hooking
+finisher (edges relabeled to components, compact list of live roots) picks the
+MST among the survivors. A sequential Kruskal checks the weight.
+
+| file | what |
+|---|---|
+| `prd_mst.cu` | the algorithm, reads ECLgraph `.egr` (the input of ECL-MST) or generates a 2000x2000 mesh |
+| `build_prd.bat` | Windows build of `bin\prd_mst.exe` and `bin\gen_egr.exe` |
+| `../tools/gen_egr.c` | `.egr` generator: 2D/3D meshes, random geometric graphs, thinned meshes, DOT conversion |
+| `../tools/bench_prd.sh` | PRD against `bin/ecl-mst.exe` on the sparse suite |
+
+    cuda\build_prd.bat
+    bin/prd_mst res/mst/egr/grid2d-2k.egr -c 1.5 -t 0.2 -v
+    tools/bench_prd.sh
+
+Options: `-q` fixed pivot percentile (default 0.75), `-c` adaptive pivot that
+leaves about `c * n` light edges, `-t` minimum fraction a round must remove to
+go on pruning (default 0.05; 0 = only stop when nothing is removed).
+
+Device time on a GTX 750 (4 SMs, sm_52), best of 5, all results equal to
+Kruskal. ECL-MST is v1.0 (`bin/ecl-mst.exe`, its `Dev` time):
+
+| graph | n | m/n | ECL ms | PRD spec (q .75, t 0) | PRD q .75, t .05 | PRD adaptive (c 1.5, t .2) |
+|---|---|---|---|---|---|---|
+| road-2k-k65 (thinned mesh) | 4.0M | 1.30 | 44.0 | 433 (0.10x) | 51.6 (0.85x) | **40.3 (1.09x)** |
+| bayarea (road) | 321k | 1.24 | 5.5 | 17.6 (0.31x) | 4.3 (1.26x) | **3.6 (1.53x)** |
+| grid2d-2k | 4.0M | 2.00 | 93.8 | 726 (0.13x) | 84.1 (1.12x) | **64.0 (1.47x)** |
+| rgg-4m-d5 | 4.0M | 2.50 | 115.2 | 309 (0.37x) | 98.9 (1.16x) | **59.7 (1.93x)** |
+| grid3d-160 | 4.1M | 2.98 | 182.4 | 621 (0.29x) | 133.1 (1.37x) | **89.6 (2.04x)** |
+| rgg-4m-d8 | 4.0M | 4.00 | 157.0 | 354 (0.44x) | 150.9 (1.04x) | **71.1 (2.21x)** |
+| rgg-2m-d16 | 2.0M | 7.99 | 95.7 | 415 (0.23x) | 135.5 (0.71x) | **49.8 (1.92x)** |
+
+What the numbers say:
+
+- Pruning stalls at about 1.15-1.3 n active edges, never at n - 1: once the light
+  subgraph falls below its percolation threshold it has no giant component and
+  almost no heavy edge closes a cycle. Stopping only when a round removes
+  nothing (spec) spends 10-20 rounds removing ~0%; the finisher is required.
+- A fixed 75th percentile removes at most 25% of the active edges per round, so
+  denser graphs need many rounds. What matters is the light edge count relative
+  to n (it must percolate), not the fraction of m: the adaptive pivot keeps ~1.5 n
+  light edges and needs 1-2 rounds everywhere.
+- The finisher is half or more of the time: the stalled survivors (~1.2 n edges)
+  still need a full Borůvka.
+
+**Ablation** (`-t 2` skips the pruning: the finisher alone, a plain Borůvka with
+relabeled edges and a list of live roots), ms:
+
+| graph | finisher only | PRD adaptive |
+|---|---|---|
+| grid2d-2k | **44.3** | 64.1 |
+| grid3d-160 | **82.3** | 87.8 |
+| rgg-4m-d8 | **53.1** | 71.1 |
+| rgg-2m-d16 | 51.0 | **49.7** |
+| bayarea | **2.6** | 3.5 |
+
+The win over ECL-MST comes from the finisher, not from the pruning: on this
+suite the pivot rounds cost more than the work they remove, except at m/n ~ 8.
+
+**Dense graphs** (~16M edges, best of 3, ms; `er` = uniform random, no locality):
+
+| graph | m/n | ECL | PRD adaptive (c 1.5, t .2) | finisher only | vs ECL | pruning |
+|---|---|---|---|---|---|---|
+| rgg-1m-d32 | 16 | 78.0 | **34.8** | 53.8 | 2.2x | 2 rounds, 16.2% of m left |
+| rgg-250k-d128 | 63 | 63.2 | **17.5** | 58.9 | 3.6x | 3 rounds, 3.9% left |
+| er-1m-d32 | 16 | 111.7 | **69.2** | 188.1 | 1.6x | 3 rounds, 10.2% left |
+| er-250k-d128 | 64 | 210.5 | **23.5** | 115.7 | 9.0x | 3 rounds, 2.8% left |
+
+Here the pruning pays: 2-3 rounds of connected components on the light edges
+remove 84-97% of the edges, and PRD beats both ECL-MST and its own finisher.
+The regime is the opposite of the sparse one: pruning wins from m/n ~ 16 up.

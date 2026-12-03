@@ -1,0 +1,496 @@
+/*
+ * PRD-MST: Pivot Reverse-Delete Minimum Spanning Tree on the GPU.
+ *
+ * Top-down: start from the whole graph and delete, in bulk, the edges that
+ * close a cycle. Every round, on the edges still active:
+ *
+ *   1. pivot p = high percentile (default 75th) of a random sample of 256 active weights;
+ *   2. light = active edges with w <= p, heavy = active edges with w > p (a logical split,
+ *      nothing is rebuilt: the kernels just test w against p);
+ *   3. connected components of the light subgraph, by atomic hooking + path halving;
+ *   4. every heavy edge (u, v) with comp[u] == comp[v] closes a cycle made only of
+ *      edges of weight <= p < w(u, v): by the cycle property it is in no MST, and
+ *      all of them are removed in one parallel pass (state[e] = REMOVED);
+ *   5. when a round removes nothing (or less than a fraction -t of the active edges:
+ *      the survivors are already close to a tree, or all weights are equal) a hooking
+ *      finisher (Borůvka on the active edges only) picks the MST among the survivors.
+ *
+ * The edges live in one linear COO array (u, v, w, id) plus a state byte per edge.
+ * The active ones are compacted between rounds (warp-aggregated append, no scan
+ * library): no CSR, no supernode contraction, no reallocation.
+ *
+ * Plain C/CUDA, no Thrust or CUB. Input: an ECLgraph .egr file (the format of
+ * ECL-MST) or, with no file, a generated 2D mesh. A sequential Kruskal checks
+ * the result.
+ *
+ *   prd_mst [graph.egr] [-q quantile] [-c light_per_vertex] [-t min_prune_fraction] [-r runs] [-nocheck] [-v]
+ *
+ *   -q  pivot percentile, default 0.75
+ *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
+ *       (the light subgraph must stay above its percolation threshold to prune much)
+ *   -t  stop pruning when a round removes less than this fraction of the active edges,
+ *       default 0.05 (0 = only when a round removes nothing,
+ *       above 1 = no pruning at all: the finisher alone, for the ablation)
+ *
+ * Build (see cuda/build_prd.bat): nvcc -O3 -arch=sm_52 cuda/prd_mst.cu -o bin/prd_mst
+ */
+#include <cuda_runtime.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <chrono>
+
+#define CK(call)                                                                                   \
+    do {                                                                                           \
+        cudaError_t e_ = (call);                                                                   \
+        if (e_ != cudaSuccess) {                                                                   \
+            fprintf(stderr, "CUDA error %s at %s:%d\n", cudaGetErrorString(e_), __FILE__, __LINE__); \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while (0)
+
+enum { ACTIVE = 0, REMOVED = 1, IN_MST = 2 };
+static const int TPB = 256;
+static const int SAMPLE = 256;
+static const unsigned long long NONE = ~0ull;
+
+// ---------------------------------------------------------------------------------------------
+// device helpers
+
+// representative with path halving; parent[x] <= x always holds (hooks go from the larger
+// root to the smaller), the ECL-CC invariant that keeps it wait-free
+__device__ __forceinline__ int rep(int x, int *parent) {
+    int cur = parent[x];
+    if (cur != x) {
+        int next, prev = x;
+        while (cur > (next = parent[cur])) {
+            parent[prev] = next;
+            prev = cur;
+            cur = next;
+        }
+    }
+    return cur;
+}
+
+__device__ __forceinline__ void unite(int a, int b, int *parent) {
+    int ra = rep(a, parent), rb = rep(b, parent);
+    while (ra != rb) {
+        if (ra < rb) { int t = ra; ra = rb; rb = t; }  // ra is the larger: hook ra -> rb
+        int ret = atomicCAS(&parent[ra], ra, rb);
+        if (ret == ra) break;
+        ra = ret;  // somebody hooked ra first: continue from what it points to
+    }
+}
+
+// append under a warp-aggregated atomic: one atomicAdd per warp
+__device__ __forceinline__ int warp_append(bool keep, int *counter) {
+    unsigned mask = __ballot_sync(0xffffffffu, keep);
+    int lane = threadIdx.x & 31;
+    int leader = __ffs(mask) - 1;
+    int base = 0;
+    if (lane == leader) base = atomicAdd(counter, __popc(mask));
+    base = __shfl_sync(0xffffffffu, base, leader < 0 ? 0 : leader);
+    return base + __popc(mask & ((1u << lane) - 1));
+}
+
+__device__ __forceinline__ uint32_t hash32(uint32_t x) {
+    x ^= x >> 16; x *= 0x7feb352dU;
+    x ^= x >> 15; x *= 0x846ca68bU;
+    x ^= x >> 16;
+    return x;
+}
+
+// ---------------------------------------------------------------------------------------------
+// pruning rounds
+
+// one block: 256 random active weights, bitonic sort in shared memory, pick the quantile
+__global__ void k_pivot(const int4 *E, int na, uint32_t seed, float q, int *pivot) {
+    __shared__ int s[SAMPLE];
+    int t = threadIdx.x;
+    s[t] = E[hash32(seed * 2654435761u + t) % (uint32_t)na].z;
+    __syncthreads();
+    for (int k = 2; k <= SAMPLE; k <<= 1)
+        for (int j = k >> 1; j > 0; j >>= 1) {
+            int o = t ^ j;
+            if (o > t) {
+                bool up = (t & k) == 0;
+                int a = s[t], b = s[o];
+                if ((a > b) == up) { s[t] = b; s[o] = a; }
+            }
+            __syncthreads();
+        }
+    if (t == 0) *pivot = s[(int)(q * (SAMPLE - 1))];
+}
+
+__global__ void k_init(int *parent, int n) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) parent[i] = i;
+}
+
+__global__ void k_hook_light(const int4 *__restrict__ E, int na, const int *pivot, int *parent) {
+    const int p = *pivot;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < na; i += gridDim.x * blockDim.x) {
+        int4 e = E[i];
+        if (e.z <= p) unite(e.x, e.y, parent);
+    }
+}
+
+// full path compression: afterwards parent[x] is the root of x, a single load in k_prune
+__global__ void k_compress(int *parent, int n) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) {
+        int r = parent[i];
+        if (r != i) {
+            int next;
+            while (r > (next = parent[r])) r = next;
+            parent[i] = r;
+        }
+    }
+}
+
+// heavy edges inside one light component are deleted, everything else is compacted into out
+__global__ void k_prune(const int4 *__restrict__ E, int na, const int *pivot, const int *__restrict__ parent,
+                        unsigned char *state, int4 *out, int *nout) {
+    const int p = *pivot;
+    const int stride = gridDim.x * blockDim.x;
+    // whole warps iterate together (warp_append needs every lane)
+    int limit = (na + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= na) break;
+        bool valid = i < na;
+        int4 e = valid ? E[i] : make_int4(0, 0, 0, 0);
+        bool keep = valid;
+        if (valid && e.z > p && parent[e.x] == parent[e.y]) {
+            keep = false;
+            state[e.w] = REMOVED;
+        }
+        int pos = warp_append(keep, nout);
+        if (keep) out[pos] = e;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// finisher: Borůvka hooking on the surviving edges. Strict order (weight, position), so the
+// picks form no cycle except mutual pairs, which the smaller root breaks. The edges carry
+// component ids (relabeled after every iteration) and the vertex kernels run on a compact
+// list of the live roots only, so an iteration costs O(active edges + live roots), not O(n).
+
+__global__ void k_fin_init(int *parent, int *roots, unsigned long long *best, int n) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) {
+        parent[i] = i; roots[i] = i; best[i] = NONE;
+    }
+}
+
+__global__ void k_fin_min(const int4 *__restrict__ E, int na, unsigned long long *best) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < na; i += gridDim.x * blockDim.x) {
+        int4 e = E[i];  // e.x != e.y: internal edges are dropped by the compaction
+        unsigned long long key = ((unsigned long long)(unsigned)e.z << 32) | (unsigned)i;
+        if (key < best[e.x]) atomicMin(&best[e.x], key);
+        if (key < best[e.y]) atomicMin(&best[e.y], key);
+    }
+}
+
+// parent[r] == r for every listed root here; hooks write parent[r] of the hooking root only
+__global__ void k_fin_hook(const int4 *__restrict__ E, const int *__restrict__ roots, int nr,
+                           const unsigned long long *__restrict__ best, int *parent,
+                           unsigned char *state, unsigned long long *wsum, int *cnt) {
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < nr; i += gridDim.x * blockDim.x) {
+        int c = roots[i];
+        unsigned long long k = best[c];
+        if (k == NONE) continue;
+        int4 e = E[(unsigned)(k & 0xffffffffu)];
+        int other = e.x == c ? e.y : e.x;
+        if (best[other] == k && c < other) continue;  // mutual pair: the smaller stays root
+        parent[c] = other;
+        state[e.w] = IN_MST;
+        atomicAdd(wsum, (unsigned long long)e.z);
+        atomicAdd(cnt, 1);
+    }
+}
+
+// pointer jumping over the old roots; the ones still roots and with an edge stay listed
+__global__ void k_fin_jump(const int *__restrict__ roots, int nr, int *parent, unsigned long long *best,
+                           int *out, int *nout) {
+    const int stride = gridDim.x * blockDim.x;
+    int limit = (nr + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= nr) break;
+        bool keep = false;
+        int c = 0;
+        if (i < nr) {
+            c = roots[i];
+            int r = parent[c];
+            while (r != parent[r]) r = parent[r];
+            parent[c] = r;
+            keep = r == c && best[c] != NONE;  // NONE: no edge left, the component is final
+            best[c] = NONE;
+        }
+        int pos = warp_append(keep, nout);
+        if (keep) out[pos] = c;
+    }
+}
+
+__global__ void k_fin_compact(const int4 *__restrict__ E, int na, const int *__restrict__ parent, int4 *out,
+                              int *nout) {
+    const int stride = gridDim.x * blockDim.x;
+    int limit = (na + 31) & ~31;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
+        if (i - (int)(threadIdx.x & 31) >= na) break;
+        bool keep = false;
+        int4 e = make_int4(0, 0, 0, 0);
+        if (i < na) {
+            e = E[i];
+            e.x = parent[e.x];
+            e.y = parent[e.y];
+            keep = e.x != e.y;
+        }
+        int pos = warp_append(keep, nout);
+        if (keep) out[pos] = e;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// host
+
+struct Graph {
+    int n;
+    size_t m;      // undirected edges
+    int4 *edges;   // (u, v, w, id), u < v
+};
+
+static Graph read_egr(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) { perror(path); exit(1); }
+    int n, dm;
+    if (fread(&n, 4, 1, f) != 1 || fread(&dm, 4, 1, f) != 1) { fprintf(stderr, "bad header\n"); exit(1); }
+    int *idx = (int *)malloc(((size_t)n + 1) * 4), *lst = (int *)malloc((size_t)dm * 4), *wt = (int *)malloc((size_t)dm * 4);
+    if (fread(idx, 4, (size_t)n + 1, f) != (size_t)n + 1 || fread(lst, 4, dm, f) != (size_t)dm ||
+        fread(wt, 4, dm, f) != (size_t)dm) {
+        fprintf(stderr, "%s: truncated or without weights\n", path);
+        exit(1);
+    }
+    fclose(f);
+    Graph g;
+    g.n = n;
+    g.edges = (int4 *)malloc((size_t)dm / 2 * sizeof(int4) + 16);
+    size_t m = 0;
+    for (int u = 0; u < n; u++)
+        for (int j = idx[u]; j < idx[u + 1]; j++)
+            if (lst[j] > u) { g.edges[m] = make_int4(u, lst[j], wt[j], (int)m); m++; }
+    g.m = m;
+    free(idx); free(lst); free(wt);
+    return g;
+}
+
+static uint64_t xs = 0x9E3779B97F4A7C15ull;
+static uint64_t xrand() { xs ^= xs << 13; xs ^= xs >> 7; xs ^= xs << 17; return xs; }
+
+static Graph gen_mesh(int W, int H) {
+    Graph g;
+    g.n = W * H;
+    g.edges = (int4 *)malloc((size_t)2 * W * H * sizeof(int4));
+    size_t m = 0;
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            int id = y * W + x;
+            if (x + 1 < W) { g.edges[m] = make_int4(id, id + 1, 1 + (int)(xrand() % 1000000), (int)m); m++; }
+            if (y + 1 < H) { g.edges[m] = make_int4(id, id + W, 1 + (int)(xrand() % 1000000), (int)m); m++; }
+        }
+    g.m = m;
+    return g;
+}
+
+// sequential Kruskal: (weight, count) of the minimum spanning forest
+static int *uf;
+static int uf_find(int x) {
+    while (uf[x] != x) { uf[x] = uf[uf[x]]; x = uf[x]; }
+    return x;
+}
+static int cmp_w(const void *a, const void *b) {
+    const int4 *x = (const int4 *)a, *y = (const int4 *)b;
+    return x->z < y->z ? -1 : x->z > y->z;
+}
+static void kruskal(const Graph &g, unsigned long long *w, int *cnt) {
+    int4 *e = (int4 *)malloc(g.m * sizeof(int4));
+    memcpy(e, g.edges, g.m * sizeof(int4));
+    qsort(e, g.m, sizeof(int4), cmp_w);
+    uf = (int *)malloc(g.n * sizeof(int));
+    for (int i = 0; i < g.n; i++) uf[i] = i;
+    *w = 0; *cnt = 0;
+    for (size_t i = 0; i < g.m; i++) {
+        int a = uf_find(e[i].x), b = uf_find(e[i].y);
+        if (a != b) { uf[a] = b; *w += (unsigned)e[i].z; (*cnt)++; }
+    }
+    free(uf); free(e);
+}
+
+struct Result {
+    double ms, prune_ms;
+    unsigned long long w;
+    int cnt, rounds, fin_iters;
+    size_t after_prune;
+};
+
+static int grid_for(size_t work, int sms) {
+    size_t b = (work + TPB - 1) / TPB;
+    size_t cap = (size_t)sms * 32;
+    if (b > cap) b = cap;
+    return b ? (int)b : 1;
+}
+
+static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, int *dRoots,
+                  unsigned long long *dBest, unsigned char *dState, int *dCnt, int *dPivot,
+                  unsigned long long *dW, float q, float cfac, float tmin, int sms, bool verbose) {
+    Result R = {};
+    cudaEvent_t t0, t1, tp;
+    CK(cudaEventCreate(&t0)); CK(cudaEventCreate(&t1)); CK(cudaEventCreate(&tp));
+    int n = g.n;
+    int na = (int)g.m;
+    CK(cudaMemcpy(dA, dE0, (size_t)na * sizeof(int4), cudaMemcpyDeviceToDevice));
+    CK(cudaDeviceSynchronize());
+
+    CK(cudaEventRecord(t0));
+    CK(cudaMemsetAsync(dState, ACTIVE, g.m));
+    int4 *cur = dA, *nxt = dB;
+    const int gn = grid_for(n, sms);
+    // pruning rounds
+    for (int round = 0; tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
+        // fixed percentile q, or (cfac > 0) the one that leaves about cfac * n light edges
+        float qr = q;
+        if (cfac > 0) {
+            qr = cfac * (float)n / (float)na;
+            if (qr > 0.9f) qr = 0.9f;
+            if (qr < 0.05f) qr = 0.05f;
+        }
+        k_pivot<<<1, SAMPLE>>>(cur, na, 0x1234u + round, qr, dPivot);
+        k_init<<<gn, TPB>>>(dParent, n);
+        k_hook_light<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
+        k_compress<<<gn, TPB>>>(dParent, n);
+        CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
+        k_prune<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent, dState, nxt, dCnt);
+        int nb;
+        CK(cudaMemcpy(&nb, dCnt, sizeof(int), cudaMemcpyDeviceToHost));
+        R.rounds++;
+        if (verbose) {
+            int p;
+            CK(cudaMemcpy(&p, dPivot, sizeof(int), cudaMemcpyDeviceToHost));
+            printf("  round %d: pivot %d, active %d -> %d (removed %.1f%%)\n", round, p, na, nb,
+                   100.0 * (na - nb) / na);
+        }
+        int removed = na - nb;
+        int4 *t = cur; cur = nxt; nxt = t;
+        na = nb;
+        if (removed == 0 || removed < tmin * (na + removed)) break;
+    }
+    R.after_prune = na;
+    CK(cudaEventRecord(tp));
+
+    // finisher: hooking on the survivors
+    k_fin_init<<<gn, TPB>>>(dParent, dRoots, dBest, n);
+    CK(cudaMemsetAsync(dW, 0, sizeof(unsigned long long)));
+    CK(cudaMemsetAsync(dCnt, 0, 3 * sizeof(int)));
+    int nr = n;
+    int *rcur = dRoots, *rnxt = dRoots + n;
+    while (na > 0) {
+        k_fin_min<<<grid_for(na, sms), TPB>>>(cur, na, dBest);
+        k_fin_hook<<<grid_for(nr, sms), TPB>>>(cur, rcur, nr, dBest, dParent, dState, dW, dCnt + 2);
+        k_fin_jump<<<grid_for(nr, sms), TPB>>>(rcur, nr, dParent, dBest, rnxt, dCnt + 1);
+        k_fin_compact<<<grid_for(na, sms), TPB>>>(cur, na, dParent, nxt, dCnt);
+        int c2[2];
+        CK(cudaMemcpy(c2, dCnt, 2 * sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt, 0, 2 * sizeof(int)));
+        R.fin_iters++;
+        if (verbose) printf("  finisher %d: active %d -> %d, roots %d -> %d\n", R.fin_iters, na, c2[0], nr, c2[1]);
+        int4 *t = cur; cur = nxt; nxt = t;
+        int *rt = rcur; rcur = rnxt; rnxt = rt;
+        na = c2[0];
+        nr = c2[1];
+    }
+    CK(cudaEventRecord(t1));
+    CK(cudaEventSynchronize(t1));
+    float ms;
+    CK(cudaEventElapsedTime(&ms, t0, t1));
+    CK(cudaGetLastError());
+    R.ms = ms;
+    CK(cudaEventElapsedTime(&ms, t0, tp));
+    R.prune_ms = ms;
+    CK(cudaMemcpy(&R.w, dW, sizeof(R.w), cudaMemcpyDeviceToHost));
+    CK(cudaMemcpy(&R.cnt, dCnt + 2, sizeof(int), cudaMemcpyDeviceToHost));
+    CK(cudaEventDestroy(t0)); CK(cudaEventDestroy(t1)); CK(cudaEventDestroy(tp));
+    return R;
+}
+
+int main(int argc, char **argv) {
+    const char *path = NULL;
+    float q = 0.75f, cfac = 0.0f, tmin = 0.05f;
+    int runs = 5;
+    bool check = true, verbose = false;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-q") && i + 1 < argc) q = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-c") && i + 1 < argc) cfac = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-t") && i + 1 < argc) tmin = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-r") && i + 1 < argc) runs = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-nocheck")) check = false;
+        else if (!strcmp(argv[i], "-v")) verbose = true;
+        else path = argv[i];
+    }
+
+    auto h0 = std::chrono::steady_clock::now();
+    Graph g = path ? read_egr(path) : gen_mesh(2000, 2000);
+    double load_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - h0).count();
+    printf("PRD-MST  input %s: n %d, m %zu undirected (avg degree %.2f), loaded in %.0f ms\n",
+           path ? path : "generated 2000x2000 mesh", g.n, g.m, 2.0 * g.m / g.n, load_ms);
+    printf("  pivot quantile %.2f, finisher below %.1f%% removed per round\n", q, 100.0 * tmin);
+
+    cudaDeviceProp prop;
+    CK(cudaGetDeviceProperties(&prop, 0));
+    int sms = prop.multiProcessorCount;
+    printf("  GPU %s, %d SMs\n", prop.name, sms);
+
+    int4 *dE0, *dA, *dB;
+    int *dParent, *dRoots, *dCnt, *dPivot;
+    unsigned long long *dBest, *dW;
+    unsigned char *dState;
+    CK(cudaMalloc(&dE0, g.m * sizeof(int4)));
+    CK(cudaMalloc(&dA, g.m * sizeof(int4)));
+    CK(cudaMalloc(&dB, g.m * sizeof(int4)));
+    CK(cudaMalloc(&dParent, g.n * sizeof(int)));
+    CK(cudaMalloc(&dRoots, 2 * (size_t)g.n * sizeof(int)));
+    CK(cudaMalloc(&dBest, g.n * sizeof(unsigned long long)));
+    CK(cudaMalloc(&dState, g.m));
+    CK(cudaMalloc(&dCnt, 3 * sizeof(int)));
+    CK(cudaMalloc(&dPivot, sizeof(int)));
+    CK(cudaMalloc(&dW, sizeof(unsigned long long)));
+    cudaEvent_t c0, c1;
+    CK(cudaEventCreate(&c0)); CK(cudaEventCreate(&c1));
+    CK(cudaEventRecord(c0));
+    CK(cudaMemcpy(dE0, g.edges, g.m * sizeof(int4), cudaMemcpyHostToDevice));
+    CK(cudaEventRecord(c1));
+    CK(cudaEventSynchronize(c1));
+    float h2d;
+    CK(cudaEventElapsedTime(&h2d, c0, c1));
+
+    Result best = {};
+    best.ms = 1e30;
+    for (int r = 0; r < runs; r++) {
+        Result R = run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, tmin, sms,
+                       verbose && r == 0);
+        if (R.ms < best.ms) best = R;
+    }
+    printf("  rounds %d, active after pruning %zu (%.1f%% of m, %.2f n), finisher iterations %d\n",
+           best.rounds, best.after_prune, 100.0 * best.after_prune / g.m, (double)best.after_prune / g.n,
+           best.fin_iters);
+    printf("  MST edges %d, weight %llu\n", best.cnt, best.w);
+    printf("  device time %.3f ms (best of %d): pruning %.3f ms, finisher %.3f ms; H2D %.3f ms\n", best.ms,
+           runs, best.prune_ms, best.ms - best.prune_ms, h2d);
+
+    int ok = 0;
+    if (check) {
+        unsigned long long kw;
+        int kc;
+        kruskal(g, &kw, &kc);
+        ok = (kw == best.w && kc == best.cnt) ? 0 : 1;
+        printf("  Kruskal: edges %d, weight %llu -> %s\n", kc, kw, ok ? "MISMATCH" : "OK");
+    }
+    printf("RESULT prd_ms=%.3f\n", best.ms);
+    return ok;
+}
