@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Larger and more varied graphs for PRD-MST vs ECL-MST, in .egr under res/mst/egr.
+# Run from the project root after tools/prd_build.sh; files already present are kept.
+#
+#   tools/prd_graphs_more.sh          synthetic 64-128M edges + LiveJournal, Hollywood, USA roads
+#   BIG=1 tools/prd_graphs_more.sh    also Indochina-2004 (151M edges, hubs of degree 256k;
+#                                     its Jaccard weights take a long time on one core)
+#
+# Sizes are chosen for a 24 GB GPU: PRD-MST -m msf keeps five 16-byte copies of the edge
+# list (~10 GB at 128M edges), ECL-MST about 48 bytes per edge.
+# Weights: synthetic graphs uniform random ints; SNAP/SuiteSparse graphs the Jaccard
+# distance of the neighbourhoods (bench/jaccard.h); USA roads the DIMACS travel distances.
+# Prints the names of the graphs it prepared, one per line, at the end.
+set -euo pipefail
+
+D=res/mst/egr
+RAW=res/mst/raw
+BIN=res/mst/bin_real
+mkdir -p "$D" "$RAW" "$BIN"
+NAMES=()
+
+gen() { # name args...
+    [[ -s "$D/$1.egr" ]] || { echo "generating $1"; bin/gen_egr "$D/$1.egr" "${@:2}"; }
+    NAMES+=("$1")
+}
+fetch() { # url -> raw path
+    local raw="$RAW/$(basename "$1")"
+    [[ -s "$raw" ]] || { echo "fetching $(basename "$1")" >&2; curl -fsSL --retry 3 -o "$raw.part" "$1" && mv "$raw.part" "$raw"; }
+    echo "$raw"
+}
+
+# --- synthetic, 64-128M edges -------------------------------------------------------
+gen grid2d-8k     grid2d 8000 8000      # 64M vertices, 128M edges, m/n 2
+gen rgg-16m-d8    rgg 16000000 8        # 64M edges, m/n 4
+gen rgg-4m-d32    rgg 4000000 32        # 64M edges, m/n 16
+gen rgg-1m-d128   rgg 1000000 128       # 64M edges, m/n 64
+gen er-4m-d32     er 4000000 32         # 64M edges, m/n 16, no locality
+gen er-1m-d128    er 1000000 128        # 64M edges, m/n 64
+gen rmat-s22      rmat 22 16            # Graph500 R-MAT, 4M vertices, power-law degrees
+gen rmat-s23      rmat 23 16            # 8M vertices
+
+# --- real ---------------------------------------------------------------------------
+snap() { # name url (gzipped edge list)
+    local raw; raw=$(fetch "$2")
+    [[ -s "$BIN/$1.bin" ]] || { echo "Jaccard weights for $1"; zcat "$raw" | bin/snap_to_bin "$BIN/$1.bin"; }
+    gen "real-$1" bin "$BIN/$1.bin"
+}
+mtx() { # name url (SuiteSparse tar.gz) inner .mtx path
+    local raw; raw=$(fetch "$2")
+    [[ -s "$BIN/$1.bin" ]] || { echo "Jaccard weights for $1";
+        tar -xzOf "$raw" "$3" | grep -v '^%' | tail -n +2 | bin/snap_to_bin "$BIN/$1.bin"; }
+    gen "real-$1" bin "$BIN/$1.bin"
+}
+
+snap lj "https://snap.stanford.edu/data/bigdata/communities/com-lj.ungraph.txt.gz"
+mtx hollywood "https://sparse.tamu.edu/MM/LAW/hollywood-2009.tar.gz" "hollywood-2009/hollywood-2009.mtx"
+
+# the 9th DIMACS challenge USA road network, travel distances as weights (24M vertices, 29M edges)
+if [[ ! -s "$D/real-usa-road.egr" ]]; then
+    if raw=$(fetch "http://www.diag.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.USA.gr.gz"); then
+        echo "generating real-usa-road"
+        zcat "$raw" | bin/gen_egr "$D/real-usa-road.egr" dimacs -
+    else
+        echo "USA road network not available, skipped"
+    fi
+fi
+[[ -s "$D/real-usa-road.egr" ]] && NAMES+=(real-usa-road)
+
+if [[ -n "${BIG:-}" ]]; then
+    mtx indochina "https://sparse.tamu.edu/MM/LAW/indochina-2004.tar.gz" "indochina-2004/indochina-2004.mtx"
+fi
+
+echo "--- graphs ready:"
+printf '%s\n' "${NAMES[@]}"

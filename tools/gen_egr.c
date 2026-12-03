@@ -17,6 +17,12 @@
  *   gen_egr out.egr bin FILE.bin             converts an MST-suite .bin (tools/snap_to_bin, gen_mst_bin):
  *                                            double weights in [0, 1] mapped monotonically to ints
  *   gen_egr out.egr dot FILE.dot             converts `a -- b [label="w"]` lines
+ *   gen_egr out.egr rmat SCALE EF [seed]     R-MAT (Graph500 a,b,c = .57,.19,.19): 2^SCALE vertices,
+ *                                            EF * 2^SCALE edges drawn (fewer after duplicates),
+ *                                            vertex ids randomly permuted
+ *   gen_egr out.egr dimacs FILE.gr           DIMACS shortest-path format (`a u v w`, 1-based),
+ *                                            e.g. the 9th DIMACS challenge road networks; - = stdin
+ *   gen_egr FILE.egr stats                   degree statistics of an existing .egr
  *
  * Build: gcc -O2 -o bin/gen_egr tools/gen_egr.c -lm
  */
@@ -187,6 +193,90 @@ static int gen_bin(const char *path) {
     return n;
 }
 
+static int gen_rmat(int scale, double ef) {
+    const double a = 0.57, b = 0.19, c = 0.19;
+    int n = 1 << scale;
+    int *perm = malloc((size_t)n * sizeof *perm);
+    for (int i = 0; i < n; i++) perm[i] = i;
+    for (int i = n - 1; i > 0; i--) {
+        int j = (int)(next_rand() % (uint64_t)(i + 1));
+        int t = perm[i]; perm[i] = perm[j]; perm[j] = t;
+    }
+    size_t target = (size_t)(ef * n);
+    for (size_t i = 0; i < target; i++) {
+        int u = 0, v = 0;
+        for (int bit = scale - 1; bit >= 0; bit--) {
+            double r = rand_unit();
+            if (r < a) {
+            } else if (r < a + b) {
+                v |= 1 << bit;
+            } else if (r < a + b + c) {
+                u |= 1 << bit;
+            } else {
+                u |= 1 << bit;
+                v |= 1 << bit;
+            }
+        }
+        add(perm[u], perm[v], rand_w());
+    }
+    free(perm);
+    return n;
+}
+
+static int gen_dimacs(const char *path) {
+    FILE *f = strcmp(path, "-") ? fopen(path, "r") : stdin;
+    if (!f) { perror(path); exit(1); }
+    char line[256];
+    int n = 0;
+    while (fgets(line, sizeof line, f)) {
+        long u, v, w;
+        if (line[0] == 'p') {
+            char kind[16];
+            long nn, mm;
+            if (sscanf(line, "p %15s %ld %ld", kind, &nn, &mm) == 3) n = (int)nn;
+        } else if (line[0] == 'a' && sscanf(line, "a %ld %ld %ld", &u, &v, &w) == 3) {
+            if (w < 1) w = 1;
+            if (w >= (1l << 30)) w = (1l << 30) - 1;
+            add((int)(u - 1), (int)(v - 1), (int)w);  // both arcs present: write_egr keeps one
+        }
+    }
+    if (f != stdin) fclose(f);
+    return n;
+}
+
+static int cmp_int_desc(const void *a, const void *b) {
+    int x = *(const int *)a, y = *(const int *)b;
+    return (x < y) - (x > y);
+}
+
+// degree statistics: the skew that hurts vertex-centric scans (one thread or warp per vertex)
+static void stats(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) { perror(path); exit(1); }
+    int n, dm;
+    if (fread(&n, 4, 1, f) != 1 || fread(&dm, 4, 1, f) != 1) { fprintf(stderr, "bad header\n"); exit(1); }
+    int *idx = malloc(((size_t)n + 1) * sizeof *idx);
+    if (fread(idx, 4, (size_t)n + 1, f) != (size_t)n + 1) { fprintf(stderr, "truncated\n"); exit(1); }
+    fclose(f);
+    int *deg = malloc((size_t)n * sizeof *deg);
+    int isolated = 0, over1k = 0, over32k = 0;
+    for (int i = 0; i < n; i++) {
+        deg[i] = idx[i + 1] - idx[i];
+        isolated += deg[i] == 0;
+        over1k += deg[i] > 1024;
+        over32k += deg[i] > 32768;
+    }
+    qsort(deg, n, sizeof *deg, cmp_int_desc);
+    long long top = 0;
+    int k = n / 100 ? n / 100 : 1;
+    for (int i = 0; i < k; i++) top += deg[i];
+    printf("%s: n %d, m %d, avg degree %.2f, max %d, p99 %d, p50 %d, top 1%% of vertices hold %.1f%% of the "
+           "edge ends, deg > 1024: %d, deg > 32768: %d, isolated: %d\n",
+           path, n, dm / 2, (double)dm / n, deg[0], deg[n / 100], deg[n / 2], 100.0 * top / dm, over1k, over32k,
+           isolated);
+    free(idx); free(deg);
+}
+
 static int gen_dot(const char *path) {
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); exit(1); }
@@ -208,12 +298,23 @@ static int gen_dot(const char *path) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        fprintf(stderr, "usage: %s out.egr grid2d W H | grid3d X Y Z | rgg N DEG | road W H KEEP | dot FILE [seed]\n", argv[0]);
+        fprintf(stderr, "usage: %s out.egr grid2d W H | grid3d X Y Z | rgg N DEG | road W H KEEP | er N DEG | "
+                        "rmat SCALE EF | bin FILE | dimacs FILE | dot FILE [seed];  %s FILE.egr stats\n",
+                argv[0], argv[0]);
         return 1;
     }
     const char *out = argv[1], *kind = argv[2];
     int n;
-    if (!strcmp(kind, "grid2d") && argc >= 5) {
+    if (!strcmp(kind, "stats")) {
+        stats(out);
+        return 0;
+    }
+    if (!strcmp(kind, "rmat") && argc >= 5) {
+        if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
+        n = gen_rmat(atoi(argv[3]), atof(argv[4]));
+    } else if (!strcmp(kind, "dimacs") && argc >= 4) {
+        n = gen_dimacs(argv[3]);
+    } else if (!strcmp(kind, "grid2d") && argc >= 5) {
         if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
         int W = atoi(argv[3]), H = atoi(argv[4]);
         n = W * H;

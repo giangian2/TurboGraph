@@ -19,7 +19,7 @@ set -euo pipefail
 RUNS=${RUNS:-5}
 W=build/ec2
 D=res/mst/egr
-mkdir -p "$W" "$D" bin res/mst/raw res/mst/bin_real
+mkdir -p "$D" bin res/mst/raw res/mst/bin_real
 
 if [[ -z "${ARCH:-}" ]]; then
     cap=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -n1 | tr -d '.')
@@ -27,29 +27,8 @@ if [[ -z "${ARCH:-}" ]]; then
 fi
 echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -n1), arch $ARCH"
 
-# --- build ---------------------------------------------------------------------------
-nvcc -O3 -arch="$ARCH" -o bin/prd_mst cuda/prd_mst.cu
-gcc -std=gnu11 -O2 -o bin/gen_egr tools/gen_egr.c -lm
-make --no-print-directory bin/snap_to_bin >/dev/null 2>&1 || \
-    gcc -std=gnu11 -O2 -Iinclude -o bin/snap_to_bin tools/snap_to_bin.c -lm
-
-[[ -d "$W/ECL-MST" ]] || git clone -q --depth 1 https://github.com/burtscher/ECL-MST.git "$W/ECL-MST"
-src="$W/ECL-MST/source/ECL-MST_10.cu"
-# CUDA 13 dropped cudaDeviceProp::clockRate and memoryClockRate: ECL-MST only prints them
-sed -e 's/\bULONG_MAX\b/ULLONG_MAX/g' \
-    -e 's/deviceProp\.clockRate \* 0\.001/0.0/' -e 's/deviceProp\.memoryClockRate \* 0\.001/0.0/' \
-    "$src" >"$W/ecl_once.cu"
-sed -e 's/gpuMSTedges = gpuMST<true>(g, threshold);/for (int r = 0; r < '"$RUNS"'; r++) { if (r) delete [] gpuMSTedges; gpuMSTedges = gpuMST<true>(g, threshold); }/' \
-    -e 's/gpuMSTedges = gpuMST<false>(g, INT_MAX);/for (int r = 0; r < '"$RUNS"'; r++) { if (r) delete [] gpuMSTedges; gpuMSTedges = gpuMST<false>(g, INT_MAX); }/' \
-    -e 's/bool\* gpuMSTedges;/bool* gpuMSTedges = NULL;/' "$W/ecl_once.cu" >"$W/ecl_rep.cu"
-sed -e 's/int sorted_weights \[20\];/int sorted_weights [256];/' \
-    -e 's/std::min(g.edges, 20);/std::min(g.edges, 256);/' \
-    -e 's/sorted_weights\[std::min(19, /sorted_weights[std::min(num_samples - 1, /' "$W/ecl_rep.cu" >"$W/ecl_fix.cu"
-for v in once rep fix; do
-    cp "$W/ECL-MST/source/ECLgraph.h" "$W/"
-    nvcc -O3 -arch="$ARCH" -o "bin/ecl-$v" "$W/ecl_$v.cu"
-done
-grep -q 'sorted_weights \[256\]' "$W/ecl_fix.cu" || { echo "ecl-fix patch failed"; exit 1; }
+# --- build (PRD-MST, graph tools, ECL-MST variants) ----------------------------------
+ARCH="$ARCH" RUNS="$RUNS" tools/prd_build.sh
 
 # --- graphs --------------------------------------------------------------------------
 gen() { [[ -s "$D/$1.egr" ]] || bin/gen_egr "$D/$1.egr" "${@:2}" >/dev/null; }
