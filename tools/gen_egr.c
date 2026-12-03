@@ -14,6 +14,8 @@
  *   gen_egr out.egr road W H KEEP [seed]     grid2d with a fraction KEEP of the
  *                                            edges kept: sparse, road-like (deg ~ 4*KEEP)
  *   gen_egr out.egr er N DEG [seed]          uniform random graph (no locality), average degree DEG
+ *   gen_egr out.egr bin FILE.bin             converts an MST-suite .bin (tools/snap_to_bin, gen_mst_bin):
+ *                                            double weights in [0, 1] mapped monotonically to ints
  *   gen_egr out.egr dot FILE.dot             converts `a -- b [label="w"]` lines
  *
  * Build: gcc -O2 -o bin/gen_egr tools/gen_egr.c -lm
@@ -164,6 +166,27 @@ static void gen_er(int n, double deg) {
     }
 }
 
+// "MSTB", int n, uint64 m, then m x {int u, v; double w} (the GraphEdge of include/Graph.h)
+static int gen_bin(const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) { perror(path); exit(1); }
+    char magic[4];
+    int n;
+    uint64_t mm;
+    if (fread(magic, 1, 4, f) != 4 || memcmp(magic, "MSTB", 4) || fread(&n, 4, 1, f) != 1 || fread(&mm, 8, 1, f) != 1) {
+        fprintf(stderr, "%s: not an MSTB file\n", path);
+        exit(1);
+    }
+    struct { int u, v; double w; } e;
+    for (uint64_t i = 0; i < mm; i++) {
+        if (fread(&e, sizeof e, 1, f) != 1) { fprintf(stderr, "%s: truncated\n", path); exit(1); }
+        double w = e.w < 0 ? 0 : e.w > 1 ? 1 : e.w;
+        add(e.u, e.v, 1 + (int)(w * ((1 << 30) - 2)));
+    }
+    fclose(f);
+    return n;
+}
+
 static int gen_dot(const char *path) {
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); exit(1); }
@@ -213,6 +236,8 @@ int main(int argc, char **argv) {
         if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
         n = atoi(argv[3]);
         gen_er(n, atof(argv[4]));
+    } else if (!strcmp(kind, "bin") && argc >= 4) {
+        n = gen_bin(argv[3]);
     } else if (!strcmp(kind, "dot") && argc >= 4) {
         n = gen_dot(argv[3]);
     } else {

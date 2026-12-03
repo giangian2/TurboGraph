@@ -32,6 +32,8 @@
  *       (the light subgraph must stay above its percolation threshold to prune much)
  *   -m msf  ablation: solve the light part with its full MSF (as GBBS and ECL-MST do) instead of
  *           only its connected components; same pivot, rounds and finisher
+ *   -g  with -c: the light budget of round r is c * g^r * n (the light edges stay active,
+ *       so a constant budget picks the same light edges again), default 1
  *   -t  stop pruning when a round removes less than this fraction of the active edges,
  *       default 0.05 (0 = only when a round removes nothing,
  *       above 1 = no pruning at all: the finisher alone, for the ablation)
@@ -465,7 +467,7 @@ static int boruvka(int4 **cur, int4 **nxt, int na, int **rcur, int **rnxt, int n
 
 static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, int *dRoots,
                   unsigned long long *dBest, unsigned char *dState, int *dCnt, int *dPivot,
-                  unsigned long long *dW, float q, float cfac, float tmin, int sms, bool verbose,
+                  unsigned long long *dW, float q, float cfac, float growth, float tmin, int sms, bool verbose,
                   bool msf, int4 *dL, int4 *dL2) {
     Result R = {};
     cudaEvent_t t0, t1, tp;
@@ -517,7 +519,7 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         // fixed percentile q, or (cfac > 0) the one that leaves about cfac * n light edges
         float qr = q;
         if (cfac > 0) {
-            qr = cfac * (float)n / (float)na;
+            qr = cfac * powf(growth, (float)round) * (float)n / (float)na;  // light budget grows: the light edges stay active
             if (qr > 0.9f) qr = 0.9f;
             if (qr < 0.05f) qr = 0.05f;
         }
@@ -574,12 +576,13 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
 
 int main(int argc, char **argv) {
     const char *path = NULL;
-    float q = 0.75f, cfac = 0.0f, tmin = 0.05f;
+    float q = 0.75f, cfac = 0.0f, growth = 1.0f, tmin = 0.05f;
     int runs = 5;
     bool check = true, verbose = false, msf = false;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-q") && i + 1 < argc) q = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) cfac = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-g") && i + 1 < argc) growth = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-t") && i + 1 < argc) tmin = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) runs = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-nocheck")) check = false;
@@ -634,7 +637,7 @@ int main(int argc, char **argv) {
     Result best = {};
     best.ms = 1e30;
     for (int r = 0; r < runs; r++) {
-        Result R = run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, tmin, sms,
+        Result R = run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, growth, tmin, sms,
                        verbose && r == 0, msf, dL, dL2);
         if (R.ms < best.ms) best = R;
     }

@@ -158,3 +158,38 @@ Components only pay from m/n ~ 16 and the gain grows with density (up to
 1.6x); on sparse graphs resolving the light edges at once is better. Most of
 the gap to ECL-MST is not the components: PRD-MSF, the same scheme as ECL-MST,
 already beats it 1.5-5.7x on this GPU.
+
+**ECL-MST with a better threshold** (`ecl-fix`: the same code with 256 samples
+instead of 20 for its filter threshold). Profiling shows that ECL-MST's 20-sample
+estimate, with the index truncated to an int, lands anywhere from ~0.5 n to ~12 n
+light edges: on er-250k-d128 it falls just below the percolation threshold and
+the filter keeps 15.9M of 16M edges. ms, best of 5:
+
+| graph | ECL-MST | ecl-fix | PRD-MSF | PRD-CC |
+|---|---|---|---|---|
+| grid2d-2k | 93.5 | 94.0 (no filter: avg degree < 4) | 52.7 | 63.8 |
+| rgg-4m-d8 | 156.8 | 135.9 | 60.4 | 71.1 |
+| rgg-1m-d32 | 76.9 | 70.4 | 38.1 | 34.7 |
+| rgg-250k-d128 | 62.1 | 37.0 | 26.4 | 17.7 |
+| er-1m-d32 | 111.1 | 109.4 | 82.7 | 67.6 |
+| er-250k-d128 | 209.2 | 51.4 | 36.6 | 22.9 |
+
+**Real graphs and community graphs** (`gen_egr bin` converts the MST-suite .bin,
+Jaccard weights, see bench/jaccard.h; gplus is a truncated download: 64k
+vertices, 8.3M edges; sbm-* are the DC-SBM graphs of tools/gen_mst_grid.sh), ms,
+best of 5, all checked:
+
+| graph | m/n | ECL-MST | ecl-fix | PRD-CC | PRD-CC -g 2 | PRD-MSF | finisher only |
+|---|---|---|---|---|---|---|---|
+| pokec | 13.7 | 177.0 | 176.1 | 177.0 | 165.6 | **118.4** | 194.8 |
+| wiki-topcats | 14.2 | 177.5 | 175.9 | 131.0 | 118.8 | **96.9** | 181.5 |
+| gplus (partial) | 128 | 46.2 | 48.2 | 24.7 | 24.8 | **21.5** | 26.3 |
+| sbm-sparse-c2m-d30-hub21 | 7.7 | 185.8 | 183.7 | 144.9 | 127.7 | **99.0** | 116.2 |
+| sbm-c300k-d300-hub | 94.5 | 191.1 | 198.4 | 95.5 | - | 95.7 | **63.0** |
+| sbm-dense-c100k-d800 | 301 | 92.5 | 108.0 | 59.4 | - | **57.1** | 77.2 |
+
+On real weights the components-only variant loses to PRD-MSF: the light edges
+stay active, so a constant budget of c n picks the same light edges again each
+round (Pokec stalls at 5.7 n active edges), and with weights correlated to the
+structure the light edges sit in dense clusters, far from percolating. A growing
+budget (`-g 2`: c 2^r n at round r) helps but does not close the gap.
