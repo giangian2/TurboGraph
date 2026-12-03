@@ -1,0 +1,9 @@
+ECL-MST v1.0
+
+==PROF== Connected to process 4921 (/workspace/TurboGraph/bin/ecl-once)
+input: res/mst/egr/real-orkut.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+Dev+:  0.057109000 s
+==PROF== Disconnected from process 4921

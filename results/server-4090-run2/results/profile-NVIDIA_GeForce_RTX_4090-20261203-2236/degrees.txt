@@ -1,0 +1,3 @@
+res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207, avg degree 28.41, max 238342, p99 257, p50 11, top 1% of vertices hold 28.4% of the edge ends, deg > 1024: 2403, deg > 32768: 21, isolated: 0
+res/mst/egr/real-pokec.egr: n 1632803, m 22301964, avg degree 27.32, max 14854, p99 177, p50 13, top 1% of vertices hold 9.2% of the edge ends, deg > 1024: 32, deg > 32768: 0, isolated: 0
+res/mst/egr/real-orkut.egr: n 3072441, m 117185083, avg degree 76.28, max 33313, p99 537, p50 45, top 1% of vertices hold 11.9% of the edge ends, deg > 1024: 4093, deg > 32768: 1, isolated: 0

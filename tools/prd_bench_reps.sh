@@ -26,7 +26,7 @@ D=res/mst/egr
 DEFAULT=(grid2d-2k rgg-4m-d8 rgg-1m-d32 rgg-250k-d128 er-1m-d32 er-250k-d128
          real-pokec real-wiki-topcats real-gplus real-orkut
          grid2d-8k rgg-16m-d8 rgg-4m-d32 rgg-1m-d128 er-4m-d32 er-1m-d128 rmat-s22 rmat-s23
-         real-lj real-hollywood real-usa-road real-indochina
+         real-lj real-hollywood real-usa-road-rw real-indochina
          real-europe-osm-rw real-indochina-rw real-uk-2002-rw)
 if (($#)); then GRAPHS=("$@"); else
     GRAPHS=(); for g in "${DEFAULT[@]}"; do [[ -s "$D/$g.egr" ]] && GRAPHS+=("$g"); done

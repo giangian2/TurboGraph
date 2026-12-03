@@ -1,0 +1,608 @@
+date: 2026-12-03T22:36:51+00:00
+name, memory.total [MiB], driver_version, compute_cap, clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA GeForce RTX 4090, 24564 MiB, 595.91.07, 8.9, 3105 MHz, 10501 MHz
+Cuda compilation tools, release 13.2, V13.2.86
+Build cuda_13.2.r13.2/compiler.37953736_0
+CPU(s):                                  48
+Model name:                              AMD EPYC 7443 24-Core Processor
+CPU(s) scaling MHz:                      61%
+               total        used        free      shared  buff/cache   available
+Mem:             251          27         138           0          87         224
+TurboGraph: 070d832
+ECL-MST: db9000a 2023-12-01
+REPS=5 RUNS=5
+graphs: grid2d-2k rgg-4m-d8 rgg-1m-d32 rgg-250k-d128 er-1m-d32 er-250k-d128 real-pokec real-wiki-topcats real-gplus real-orkut grid2d-8k rgg-16m-d8 rgg-4m-d32 rgg-1m-d128 er-4m-d32 er-1m-d128 rmat-s22 rmat-s23 real-lj real-hollywood real-usa-road
+== grid2d-2k (4000000,7996000)
+  rep 1 ecl-rep      6.051 ms  ok
+  rep 1 ecl-fix       6.05 ms  ok
+  rep 1 prd-cc       4.284 ms  ok
+  rep 1 prd-msf      4.159 ms  ok
+  rep 1 fin-only     3.831 ms  -
+  rep 2 ecl-rep      6.471 ms  -
+  rep 2 ecl-fix      6.453 ms  -
+  rep 2 prd-cc       4.276 ms  -
+  rep 2 prd-msf      3.887 ms  -
+  rep 2 fin-only     3.609 ms  -
+  rep 3 ecl-rep      6.057 ms  -
+  rep 3 ecl-fix      6.036 ms  -
+  rep 3 prd-cc       4.265 ms  -
+  rep 3 prd-msf      3.889 ms  -
+  rep 3 fin-only     3.595 ms  -
+  rep 4 ecl-rep      6.042 ms  -
+  rep 4 ecl-fix      6.465 ms  -
+  rep 4 prd-cc       4.245 ms  -
+  rep 4 prd-msf      3.901 ms  -
+  rep 4 fin-only     3.601 ms  -
+  rep 5 ecl-rep      6.053 ms  -
+  rep 5 ecl-fix      6.047 ms  -
+  rep 5 prd-cc       4.270 ms  -
+  rep 5 prd-msf      3.905 ms  -
+  rep 5 fin-only     3.632 ms  -
+== rgg-4m-d8 (4000000,15985533)
+  rep 1 ecl-rep      5.591 ms  ok
+  rep 1 ecl-fix      5.243 ms  ok
+  rep 1 prd-cc       4.920 ms  ok
+  rep 1 prd-msf      4.737 ms  ok
+  rep 1 fin-only     4.642 ms  -
+  rep 2 ecl-rep      5.281 ms  -
+  rep 2 ecl-fix      5.253 ms  -
+  rep 2 prd-cc       4.697 ms  -
+  rep 2 prd-msf      4.430 ms  -
+  rep 2 fin-only     4.648 ms  -
+  rep 3 ecl-rep      5.612 ms  -
+  rep 3 ecl-fix      5.239 ms  -
+  rep 3 prd-cc       4.664 ms  -
+  rep 3 prd-msf      4.438 ms  -
+  rep 3 fin-only     4.643 ms  -
+  rep 4 ecl-rep      5.601 ms  -
+  rep 4 ecl-fix      5.247 ms  -
+  rep 4 prd-cc       4.669 ms  -
+  rep 4 prd-msf      4.425 ms  -
+  rep 4 fin-only     4.420 ms  -
+  rep 5 ecl-rep      5.278 ms  -
+  rep 5 ecl-fix      5.259 ms  -
+  rep 5 prd-cc       4.670 ms  -
+  rep 5 prd-msf      4.429 ms  -
+  rep 5 fin-only     4.643 ms  -
+== rgg-1m-d32 (1000000,15963029)
+  rep 1 ecl-rep      2.661 ms  ok
+  rep 1 ecl-fix      2.169 ms  ok
+  rep 1 prd-cc       2.242 ms  ok
+  rep 1 prd-msf      2.361 ms  ok
+  rep 1 fin-only     3.642 ms  -
+  rep 2 ecl-rep      2.701 ms  -
+  rep 2 ecl-fix      2.054 ms  -
+  rep 2 prd-cc       2.122 ms  -
+  rep 2 prd-msf      2.202 ms  -
+  rep 2 fin-only     3.637 ms  -
+  rep 3 ecl-rep      2.712 ms  -
+  rep 3 ecl-fix      2.077 ms  -
+  rep 3 prd-cc       2.127 ms  -
+  rep 3 prd-msf      2.204 ms  -
+  rep 3 fin-only     3.537 ms  -
+  rep 4 ecl-rep      2.706 ms  -
+  rep 4 ecl-fix      2.076 ms  -
+  rep 4 prd-cc       2.114 ms  -
+  rep 4 prd-msf      2.211 ms  -
+  rep 4 fin-only     3.535 ms  -
+  rep 5 ecl-rep      2.702 ms  -
+  rep 5 ecl-fix      2.059 ms  -
+  rep 5 prd-cc       2.089 ms  -
+  rep 5 prd-msf      2.201 ms  -
+  rep 5 fin-only     3.549 ms  -
+== rgg-250k-d128 (250000,15819800)
+  rep 1 ecl-rep      2.524 ms  ok
+  rep 1 ecl-fix      1.402 ms  ok
+  rep 1 prd-cc       1.290 ms  ok
+  rep 1 prd-msf      1.573 ms  ok
+  rep 1 fin-only     3.963 ms  -
+  rep 2 ecl-rep      2.723 ms  -
+  rep 2 ecl-fix      1.371 ms  -
+  rep 2 prd-cc       1.308 ms  -
+  rep 2 prd-msf      1.503 ms  -
+  rep 2 fin-only     3.889 ms  -
+  rep 3 ecl-rep        2.7 ms  -
+  rep 3 ecl-fix      1.363 ms  -
+  rep 3 prd-cc       1.308 ms  -
+  rep 3 prd-msf      1.503 ms  -
+  rep 3 fin-only     3.899 ms  -
+  rep 4 ecl-rep      2.523 ms  -
+  rep 4 ecl-fix      1.393 ms  -
+  rep 4 prd-cc       1.306 ms  -
+  rep 4 prd-msf      1.509 ms  -
+  rep 4 fin-only     3.893 ms  -
+  rep 5 ecl-rep       2.54 ms  -
+  rep 5 ecl-fix      1.377 ms  -
+  rep 5 prd-cc       1.240 ms  -
+  rep 5 prd-msf      1.507 ms  -
+  rep 5 fin-only     3.904 ms  -
+== er-1m-d32 (1000000,15999747)
+  rep 1 ecl-rep      3.035 ms  ok
+  rep 1 ecl-fix      3.005 ms  ok
+  rep 1 prd-cc       2.538 ms  ok
+  rep 1 prd-msf      3.311 ms  ok
+  rep 1 fin-only     6.701 ms  -
+  rep 2 ecl-rep      3.276 ms  -
+  rep 2 ecl-fix      3.018 ms  -
+  rep 2 prd-cc       2.384 ms  -
+  rep 2 prd-msf      3.040 ms  -
+  rep 2 fin-only     6.569 ms  -
+  rep 3 ecl-rep      3.062 ms  -
+  rep 3 ecl-fix      3.008 ms  -
+  rep 3 prd-cc       2.385 ms  -
+  rep 3 prd-msf      3.049 ms  -
+  rep 3 fin-only     6.561 ms  -
+  rep 4 ecl-rep      3.039 ms  -
+  rep 4 ecl-fix      3.004 ms  -
+  rep 4 prd-cc       2.373 ms  -
+  rep 4 prd-msf      3.056 ms  -
+  rep 4 fin-only     6.567 ms  -
+  rep 5 ecl-rep      3.039 ms  -
+  rep 5 ecl-fix      3.001 ms  -
+  rep 5 prd-cc       2.391 ms  -
+  rep 5 prd-msf      3.056 ms  -
+  rep 5 fin-only     6.554 ms  -
+== er-250k-d128 (250000,15995809)
+  rep 1 ecl-rep     11.845 ms  ok
+  rep 1 ecl-fix      2.293 ms  ok
+  rep 1 prd-cc       1.502 ms  ok
+  rep 1 prd-msf      2.089 ms  ok
+  rep 1 fin-only     5.768 ms  -
+  rep 2 ecl-rep     11.295 ms  -
+  rep 2 ecl-fix      2.282 ms  -
+  rep 2 prd-cc       1.410 ms  -
+  rep 2 prd-msf      1.947 ms  -
+  rep 2 fin-only     5.684 ms  -
+  rep 3 ecl-rep     11.049 ms  -
+  rep 3 ecl-fix      2.282 ms  -
+  rep 3 prd-cc       1.391 ms  -
+  rep 3 prd-msf      1.943 ms  -
+  rep 3 fin-only     5.684 ms  -
+  rep 4 ecl-rep     11.214 ms  -
+  rep 4 ecl-fix      2.274 ms  -
+  rep 4 prd-cc       1.415 ms  -
+  rep 4 prd-msf      1.945 ms  -
+  rep 4 fin-only     5.684 ms  -
+  rep 5 ecl-rep     11.189 ms  -
+  rep 5 ecl-fix       2.25 ms  -
+  rep 5 prd-cc       1.422 ms  -
+  rep 5 prd-msf      1.935 ms  -
+  rep 5 fin-only     5.682 ms  -
+== real-pokec (1632803,22301964)
+  rep 1 ecl-rep      5.856 ms  ok
+  rep 1 ecl-fix      5.819 ms  ok
+  rep 1 prd-cc       6.130 ms  ok
+  rep 1 prd-msf      5.234 ms  ok
+  rep 1 fin-only     7.281 ms  -
+  rep 2 ecl-rep      5.879 ms  -
+  rep 2 ecl-fix      5.843 ms  -
+  rep 2 prd-cc       6.712 ms  -
+  rep 2 prd-msf      4.907 ms  -
+  rep 2 fin-only     7.131 ms  -
+  rep 3 ecl-rep       5.87 ms  -
+  rep 3 ecl-fix      5.828 ms  -
+  rep 3 prd-cc       6.107 ms  -
+  rep 3 prd-msf      4.906 ms  -
+  rep 3 fin-only     7.126 ms  -
+  rep 4 ecl-rep      5.894 ms  -
+  rep 4 ecl-fix      5.817 ms  -
+  rep 4 prd-cc       6.289 ms  -
+  rep 4 prd-msf      4.898 ms  -
+  rep 4 fin-only     7.130 ms  -
+  rep 5 ecl-rep      5.874 ms  -
+  rep 5 ecl-fix      5.804 ms  -
+  rep 5 prd-cc       5.565 ms  -
+  rep 5 prd-msf      4.894 ms  -
+  rep 5 fin-only     7.131 ms  -
+== real-wiki-topcats (1791489,25444207)
+  rep 1 ecl-rep      25.29 ms  ok
+  rep 1 ecl-fix     25.219 ms  ok
+  rep 1 prd-cc       5.215 ms  ok
+  rep 1 prd-msf      5.138 ms  ok
+  rep 1 fin-only     8.541 ms  -
+  rep 2 ecl-rep     25.191 ms  -
+  rep 2 ecl-fix     25.354 ms  -
+  rep 2 prd-cc       5.347 ms  -
+  rep 2 prd-msf      4.821 ms  -
+  rep 2 fin-only     8.546 ms  -
+  rep 3 ecl-rep     25.381 ms  -
+  rep 3 ecl-fix     24.632 ms  -
+  rep 3 prd-cc       5.245 ms  -
+  rep 3 prd-msf      4.817 ms  -
+  rep 3 fin-only     8.402 ms  -
+  rep 4 ecl-rep      25.31 ms  -
+  rep 4 ecl-fix     24.994 ms  -
+  rep 4 prd-cc       5.005 ms  -
+  rep 4 prd-msf      4.796 ms  -
+  rep 4 fin-only     8.536 ms  -
+  rep 5 ecl-rep     24.967 ms  -
+  rep 5 ecl-fix     24.322 ms  -
+  rep 5 prd-cc       4.966 ms  -
+  rep 5 prd-msf      4.792 ms  -
+  rep 5 fin-only     8.556 ms  -
+== real-gplus (107614,12238285)
+  rep 1 ecl-rep      8.052 ms  ok
+  rep 1 ecl-fix      4.906 ms  ok
+  rep 1 prd-cc       2.525 ms  ok
+  rep 1 prd-msf      2.310 ms  ok
+  rep 1 fin-only     2.760 ms  -
+  rep 2 ecl-rep      7.695 ms  -
+  rep 2 ecl-fix      4.583 ms  -
+  rep 2 prd-cc       2.110 ms  -
+  rep 2 prd-msf      2.154 ms  -
+  rep 2 fin-only     2.717 ms  -
+  rep 3 ecl-rep      8.057 ms  -
+  rep 3 ecl-fix      4.576 ms  -
+  rep 3 prd-cc       2.527 ms  -
+  rep 3 prd-msf      2.157 ms  -
+  rep 3 fin-only     2.716 ms  -
+  rep 4 ecl-rep       7.62 ms  -
+  rep 4 ecl-fix       4.61 ms  -
+  rep 4 prd-cc       1.986 ms  -
+  rep 4 prd-msf      2.195 ms  -
+  rep 4 fin-only     2.720 ms  -
+  rep 5 ecl-rep      7.612 ms  -
+  rep 5 ecl-fix       4.58 ms  -
+  rep 5 prd-cc       2.171 ms  -
+  rep 5 prd-msf      2.162 ms  -
+  rep 5 fin-only     2.717 ms  -
+== real-orkut (3072441,117185083)
+  rep 1 ecl-rep     49.661 ms  ok
+  rep 1 ecl-fix     55.864 ms  ok
+  rep 1 prd-cc      34.290 ms  ok
+  rep 1 prd-msf     23.574 ms  ok
+  rep 1 fin-only    32.678 ms  -
+  rep 2 ecl-rep     49.666 ms  -
+  rep 2 ecl-fix     55.974 ms  -
+  rep 2 prd-cc      34.261 ms  -
+  rep 2 prd-msf     23.113 ms  -
+  rep 2 fin-only    32.662 ms  -
+  rep 3 ecl-rep     49.752 ms  -
+  rep 3 ecl-fix     56.206 ms  -
+  rep 3 prd-cc      34.281 ms  -
+  rep 3 prd-msf     24.023 ms  -
+  rep 3 fin-only    32.688 ms  -
+  rep 4 ecl-rep     49.744 ms  -
+  rep 4 ecl-fix     55.942 ms  -
+  rep 4 prd-cc      34.293 ms  -
+  rep 4 prd-msf     23.457 ms  -
+  rep 4 fin-only    32.678 ms  -
+  rep 5 ecl-rep     49.699 ms  -
+  rep 5 ecl-fix     55.875 ms  -
+  rep 5 prd-cc      34.290 ms  -
+  rep 5 prd-msf     23.118 ms  -
+  rep 5 fin-only    32.660 ms  -
+== grid2d-8k (64000000,127984000)
+  rep 1 ecl-rep     97.147 ms  ok
+  rep 1 ecl-fix     97.208 ms  ok
+  rep 1 prd-cc      92.739 ms  ok
+  rep 1 prd-msf     81.127 ms  ok
+  rep 1 fin-only    70.603 ms  -
+  rep 2 ecl-rep     97.167 ms  -
+  rep 2 ecl-fix     97.179 ms  -
+  rep 2 prd-cc      92.811 ms  -
+  rep 2 prd-msf     80.816 ms  -
+  rep 2 fin-only    70.512 ms  -
+  rep 3 ecl-rep     97.179 ms  -
+  rep 3 ecl-fix     97.224 ms  -
+  rep 3 prd-cc      92.689 ms  -
+  rep 3 prd-msf     81.096 ms  -
+  rep 3 fin-only    70.051 ms  -
+  rep 4 ecl-rep       97.2 ms  -
+  rep 4 ecl-fix     97.147 ms  -
+  rep 4 prd-cc      92.618 ms  -
+  rep 4 prd-msf     80.914 ms  -
+  rep 4 fin-only    70.052 ms  -
+  rep 5 ecl-rep     97.143 ms  -
+  rep 5 ecl-fix     97.164 ms  -
+  rep 5 prd-cc      92.577 ms  -
+  rep 5 prd-msf     80.589 ms  -
+  rep 5 fin-only    69.895 ms  -
+== rgg-16m-d8 (16000000,63979125)
+  rep 1 ecl-rep     22.267 ms  ok
+  rep 1 ecl-fix      21.09 ms  ok
+  rep 1 prd-cc      22.065 ms  ok
+  rep 1 prd-msf     18.784 ms  ok
+  rep 1 fin-only    18.596 ms  -
+  rep 2 ecl-rep     22.284 ms  -
+  rep 2 ecl-fix     21.095 ms  -
+  rep 2 prd-cc      21.517 ms  -
+  rep 2 prd-msf     18.781 ms  -
+  rep 2 fin-only    18.234 ms  -
+  rep 3 ecl-rep     22.268 ms  -
+  rep 3 ecl-fix     21.054 ms  -
+  rep 3 prd-cc      21.230 ms  -
+  rep 3 prd-msf     19.717 ms  -
+  rep 3 fin-only    18.271 ms  -
+  rep 4 ecl-rep     22.273 ms  -
+  rep 4 ecl-fix     21.083 ms  -
+  rep 4 prd-cc      21.421 ms  -
+  rep 4 prd-msf     19.719 ms  -
+  rep 4 fin-only    18.270 ms  -
+  rep 5 ecl-rep     22.269 ms  -
+  rep 5 ecl-fix     21.092 ms  -
+  rep 5 prd-cc      21.306 ms  -
+  rep 5 prd-msf     19.702 ms  -
+  rep 5 fin-only    18.230 ms  -
+== rgg-4m-d32 (4000000,63899221)
+  rep 1 ecl-rep       8.49 ms  ok
+  rep 1 ecl-fix      7.893 ms  ok
+  rep 1 prd-cc       8.766 ms  ok
+  rep 1 prd-msf      8.472 ms  ok
+  rep 1 fin-only    14.367 ms  -
+  rep 2 ecl-rep      8.473 ms  -
+  rep 2 ecl-fix      7.887 ms  -
+  rep 2 prd-cc       8.105 ms  -
+  rep 2 prd-msf      8.461 ms  -
+  rep 2 fin-only    14.116 ms  -
+  rep 3 ecl-rep      8.495 ms  -
+  rep 3 ecl-fix      7.876 ms  -
+  rep 3 prd-cc       8.218 ms  -
+  rep 3 prd-msf      8.438 ms  -
+  rep 3 fin-only    14.119 ms  -
+  rep 4 ecl-rep      8.486 ms  -
+  rep 4 ecl-fix      7.872 ms  -
+  rep 4 prd-cc       8.001 ms  -
+  rep 4 prd-msf      8.464 ms  -
+  rep 4 fin-only    14.117 ms  -
+  rep 5 ecl-rep      8.491 ms  -
+  rep 5 ecl-fix      7.886 ms  -
+  rep 5 prd-cc       8.026 ms  -
+  rep 5 prd-msf      8.448 ms  -
+  rep 5 fin-only    14.121 ms  -
+== rgg-1m-d128 (1000000,63669280)
+  rep 1 ecl-rep      4.407 ms  ok
+  rep 1 ecl-fix      4.504 ms  ok
+  rep 1 prd-cc       4.187 ms  ok
+  rep 1 prd-msf      5.791 ms  ok
+  rep 1 fin-only    15.775 ms  -
+  rep 2 ecl-rep      4.411 ms  -
+  rep 2 ecl-fix      4.505 ms  -
+  rep 2 prd-cc       4.161 ms  -
+  rep 2 prd-msf      5.454 ms  -
+  rep 2 fin-only    15.779 ms  -
+  rep 3 ecl-rep      4.419 ms  -
+  rep 3 ecl-fix      4.513 ms  -
+  rep 3 prd-cc       4.251 ms  -
+  rep 3 prd-msf      5.445 ms  -
+  rep 3 fin-only    15.778 ms  -
+  rep 4 ecl-rep       4.41 ms  -
+  rep 4 ecl-fix      4.498 ms  -
+  rep 4 prd-cc       4.165 ms  -
+  rep 4 prd-msf      5.794 ms  -
+  rep 4 fin-only    15.773 ms  -
+  rep 5 ecl-rep      4.408 ms  -
+  rep 5 ecl-fix      4.517 ms  -
+  rep 5 prd-cc       4.118 ms  -
+  rep 5 prd-msf      5.776 ms  -
+  rep 5 fin-only    15.778 ms  -
+== er-4m-d32 (4000000,63999582)
+  rep 1 ecl-rep     12.544 ms  ok
+  rep 1 ecl-fix     13.281 ms  ok
+  rep 1 prd-cc      10.917 ms  ok
+  rep 1 prd-msf     11.794 ms  ok
+  rep 1 fin-only    26.294 ms  -
+  rep 2 ecl-rep     12.608 ms  -
+  rep 2 ecl-fix     13.296 ms  -
+  rep 2 prd-cc       8.873 ms  -
+  rep 2 prd-msf     11.792 ms  -
+  rep 2 fin-only    26.294 ms  -
+  rep 3 ecl-rep     12.561 ms  -
+  rep 3 ecl-fix     13.273 ms  -
+  rep 3 prd-cc       8.964 ms  -
+  rep 3 prd-msf     11.809 ms  -
+  rep 3 fin-only    26.285 ms  -
+  rep 4 ecl-rep     12.595 ms  -
+  rep 4 ecl-fix     13.251 ms  -
+  rep 4 prd-cc       8.988 ms  -
+  rep 4 prd-msf     11.789 ms  -
+  rep 4 fin-only    26.289 ms  -
+  rep 5 ecl-rep     12.601 ms  -
+  rep 5 ecl-fix     13.271 ms  -
+  rep 5 prd-cc       9.570 ms  -
+  rep 5 prd-msf     11.784 ms  -
+  rep 5 fin-only    26.307 ms  -
+== er-1m-d128 (1000000,63995819)
+  rep 1 ecl-rep     45.723 ms  ok
+  rep 1 ecl-fix     15.221 ms  ok
+  rep 1 prd-cc       4.680 ms  ok
+  rep 1 prd-msf      7.968 ms  ok
+  rep 1 fin-only    24.720 ms  -
+  rep 2 ecl-rep     45.875 ms  -
+  rep 2 ecl-fix     15.136 ms  -
+  rep 2 prd-cc       4.686 ms  -
+  rep 2 prd-msf      7.439 ms  -
+  rep 2 fin-only    24.737 ms  -
+  rep 3 ecl-rep      45.92 ms  -
+  rep 3 ecl-fix     15.148 ms  -
+  rep 3 prd-cc       4.649 ms  -
+  rep 3 prd-msf      7.454 ms  -
+  rep 3 fin-only    24.740 ms  -
+  rep 4 ecl-rep     45.646 ms  -
+  rep 4 ecl-fix     15.168 ms  -
+  rep 4 prd-cc       4.640 ms  -
+  rep 4 prd-msf      7.463 ms  -
+  rep 4 fin-only    24.730 ms  -
+  rep 5 ecl-rep     45.567 ms  -
+  rep 5 ecl-fix     15.243 ms  -
+  rep 5 prd-cc       4.606 ms  -
+  rep 5 prd-msf      7.451 ms  -
+  rep 5 fin-only    24.729 ms  -
+== rmat-s22 (4194304,64154088)
+  rep 1 ecl-rep     22.212 ms  ok
+  rep 1 ecl-fix     21.449 ms  ok
+  rep 1 prd-cc       7.952 ms  ok
+  rep 1 prd-msf      9.600 ms  ok
+  rep 1 fin-only    20.716 ms  -
+  rep 2 ecl-rep     22.363 ms  -
+  rep 2 ecl-fix     21.535 ms  -
+  rep 2 prd-cc       7.578 ms  -
+  rep 2 prd-msf      8.971 ms  -
+  rep 2 fin-only    20.717 ms  -
+  rep 3 ecl-rep     22.336 ms  -
+  rep 3 ecl-fix     21.538 ms  -
+  rep 3 prd-cc       7.365 ms  -
+  rep 3 prd-msf      9.609 ms  -
+  rep 3 fin-only    20.721 ms  -
+  rep 4 ecl-rep     22.304 ms  -
+  rep 4 ecl-fix     21.481 ms  -
+  rep 4 prd-cc       7.623 ms  -
+  rep 4 prd-msf      8.999 ms  -
+  rep 4 fin-only    20.734 ms  -
+  rep 5 ecl-rep     22.203 ms  -
+  rep 5 ecl-fix     21.498 ms  -
+  rep 5 prd-cc       7.421 ms  -
+  rep 5 prd-msf      8.980 ms  -
+  rep 5 fin-only    20.731 ms  -
+== rmat-s23 (8388608,129332034)
+  rep 1 ecl-rep     34.877 ms  ok
+  rep 1 ecl-fix      34.82 ms  ok
+  rep 1 prd-cc      15.380 ms  ok
+  rep 1 prd-msf     18.994 ms  ok
+  rep 1 fin-only    39.515 ms  -
+  rep 2 ecl-rep     35.249 ms  -
+  rep 2 ecl-fix     34.728 ms  -
+  rep 2 prd-cc      15.289 ms  -
+  rep 2 prd-msf     18.381 ms  -
+  rep 2 fin-only    39.480 ms  -
+  rep 3 ecl-rep     34.752 ms  -
+  rep 3 ecl-fix     35.121 ms  -
+  rep 3 prd-cc      16.109 ms  -
+  rep 3 prd-msf     18.406 ms  -
+  rep 3 fin-only    39.507 ms  -
+  rep 4 ecl-rep     35.061 ms  -
+  rep 4 ecl-fix     35.316 ms  -
+  rep 4 prd-cc      15.369 ms  -
+  rep 4 prd-msf     19.579 ms  -
+  rep 4 fin-only    39.544 ms  -
+  rep 5 ecl-rep     34.902 ms  -
+  rep 5 ecl-fix     35.073 ms  -
+  rep 5 prd-cc      15.401 ms  -
+  rep 5 prd-msf     18.386 ms  -
+  rep 5 fin-only    39.508 ms  -
+== real-lj (3997962,34681189)
+  rep 1 ecl-rep     15.221 ms  ok
+  rep 1 ecl-fix      15.28 ms  ok
+  rep 1 prd-cc      11.602 ms  ok
+  rep 1 prd-msf      9.558 ms  ok
+  rep 1 fin-only    10.274 ms  -
+  rep 2 ecl-rep     15.217 ms  -
+  rep 2 ecl-fix     15.254 ms  -
+  rep 2 prd-cc      11.355 ms  -
+  rep 2 prd-msf      9.035 ms  -
+  rep 2 fin-only    10.006 ms  -
+  rep 3 ecl-rep       15.2 ms  -
+  rep 3 ecl-fix     15.283 ms  -
+  rep 3 prd-cc      11.359 ms  -
+  rep 3 prd-msf      9.046 ms  -
+  rep 3 fin-only     9.998 ms  -
+  rep 4 ecl-rep     15.234 ms  -
+  rep 4 ecl-fix     15.266 ms  -
+  rep 4 prd-cc      11.360 ms  -
+  rep 4 prd-msf      9.050 ms  -
+  rep 4 fin-only    10.029 ms  -
+  rep 5 ecl-rep     15.203 ms  -
+  rep 5 ecl-fix     15.232 ms  -
+  rep 5 prd-cc      11.360 ms  -
+  rep 5 prd-msf      9.036 ms  -
+  rep 5 fin-only    10.017 ms  -
+== real-hollywood (1139905,56375711)
+  rep 1 ecl-rep      30.24 ms  ok
+  rep 1 ecl-fix     30.329 ms  ok
+  rep 1 prd-cc      16.351 ms  ok
+  rep 1 prd-msf     17.303 ms  ok
+  rep 1 fin-only    12.902 ms  -
+  rep 2 ecl-rep     30.223 ms  -
+  rep 2 ecl-fix     30.314 ms  -
+  rep 2 prd-cc      16.260 ms  -
+  rep 2 prd-msf     17.209 ms  -
+  rep 2 fin-only    12.910 ms  -
+  rep 3 ecl-rep     30.267 ms  -
+  rep 3 ecl-fix     30.281 ms  -
+  rep 3 prd-cc      16.267 ms  -
+  rep 3 prd-msf     17.224 ms  -
+  rep 3 fin-only    12.902 ms  -
+  rep 4 ecl-rep     30.212 ms  -
+  rep 4 ecl-fix     30.269 ms  -
+  rep 4 prd-cc      16.401 ms  -
+  rep 4 prd-msf     17.190 ms  -
+  rep 4 fin-only    12.900 ms  -
+  rep 5 ecl-rep      30.22 ms  -
+  rep 5 ecl-fix     30.303 ms  -
+  rep 5 prd-cc      16.263 ms  -
+  rep 5 prd-msf     17.155 ms  -
+  rep 5 fin-only    12.910 ms  -
+== real-usa-road (0,0)
+  rep 1 ecl-rep         -1 ms  FAIL
+  rep 1 ecl-fix         -1 ms  FAIL
+  rep 1 prd-cc       0.008 ms  ok
+  rep 1 prd-msf      0.016 ms  ok
+  rep 1 fin-only     0.010 ms  -
+  rep 2 ecl-rep         -1 ms  FAIL
+  rep 2 ecl-fix         -1 ms  FAIL
+  rep 2 prd-cc       0.008 ms  -
+  rep 2 prd-msf      0.016 ms  -
+  rep 2 fin-only     0.008 ms  -
+  rep 3 ecl-rep         -1 ms  FAIL
+  rep 3 ecl-fix         -1 ms  FAIL
+  rep 3 prd-cc       0.009 ms  -
+  rep 3 prd-msf      0.016 ms  -
+  rep 3 fin-only     0.008 ms  -
+  rep 4 ecl-rep         -1 ms  FAIL
+  rep 4 ecl-fix         -1 ms  FAIL
+  rep 4 prd-cc       0.008 ms  -
+  rep 4 prd-msf      0.016 ms  -
+  rep 4 fin-only     0.008 ms  -
+  rep 5 ecl-rep         -1 ms  FAIL
+  rep 5 ecl-fix         -1 ms  FAIL
+  rep 5 prd-cc       0.007 ms  -
+  rep 5 prd-msf      0.016 ms  -
+  rep 5 fin-only     0.008 ms  -
+graph                   m/n     ecl-rep mean+-sd     ecl-fix mean+-sd      prd-cc mean+-sd     prd-msf mean+-sd    fin-only mean+-sd   best PRD   vs ecl   vs fix
+grid2d-2k               2.0        6.13 +-  0.17        6.21 +-  0.20        4.27 +-  0.01        3.95 +-  0.11        3.65 +-  0.09   fin-only    1.68x    1.70x
+rgg-4m-d8               4.0        5.47 +-  0.16        5.25 +-  0.01        4.72 +-  0.10        4.49 +-  0.12        4.60 +-  0.09    prd-msf    1.22x    1.17x
+rgg-1m-d32             16.0        2.70 +-  0.02        2.09 +-  0.04        2.14 +-  0.05        2.24 +-  0.06        3.58 +-  0.05     prd-cc    1.26x    0.98x
+rgg-250k-d128          63.3        2.60 +-  0.09        1.38 +-  0.01        1.29 +-  0.03        1.52 +-  0.03        3.91 +-  0.03     prd-cc    2.02x    1.07x
+er-1m-d32              16.0        3.09 +-  0.09        3.01 +-  0.01        2.41 +-  0.06        3.10 +-  0.10        6.59 +-  0.06     prd-cc    1.28x    1.25x
+er-250k-d128           64.0       11.32 +-  0.27        2.28 +-  0.01        1.43 +-  0.04        1.97 +-  0.06        5.70 +-  0.03     prd-cc    7.93x    1.59x
+real-pokec             13.7        5.87 +-  0.01        5.82 +-  0.01        6.16 +-  0.37        4.97 +-  0.13        7.16 +-  0.06    prd-msf    1.18x    1.17x
+real-wiki-topcats      14.2       25.23 +-  0.14       24.90 +-  0.38        5.16 +-  0.15        4.87 +-  0.13        8.52 +-  0.06    prd-msf    5.18x    5.11x
+real-gplus            113.7        7.81 +-  0.20        4.65 +-  0.13        2.26 +-  0.22        2.20 +-  0.06        2.73 +-  0.02    prd-msf    3.56x    2.12x
+real-orkut             38.1       49.70 +-  0.04       55.97 +-  0.12       34.28 +-  0.01       23.46 +-  0.34       32.67 +-  0.01    prd-msf    2.12x    2.39x
+grid2d-8k               2.0       97.17 +-  0.02       97.18 +-  0.03       92.69 +-  0.08       80.91 +-  0.20       70.22 +-  0.28   fin-only    1.38x    1.38x
+rgg-16m-d8              4.0       22.27 +-  0.01       21.08 +-  0.01       21.51 +-  0.30       19.34 +-  0.46       18.32 +-  0.14   fin-only    1.22x    1.15x
+rgg-4m-d32             16.0        8.49 +-  0.01        7.88 +-  0.01        8.22 +-  0.28        8.46 +-  0.01       14.17 +-  0.10     prd-cc    1.03x    0.96x
+rgg-1m-d128            63.7        4.41 +-  0.00        4.51 +-  0.01        4.18 +-  0.04        5.65 +-  0.17       15.78 +-  0.00     prd-cc    1.06x    1.08x
+er-4m-d32              16.0       12.58 +-  0.02       13.27 +-  0.01        9.46 +-  0.77       11.79 +-  0.01       26.29 +-  0.01     prd-cc    1.33x    1.40x
+er-1m-d128             64.0       45.75 +-  0.13       15.18 +-  0.04        4.65 +-  0.03        7.55 +-  0.21       24.73 +-  0.01     prd-cc    9.83x    3.26x
+rmat-s22               15.3       22.28 +-  0.06       21.50 +-  0.03        7.59 +-  0.21        9.23 +-  0.30       20.72 +-  0.01     prd-cc    2.94x    2.83x
+rmat-s23               15.4       34.97 +-  0.17       35.01 +-  0.21       15.51 +-  0.30       18.75 +-  0.48       39.51 +-  0.02     prd-cc    2.25x    2.26x
+real-lj                 8.7       15.21 +-  0.01       15.26 +-  0.02       11.41 +-  0.10        9.14 +-  0.21       10.06 +-  0.11    prd-msf    1.66x    1.67x
+real-hollywood         49.5       30.23 +-  0.02       30.30 +-  0.02       16.31 +-  0.06       17.22 +-  0.05       12.90 +-  0.00   fin-only    2.34x    2.35x
+real-usa-road          -nan                 FAIL                 FAIL        0.01 +-  0.00        0.02 +-  0.00        0.01 +-  0.00     prd-cc    0.00x    0.00x
+FAILED: real-usa-road ecl-fix (5)
+FAILED: real-usa-road ecl-rep (5)
+
+per configuration: min and max over the repetitions
+grid2d-2k             ecl-rep 6.04-6.47  ecl-fix 6.04-6.46  prd-cc 4.25-4.28  prd-msf 3.89-4.16  fin-only 3.60-3.83
+rgg-4m-d8             ecl-rep 5.28-5.61  ecl-fix 5.24-5.26  prd-cc 4.66-4.92  prd-msf 4.42-4.74  fin-only 4.42-4.65
+rgg-1m-d32            ecl-rep 2.66-2.71  ecl-fix 2.05-2.17  prd-cc 2.09-2.24  prd-msf 2.20-2.36  fin-only 3.54-3.64
+rgg-250k-d128         ecl-rep 2.52-2.72  ecl-fix 1.36-1.40  prd-cc 1.24-1.31  prd-msf 1.50-1.57  fin-only 3.89-3.96
+er-1m-d32             ecl-rep 3.04-3.28  ecl-fix 3.00-3.02  prd-cc 2.37-2.54  prd-msf 3.04-3.31  fin-only 6.55-6.70
+er-250k-d128          ecl-rep 11.05-11.85  ecl-fix 2.25-2.29  prd-cc 1.39-1.50  prd-msf 1.94-2.09  fin-only 5.68-5.77
+real-pokec            ecl-rep 5.86-5.89  ecl-fix 5.80-5.84  prd-cc 5.57-6.71  prd-msf 4.89-5.23  fin-only 7.13-7.28
+real-wiki-topcats     ecl-rep 24.97-25.38  ecl-fix 24.32-25.35  prd-cc 4.97-5.35  prd-msf 4.79-5.14  fin-only 8.40-8.56
+real-gplus            ecl-rep 7.61-8.06  ecl-fix 4.58-4.91  prd-cc 1.99-2.53  prd-msf 2.15-2.31  fin-only 2.72-2.76
+real-orkut            ecl-rep 49.66-49.75  ecl-fix 55.86-56.21  prd-cc 34.26-34.29  prd-msf 23.11-24.02  fin-only 32.66-32.69
+grid2d-8k             ecl-rep 97.14-97.20  ecl-fix 97.15-97.22  prd-cc 92.58-92.81  prd-msf 80.59-81.13  fin-only 69.89-70.60
+rgg-16m-d8            ecl-rep 22.27-22.28  ecl-fix 21.05-21.09  prd-cc 21.23-22.07  prd-msf 18.78-19.72  fin-only 18.23-18.60
+rgg-4m-d32            ecl-rep 8.47-8.49  ecl-fix 7.87-7.89  prd-cc 8.00-8.77  prd-msf 8.44-8.47  fin-only 14.12-14.37
+rgg-1m-d128           ecl-rep 4.41-4.42  ecl-fix 4.50-4.52  prd-cc 4.12-4.25  prd-msf 5.45-5.79  fin-only 15.77-15.78
+er-4m-d32             ecl-rep 12.54-12.61  ecl-fix 13.25-13.30  prd-cc 8.87-10.92  prd-msf 11.78-11.81  fin-only 26.29-26.31
+er-1m-d128            ecl-rep 45.57-45.92  ecl-fix 15.14-15.24  prd-cc 4.61-4.69  prd-msf 7.44-7.97  fin-only 24.72-24.74
+rmat-s22              ecl-rep 22.20-22.36  ecl-fix 21.45-21.54  prd-cc 7.37-7.95  prd-msf 8.97-9.61  fin-only 20.72-20.73
+rmat-s23              ecl-rep 34.75-35.25  ecl-fix 34.73-35.32  prd-cc 15.29-16.11  prd-msf 18.38-19.58  fin-only 39.48-39.54
+real-lj               ecl-rep 15.20-15.23  ecl-fix 15.23-15.28  prd-cc 11.36-11.60  prd-msf 9.04-9.56  fin-only 10.00-10.27
+real-hollywood        ecl-rep 30.21-30.27  ecl-fix 30.27-30.33  prd-cc 16.26-16.40  prd-msf 17.16-17.30  fin-only 12.90-12.91
+real-usa-road         prd-cc 0.01-0.01  prd-msf 0.02-0.02  fin-only 0.01-0.01
+results in results/reps-NVIDIA_GeForce_RTX_4090-20261203-2236

@@ -1,0 +1,10 @@
+==PROF== Connected to process 4490 (/workspace/TurboGraph/bin/prd_mst)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+PRD-MST  input res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207 undirected (avg degree 28.41), loaded in 493 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 2, active after pruning 1368536 (5.4% of m, 0.76 n), finisher iterations 15
+  MST edges 1791488, weight 1708993072892369
+  device time 15.682 ms (best of 1): pruning 13.696 ms, finisher 1.987 ms; H2D 32.871 ms
+RESULT prd_ms=15.682
+==PROF== Disconnected from process 4490

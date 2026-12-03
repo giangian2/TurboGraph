@@ -1,0 +1,178 @@
+res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207, avg degree 28.41, max 238342, p99 257, p50 11, top 1% of vertices hold 28.4% of the edge ends, deg > 1024: 2403, deg > 32768: 21, isolated: 0
+res/mst/egr/real-pokec.egr: n 1632803, m 22301964, avg degree 27.32, max 14854, p99 177, p50 13, top 1% of vertices hold 9.2% of the edge ends, deg > 1024: 32, deg > 32768: 0, isolated: 0
+res/mst/egr/real-orkut.egr: n 3072441, m 117185083, avg degree 76.28, max 33313, p99 537, p50 45, top 1% of vertices hold 11.9% of the edge ends, deg > 1024: 4093, deg > 32768: 1, isolated: 0
+== profiling ecl-real-wiki-topcats
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ----------  ----------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     74.5         19054360          1  19054360.0  19054360.0  19054360  19054360          0.0  void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+     14.7          3754411          1   3754411.0   3754411.0   3754411   3754411          0.0  void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+      6.2          1588389         13    122183.8     80192.0      1280    357985     119656.5  kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)               
+      2.7           680546         11     61867.8     76289.0      1216    146624      50391.4  kernel3(const int4 *, int, volatile unsigned long long *)                                           
+      1.9           478433         11     43493.9     10080.0      1504    165344      58357.7  kernel2(const int4 *, int, int *, unsigned long long *, bool *)                                     
+      0.0             9504          1      9504.0      9504.0      9504      9504          0.0  initPM(int, int *, unsigned long long *)                                                            
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ----------------------------
+     53.0         31569244      3  10523081.3  15491085.0    553698  15524461    8633755.4  [CUDA memcpy Host-to-Device]
+     46.9         27912305     16   1744519.1       864.0       800  27898897    6974500.8  [CUDA memcpy Device-to-Host]
+      0.1            31488     15      2099.2       352.0       320     25792       6558.3  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    414.273      3   138.091   203.554     7.166   203.554      113.384  [CUDA memcpy Host-to-Device]
+     50.888     16     3.181     0.000     0.000    50.888       12.722  [CUDA memcpy Device-to-Host]
+     50.888     15     3.393     0.000     0.000    50.888       13.139  [CUDA memset]               
+== profiling prd-msf-real-wiki-topcats
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     29.9          1454853          2  727426.5  727426.5    551874    902979     248268.7  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+     27.7          1347844          2  673922.0  673922.0    315457   1032387     506946.1  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     19.6           954626         15   63641.7    2048.0      1344    427233     122668.2  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+     12.2           594690         15   39646.0   12864.0      1312    151041      50539.8  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      5.5           267426         15   17828.4    5760.0      1248     74048      24285.3  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      2.5           121825         15    8121.7    2337.0      1568     47040      12550.8  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.8            86080          3   28693.3   30944.0     22144     32992       5763.6  k_roots(const int *, int, int *, int *)                                                             
+      0.7            34976          1   34976.0   34976.0     34976     34976          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.1             7072          2    3536.0    3536.0      3424      3648        158.4  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ------------------------------
+     97.3         31790908      1  31790908.0  31790908.0  31790908  31790908          0.0  [CUDA memcpy Host-to-Device]  
+      2.5           831906      1    831906.0    831906.0    831906    831906          0.0  [CUDA memcpy Device-to-Device]
+      0.1            30848     25      1233.9       352.0       352     22048       4336.3  [CUDA memset]                 
+      0.1            20224     22       919.3       864.0       864      1440        133.3  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+== profiling ecl-real-pokec
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     35.9          2160678          1  2160678.0  2160678.0   2160678   2160678          0.0  void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+     31.3          1882887         14   134491.9    58640.5      1536    541666     162683.4  kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)               
+     13.3           802658         12    66888.2    43712.0      1376    323649      88840.0  kernel3(const int4 *, int, volatile unsigned long long *)                                           
+     10.9           655650          1   655650.0   655650.0    655650    655650          0.0  void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+      8.4           508608         12    42384.0     8176.0      1696    229184      68968.7  kernel2(const int4 *, int, int *, unsigned long long *, bool *)                                     
+      0.2             9472          1     9472.0     9472.0      9472      9472          0.0  initPM(int, int *, unsigned long long *)                                                            
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ----------------------------
+     55.3         30712826      3  10237608.7  14107561.0    564482  16040783    8432755.9  [CUDA memcpy Host-to-Device]
+     44.6         24762376     17   1456610.4       864.0       864  24747752    6001989.8  [CUDA memcpy Device-to-Host]
+      0.1            28224     16      1764.0       352.0       352     21376       5241.5  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    363.363      3   121.121   178.416     6.531   178.416       99.238  [CUDA memcpy Host-to-Device]
+     44.604     17     2.624     0.000     0.000    44.604       10.818  [CUDA memcpy Device-to-Host]
+     44.604     16     2.788     0.000     0.000    44.604       11.151  [CUDA memset]               
+== profiling prd-msf-real-pokec
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     29.0          1433316          3  477772.0  492609.0    128608    812099     341987.0  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+     26.8          1323684          3  441228.0  335873.0       896    986915     501381.2  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     18.0           890755         15   59383.7    2784.0      1376    307297     108364.3  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+     13.3           658499         15   43899.9   13696.0      1760    142817      50193.6  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      7.4           366816         15   24454.4    9888.0      1312    107616      33759.3  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      2.6           126304         15    8420.3    2368.0      1600     43680      12304.8  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.9            95520          4   23880.0   29488.0      6048     30496      11901.3  k_roots(const int *, int, int *, int *)                                                             
+      0.6            30112          1   30112.0   30112.0     30112     30112          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.2            10624          3    3541.3    3584.0      3392      3648        133.2  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ------------------------------
+     97.3         27761744      1  27761744.0  27761744.0  27761744  27761744          0.0  [CUDA memcpy Host-to-Device]  
+      2.5           721890      1    721890.0    721890.0    721890    721890          0.0  [CUDA memcpy Device-to-Device]
+      0.1            30304     28      1082.3       352.0       352     20480       3801.6  [CUDA memset]                 
+      0.1            21472     24       894.7       864.0       832      1408        111.4  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+== profiling ecl-real-orkut
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     41.1         21689377         15  1445958.5   244481.0      1248   6522547    2203303.9  kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)               
+     27.5         14524999         13  1117307.6    77120.0      1024   3813450    1646337.1  kernel3(const int4 *, int, volatile unsigned long long *)                                           
+     13.8          7268725          1  7268725.0  7268725.0   7268725   7268725          0.0  void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+     12.8          6763539         13   520272.2    57184.0      1408   2123206     742092.2  kernel2(const int4 *, int, int *, unsigned long long *, bool *)                                     
+      4.7          2478375          1  2478375.0  2478375.0   2478375   2478375          0.0  void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+      0.0            16640          1    16640.0    16640.0     16640     16640          0.0  initPM(int, int *, unsigned long long *)                                                            
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Operation          
+ --------  ---------------  -----  ----------  ----------  --------  ---------  -----------  ----------------------------
+     54.4        143579672      3  47859890.7  71096042.0    947235   71536395   40628148.2  [CUDA memcpy Host-to-Device]
+     45.5        120299701     18   6683316.7       864.0       832  120284341   28351078.1  [CUDA memcpy Device-to-Host]
+      0.1           241793     17     14223.1       352.0       320     235841      57109.7  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+   1887.251      3   629.084   937.481    12.290   937.481      534.159  [CUDA memcpy Host-to-Device]
+    234.370     18    13.021     0.000     0.000   234.370       55.242  [CUDA memcpy Device-to-Host]
+    234.370     17    13.786     0.000     0.000   234.370       56.843  [CUDA memset]               
+== profiling prd-msf-real-orkut
+the GPU performance counters are disabled for this user/container (ERR_NVGPUCTRPERM):
+on a rented container only the host can enable them; trying nsys for the kernel times
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     42.3         10756480          4  2689120.0  2721512.5    690594   4622861    1659763.8  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     39.3          9978269          4  2494567.3  2596583.5    672674   4112428    1473805.0  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+      6.7          1715141         23    74571.3     3808.0      1376    542530     145476.6  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+      5.6          1434499         23    62369.5    20000.0      1280    296385      82904.0  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      3.4           873316         23    37970.3     5600.0      1248    215201      61349.4  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      1.4           344353         23    14971.9     2240.0      1600     84864      25738.9  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.0           246784          5    49356.8    52832.0     34784     55552       8574.8  k_roots(const int *, int, int *, int *)                                                             
+      0.2            56384          1    56384.0    56384.0     56384     56384          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.1            14560          4     3640.0     3648.0      3584      3680         40.3  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)            Operation           
+ --------  ---------------  -----  -----------  -----------  ---------  ---------  -----------  ------------------------------
+     97.3        151265969      1  151265969.0  151265969.0  151265969  151265969          0.0  [CUDA memcpy Host-to-Device]  
+      2.6          4022060      1    4022060.0    4022060.0    4022060    4022060          0.0  [CUDA memcpy Device-to-Device]
+      0.1           136800     39       3507.7        352.0        352     122784      19602.2  [CUDA memset]                 
+      0.0            30528     34        897.9        864.0        832       1376         93.9  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+results in results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236 (send the *.summary.txt files and degrees.txt)

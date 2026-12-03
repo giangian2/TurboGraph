@@ -1,0 +1,97 @@
+PRD-MST  input res/mst/egr/real-pokec.egr: n 1632803, m 22301964 undirected (avg degree 27.32), loaded in 400 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 3, active after pruning 0 (0.0% of m, 0.00 n), finisher iterations 15
+  MST edges 1632802, weight 1612142699601472
+  device time 5.849 ms (best of 1): pruning 5.823 ms, finisher 0.027 ms; H2D 27.846 ms
+RESULT prd_ms=5.849
+Collecting data...
+Generating '/tmp/nsys-report-cb41.qdstrm'
+[1/8] [0%                          ] prd-msf-real-pokec.nsys-rep[1/8] [0%                          ] prd-msf-real-pokec.nsys-rep[1/8] [9%                          ] prd-msf-real-pokec.nsys-rep[1/8] [==18%                       ] prd-msf-real-pokec.nsys-rep[1/8] [=============58%            ] prd-msf-real-pokec.nsys-rep[1/8] [========================100%] prd-msf-real-pokec.nsys-rep[1/8] [========================100%] prd-msf-real-pokec.nsys-rep
+[2/8] [0%                          ] prd-msf-real-pokec.sqlite[2/8] [1%                          ] prd-msf-real-pokec.sqlite[2/8] [2%                          ] prd-msf-real-pokec.sqlite[2/8] [3%                          ] prd-msf-real-pokec.sqlite[2/8] [4%                          ] prd-msf-real-pokec.sqlite[2/8] [5%                          ] prd-msf-real-pokec.sqlite[2/8] [6%                          ] prd-msf-real-pokec.sqlite[2/8] [7%                          ] prd-msf-real-pokec.sqlite[2/8] [8%                          ] prd-msf-real-pokec.sqlite[2/8] [9%                          ] prd-msf-real-pokec.sqlite[2/8] [10%                         ] prd-msf-real-pokec.sqlite[2/8] [11%                         ] prd-msf-real-pokec.sqlite[2/8] [12%                         ] prd-msf-real-pokec.sqlite[2/8] [13%                         ] prd-msf-real-pokec.sqlite[2/8] [14%                         ] prd-msf-real-pokec.sqlite[2/8] [=15%                        ] prd-msf-real-pokec.sqlite[2/8] [=16%                        ] prd-msf-real-pokec.sqlite[2/8] [=17%                        ] prd-msf-real-pokec.sqlite[2/8] [==18%                       ] prd-msf-real-pokec.sqlite[2/8] [==19%                       ] prd-msf-real-pokec.sqlite[2/8] [==20%                       ] prd-msf-real-pokec.sqlite[2/8] [==21%                       ] prd-msf-real-pokec.sqlite[2/8] [===22%                      ] prd-msf-real-pokec.sqlite[2/8] [===23%                      ] prd-msf-real-pokec.sqlite[2/8] [===24%                      ] prd-msf-real-pokec.sqlite[2/8] [====25%                     ] prd-msf-real-pokec.sqlite[2/8] [====26%                     ] prd-msf-real-pokec.sqlite[2/8] [====27%                     ] prd-msf-real-pokec.sqlite[2/8] [====28%                     ] prd-msf-real-pokec.sqlite[2/8] [=====29%                    ] prd-msf-real-pokec.sqlite[2/8] [=====30%                    ] prd-msf-real-pokec.sqlite[2/8] [=====31%                    ] prd-msf-real-pokec.sqlite[2/8] [=====32%                    ] prd-msf-real-pokec.sqlite[2/8] [======33%                   ] prd-msf-real-pokec.sqlite[2/8] [======34%                   ] prd-msf-real-pokec.sqlite[2/8] [======35%                   ] prd-msf-real-pokec.sqlite[2/8] [=======36%                  ] prd-msf-real-pokec.sqlite[2/8] [=======37%                  ] prd-msf-real-pokec.sqlite[2/8] [=======38%                  ] prd-msf-real-pokec.sqlite[2/8] [=======39%                  ] prd-msf-real-pokec.sqlite[2/8] [========40%                 ] prd-msf-real-pokec.sqlite[2/8] [========41%                 ] prd-msf-real-pokec.sqlite[2/8] [========42%                 ] prd-msf-real-pokec.sqlite[2/8] [=========43%                ] prd-msf-real-pokec.sqlite[2/8] [=========44%                ] prd-msf-real-pokec.sqlite[2/8] [=========45%                ] prd-msf-real-pokec.sqlite[2/8] [=========46%                ] prd-msf-real-pokec.sqlite[2/8] [==========47%               ] prd-msf-real-pokec.sqlite[2/8] [==========48%               ] prd-msf-real-pokec.sqlite[2/8] [==========49%               ] prd-msf-real-pokec.sqlite[2/8] [===========50%              ] prd-msf-real-pokec.sqlite[2/8] [===========51%              ] prd-msf-real-pokec.sqlite[2/8] [===========52%              ] prd-msf-real-pokec.sqlite[2/8] [===========53%              ] prd-msf-real-pokec.sqlite[2/8] [============54%             ] prd-msf-real-pokec.sqlite[2/8] [============55%             ] prd-msf-real-pokec.sqlite[2/8] [============56%             ] prd-msf-real-pokec.sqlite[2/8] [============57%             ] prd-msf-real-pokec.sqlite[2/8] [=============58%            ] prd-msf-real-pokec.sqlite[2/8] [=============59%            ] prd-msf-real-pokec.sqlite[2/8] [=============60%            ] prd-msf-real-pokec.sqlite[2/8] [==============61%           ] prd-msf-real-pokec.sqlite[2/8] [==============62%           ] prd-msf-real-pokec.sqlite[2/8] [==============63%           ] prd-msf-real-pokec.sqlite[2/8] [==============64%           ] prd-msf-real-pokec.sqlite[2/8] [===============65%          ] prd-msf-real-pokec.sqlite[2/8] [===============66%          ] prd-msf-real-pokec.sqlite[2/8] [===============67%          ] prd-msf-real-pokec.sqlite[2/8] [================68%         ] prd-msf-real-pokec.sqlite[2/8] [================69%         ] prd-msf-real-pokec.sqlite[2/8] [================70%         ] prd-msf-real-pokec.sqlite[2/8] [================71%         ] prd-msf-real-pokec.sqlite[2/8] [=================72%        ] prd-msf-real-pokec.sqlite[2/8] [=================73%        ] prd-msf-real-pokec.sqlite[2/8] [=================74%        ] prd-msf-real-pokec.sqlite[2/8] [==================75%       ] prd-msf-real-pokec.sqlite[2/8] [==================76%       ] prd-msf-real-pokec.sqlite[2/8] [==================77%       ] prd-msf-real-pokec.sqlite[2/8] [==================78%       ] prd-msf-real-pokec.sqlite[2/8] [===================79%      ] prd-msf-real-pokec.sqlite[2/8] [===================80%      ] prd-msf-real-pokec.sqlite[2/8] [===================81%      ] prd-msf-real-pokec.sqlite[2/8] [===================82%      ] prd-msf-real-pokec.sqlite[2/8] [====================83%     ] prd-msf-real-pokec.sqlite[2/8] [====================84%     ] prd-msf-real-pokec.sqlite[2/8] [====================85%     ] prd-msf-real-pokec.sqlite[2/8] [=====================86%    ] prd-msf-real-pokec.sqlite[2/8] [=====================87%    ] prd-msf-real-pokec.sqlite[2/8] [=====================88%    ] prd-msf-real-pokec.sqlite[2/8] [=====================89%    ] prd-msf-real-pokec.sqlite[2/8] [======================90%   ] prd-msf-real-pokec.sqlite[2/8] [======================91%   ] prd-msf-real-pokec.sqlite[2/8] [======================92%   ] prd-msf-real-pokec.sqlite[2/8] [=======================93%  ] prd-msf-real-pokec.sqlite[2/8] [=======================94%  ] prd-msf-real-pokec.sqlite[2/8] [=======================95%  ] prd-msf-real-pokec.sqlite[2/8] [=======================96%  ] prd-msf-real-pokec.sqlite[2/8] [========================97% ] prd-msf-real-pokec.sqlite[2/8] [========================98% ] prd-msf-real-pokec.sqlite[2/8] [========================99% ] prd-msf-real-pokec.sqlite[2/8] [========================100%] prd-msf-real-pokec.sqlite[2/8] [========================100%] prd-msf-real-pokec.sqlite
+SKIPPED: /workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-pokec.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ----------------------
+     82.0        477945974         27  17701702.7  10057184.0      2966  236704656   44475707.8  poll                  
+     17.1         99575714        561    177496.8     20841.0      1162   10718951     783794.8  ioctl                 
+      0.5          2919917         25    116796.7      9659.0      6743    2108100     417875.5  mmap64                
+      0.2          1014995         10    101499.5     25204.0     14809     472946     170479.5  sem_timedwait         
+      0.1           371529         58      6405.7      4028.0      1873      38205       6396.6  fopen                 
+      0.1           311166         43      7236.4      6793.0      3587      12605       1612.1  open64                
+      0.0           236002          4     59000.5     61631.0     42633      70107      12530.1  pthread_create        
+      0.0           221866         20     11093.3      3817.5      2405     113453      24380.0  mmap                  
+      0.0           204821          1    204821.0    204821.0    204821     204821          0.0  pthread_cond_wait     
+      0.0            80388          1     80388.0     80388.0     80388      80388          0.0  fgets                 
+      0.0            62082         11      5643.8      5371.0      4439       8878       1278.5  munmap                
+      0.0            57542         22      2615.5      1648.5      1063      10771       2742.3  fclose                
+      0.0            39690          6      6615.0      6418.0      3026      11062       2747.1  open                  
+      0.0            26512         10      2651.2      2364.5      1062       5511       1417.2  read                  
+      0.0            25631         10      2563.1      2444.5      1884       3747        593.4  write                 
+      0.0            24670          8      3083.8      2425.0      1223       5841       1831.4  close                 
+      0.0            23836          4      5959.0      5806.5      3146       9077       2880.8  pipe2                 
+      0.0            20098          2     10049.0     10049.0      5680      14418       6178.7  socket                
+      0.0            14649          1     14649.0     14649.0     14649      14649          0.0  fflush                
+      0.0            11712          1     11712.0     11712.0     11712      11712          0.0  connect               
+      0.0             7044          1      7044.0      7044.0      7044       7044          0.0  pthread_cond_broadcast
+      0.0             6353          1      6353.0      6353.0      6353       6353          0.0  fread                 
+      0.0             5530          2      2765.0      2765.0      2404       3126        510.5  fwrite                
+      0.0             3196          1      3196.0      3196.0      3196       3196          0.0  bind                  
+      0.0             1463          1      1463.0      1463.0      1463       1463          0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)  Min (ns)  Max (ns)   StdDev (ns)               Name             
+ --------  ---------------  ---------  ---------  --------  --------  ---------  -----------  ------------------------------
+     76.9        114904052         12  9575337.7  108938.0      3247  113858183   32840610.5  cudaMalloc                    
+     21.9         32756084         26  1259849.4   53295.0      7375   27790387    5418310.3  cudaMemcpy                    
+      0.5           716063          1   716063.0  716063.0    716063     716063          0.0  cudaDeviceSynchronize         
+      0.4           563406         74     7613.6    3301.5      2835     181065      21035.4  cudaLaunchKernel              
+      0.2           229830          1   229830.0  229830.0    229830     229830          0.0  cuLibraryLoadData             
+      0.1            80827         28     2886.7    2219.5      1984      14188       2432.7  cudaMemsetAsync               
+      0.0            47994          2    23997.0   23997.0      2906      45088      29827.2  cudaEventSynchronize          
+      0.0            32153          5     6430.6    4098.0      2094      13737       5088.4  cudaEventRecord               
+      0.0            11973          5     2394.6     691.0       471       6944       2823.7  cudaEventCreate               
+      0.0            11063         74      149.5     110.5        90        421         68.8  cuKernelGetName               
+      0.0             3476          1     3476.0    3476.0      3476       3476          0.0  cuModuleGetLoadingMode        
+      0.0             3346          9      371.8     330.0       210        541        137.4  cuLibraryGetKernel            
+      0.0             2144          3      714.7     391.0       310       1443        632.1  cudaEventDestroy              
+      0.0              811          1      811.0     811.0       811        811          0.0  cudaGetDeviceProperties_v12000
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     29.0          1433316          3  477772.0  492609.0    128608    812099     341987.0  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+     26.8          1323684          3  441228.0  335873.0       896    986915     501381.2  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     18.0           890755         15   59383.7    2784.0      1376    307297     108364.3  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+     13.3           658499         15   43899.9   13696.0      1760    142817      50193.6  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      7.4           366816         15   24454.4    9888.0      1312    107616      33759.3  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      2.6           126304         15    8420.3    2368.0      1600     43680      12304.8  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.9            95520          4   23880.0   29488.0      6048     30496      11901.3  k_roots(const int *, int, int *, int *)                                                             
+      0.6            30112          1   30112.0   30112.0     30112     30112          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.2            10624          3    3541.3    3584.0      3392      3648        133.2  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ------------------------------
+     97.3         27761744      1  27761744.0  27761744.0  27761744  27761744          0.0  [CUDA memcpy Host-to-Device]  
+      2.5           721890      1    721890.0    721890.0    721890    721890          0.0  [CUDA memcpy Device-to-Device]
+      0.1            30304     28      1082.3       352.0       352     20480       3801.6  [CUDA memset]                 
+      0.1            21472     24       894.7       864.0       832      1408        111.4  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+    356.831      1   356.831   356.831   356.831   356.831        0.000  [CUDA memcpy Device-to-Device]
+    356.831      1   356.831   356.831   356.831   356.831        0.000  [CUDA memcpy Host-to-Device]  
+     22.302     28     0.797     0.000     0.000    22.302        4.215  [CUDA memset]                 
+      0.000     24     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]  
+
+Generated:
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-pokec.nsys-rep
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-pokec.sqlite

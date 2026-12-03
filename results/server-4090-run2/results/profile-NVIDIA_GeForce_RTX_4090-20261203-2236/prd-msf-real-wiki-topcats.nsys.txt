@@ -1,0 +1,98 @@
+PRD-MST  input res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207 undirected (avg degree 28.41), loaded in 467 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 2, active after pruning 1482831 (5.8% of m, 0.83 n), finisher iterations 15
+  MST edges 1791488, weight 1708993072892369
+  device time 5.737 ms (best of 1): pruning 5.378 ms, finisher 0.359 ms; H2D 31.880 ms
+RESULT prd_ms=5.737
+Collecting data...
+Generating '/tmp/nsys-report-774f.qdstrm'
+[1/8] [0%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [0%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [9%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [==18%                       ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [==19%                       ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [=============58%            ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [=============59%            ] prd-msf-real-wiki-topcats.nsys-rep[1/8] [========================100%] prd-msf-real-wiki-topcats.nsys-rep[1/8] [========================100%] prd-msf-real-wiki-topcats.nsys-rep
+[2/8] [0%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [1%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [2%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [3%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [4%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [5%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [6%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [7%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [8%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [9%                          ] prd-msf-real-wiki-topcats.sqlite[2/8] [10%                         ] prd-msf-real-wiki-topcats.sqlite[2/8] [11%                         ] prd-msf-real-wiki-topcats.sqlite[2/8] [12%                         ] prd-msf-real-wiki-topcats.sqlite[2/8] [13%                         ] prd-msf-real-wiki-topcats.sqlite[2/8] [14%                         ] prd-msf-real-wiki-topcats.sqlite[2/8] [=15%                        ] prd-msf-real-wiki-topcats.sqlite[2/8] [=16%                        ] prd-msf-real-wiki-topcats.sqlite[2/8] [=17%                        ] prd-msf-real-wiki-topcats.sqlite[2/8] [==18%                       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==19%                       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==20%                       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==21%                       ] prd-msf-real-wiki-topcats.sqlite[2/8] [===22%                      ] prd-msf-real-wiki-topcats.sqlite[2/8] [===23%                      ] prd-msf-real-wiki-topcats.sqlite[2/8] [===24%                      ] prd-msf-real-wiki-topcats.sqlite[2/8] [====25%                     ] prd-msf-real-wiki-topcats.sqlite[2/8] [====26%                     ] prd-msf-real-wiki-topcats.sqlite[2/8] [====27%                     ] prd-msf-real-wiki-topcats.sqlite[2/8] [====28%                     ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====29%                    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====30%                    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====31%                    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====32%                    ] prd-msf-real-wiki-topcats.sqlite[2/8] [======33%                   ] prd-msf-real-wiki-topcats.sqlite[2/8] [======34%                   ] prd-msf-real-wiki-topcats.sqlite[2/8] [======35%                   ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======36%                  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======37%                  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======38%                  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======39%                  ] prd-msf-real-wiki-topcats.sqlite[2/8] [========40%                 ] prd-msf-real-wiki-topcats.sqlite[2/8] [========41%                 ] prd-msf-real-wiki-topcats.sqlite[2/8] [========42%                 ] prd-msf-real-wiki-topcats.sqlite[2/8] [=========43%                ] prd-msf-real-wiki-topcats.sqlite[2/8] [=========44%                ] prd-msf-real-wiki-topcats.sqlite[2/8] [=========45%                ] prd-msf-real-wiki-topcats.sqlite[2/8] [=========46%                ] prd-msf-real-wiki-topcats.sqlite[2/8] [==========47%               ] prd-msf-real-wiki-topcats.sqlite[2/8] [==========48%               ] prd-msf-real-wiki-topcats.sqlite[2/8] [==========49%               ] prd-msf-real-wiki-topcats.sqlite[2/8] [===========50%              ] prd-msf-real-wiki-topcats.sqlite[2/8] [===========51%              ] prd-msf-real-wiki-topcats.sqlite[2/8] [===========52%              ] prd-msf-real-wiki-topcats.sqlite[2/8] [===========53%              ] prd-msf-real-wiki-topcats.sqlite[2/8] [============54%             ] prd-msf-real-wiki-topcats.sqlite[2/8] [============55%             ] prd-msf-real-wiki-topcats.sqlite[2/8] [============56%             ] prd-msf-real-wiki-topcats.sqlite[2/8] [============57%             ] prd-msf-real-wiki-topcats.sqlite[2/8] [=============58%            ] prd-msf-real-wiki-topcats.sqlite[2/8] [=============59%            ] prd-msf-real-wiki-topcats.sqlite[2/8] [=============60%            ] prd-msf-real-wiki-topcats.sqlite[2/8] [==============61%           ] prd-msf-real-wiki-topcats.sqlite[2/8] [==============62%           ] prd-msf-real-wiki-topcats.sqlite[2/8] [==============63%           ] prd-msf-real-wiki-topcats.sqlite[2/8] [==============64%           ] prd-msf-real-wiki-topcats.sqlite[2/8] [===============65%          ] prd-msf-real-wiki-topcats.sqlite[2/8] [===============66%          ] prd-msf-real-wiki-topcats.sqlite[2/8] [===============67%          ] prd-msf-real-wiki-topcats.sqlite[2/8] [================68%         ] prd-msf-real-wiki-topcats.sqlite[2/8] [================69%         ] prd-msf-real-wiki-topcats.sqlite[2/8] [================70%         ] prd-msf-real-wiki-topcats.sqlite[2/8] [================71%         ] prd-msf-real-wiki-topcats.sqlite[2/8] [=================72%        ] prd-msf-real-wiki-topcats.sqlite[2/8] [=================73%        ] prd-msf-real-wiki-topcats.sqlite[2/8] [=================74%        ] prd-msf-real-wiki-topcats.sqlite[2/8] [==================75%       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==================76%       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==================77%       ] prd-msf-real-wiki-topcats.sqlite[2/8] [==================78%       ] prd-msf-real-wiki-topcats.sqlite[2/8] [===================79%      ] prd-msf-real-wiki-topcats.sqlite[2/8] [===================80%      ] prd-msf-real-wiki-topcats.sqlite[2/8] [===================81%      ] prd-msf-real-wiki-topcats.sqlite[2/8] [===================82%      ] prd-msf-real-wiki-topcats.sqlite[2/8] [====================83%     ] prd-msf-real-wiki-topcats.sqlite[2/8] [====================84%     ] prd-msf-real-wiki-topcats.sqlite[2/8] [====================85%     ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====================86%    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====================87%    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====================88%    ] prd-msf-real-wiki-topcats.sqlite[2/8] [=====================89%    ] prd-msf-real-wiki-topcats.sqlite[2/8] [======================90%   ] prd-msf-real-wiki-topcats.sqlite[2/8] [======================91%   ] prd-msf-real-wiki-topcats.sqlite[2/8] [======================92%   ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======================93%  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======================94%  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======================95%  ] prd-msf-real-wiki-topcats.sqlite[2/8] [=======================96%  ] prd-msf-real-wiki-topcats.sqlite[2/8] [========================97% ] prd-msf-real-wiki-topcats.sqlite[2/8] [========================98% ] prd-msf-real-wiki-topcats.sqlite[2/8] [========================99% ] prd-msf-real-wiki-topcats.sqlite[2/8] [========================100%] prd-msf-real-wiki-topcats.sqlite[2/8] [========================100%] prd-msf-real-wiki-topcats.sqlite
+SKIPPED: /workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-wiki-topcats.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ----------------------
+     83.2        481929554         27  17849242.7  10058327.0      2225  241388513   45361788.0  poll                  
+     15.9         91929233        560    164159.3     20204.5      1183   10808857     676888.0  ioctl                 
+      0.5          2943665         25    117746.6      9980.0      7945    2130444     422151.9  mmap64                
+      0.2          1024205         10    102420.5     20890.5     11062     487976     178593.0  sem_timedwait         
+      0.1           353273         58      6090.9      3772.5      1854      31392       5942.0  fopen                 
+      0.1           307286         43      7146.2      6783.0      3547      13035       1853.8  open64                
+      0.0           256063          4     64015.8     63650.0     41261      87502      19820.7  pthread_create        
+      0.0           223430         18     12412.8      4884.5      2435     116328      26241.5  mmap                  
+      0.0            96428          1     96428.0     96428.0     96428      96428          0.0  pthread_cond_wait     
+      0.0            82081          1     82081.0     82081.0     82081      82081          0.0  fgets                 
+      0.0            64195         25      2567.8      1713.0      1002      13166       2848.9  fclose                
+      0.0            41220          8      5152.5      4915.0      4058       6803        936.7  munmap                
+      0.0            37755          6      6292.5      6402.5      3046      10390       2469.7  open                  
+      0.0            26913          4      6728.3      6818.5      3978       9298       2425.9  pipe2                 
+      0.0            22574          8      2821.8      2349.5      1513       4679       1260.6  close                 
+      0.0            21322         10      2132.2      1853.5      1322       3737        869.6  write                 
+      0.0            20118          8      2514.8      2239.0      1293       5270       1261.9  read                  
+      0.0            15561          2      7780.5      7780.5      4880      10681       4101.9  socket                
+      0.0            10471          1     10471.0     10471.0     10471      10471          0.0  connect               
+      0.0             9949          1      9949.0      9949.0      9949       9949          0.0  fflush                
+      0.0             6423          1      6423.0      6423.0      6423       6423          0.0  fread                 
+      0.0             5911          2      2955.5      2955.5      2645       3266        439.1  fwrite                
+      0.0             5591          2      2795.5      2795.5      1002       4589       2536.4  pthread_cond_broadcast
+      0.0             2705          1      2705.0      2705.0      2705       2705          0.0  bind                  
+      0.0             1863          1      1863.0      1863.0      1863       1863          0.0  listen                
+      0.0             1062          1      1062.0      1062.0      1062       1062          0.0  fcntl                 
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)  Min (ns)  Max (ns)   StdDev (ns)               Name             
+ --------  ---------------  ---------  ---------  --------  --------  ---------  -----------  ------------------------------
+     74.0        109678735         12  9139894.6  101133.0      2896  108680729   31347264.5  cudaMalloc                    
+     24.8         36707842         24  1529493.4   38270.0      7295   31815645    6458269.3  cudaMemcpy                    
+      0.6           828123          1   828123.0  828123.0    828123     828123          0.0  cudaDeviceSynchronize         
+      0.3           518498         70     7407.1    3246.0      2836     177187      21068.1  cudaLaunchKernel              
+      0.2           227436          1   227436.0  227436.0    227436     227436          0.0  cuLibraryLoadData             
+      0.1            78324         25     3133.0    2275.0      2073      15169       2676.7  cudaMemsetAsync               
+      0.0            55029          2    27514.5   27514.5      2576      52453      35268.4  cudaEventSynchronize          
+      0.0            33055          5     6611.0    3397.0      2415      14248       5259.9  cudaEventRecord               
+      0.0            15191          5     3038.2     691.0       341      10361       4271.1  cudaEventCreate               
+      0.0             8540         70      122.0     100.0        90        441         65.6  cuKernelGetName               
+      0.0             4067          9      451.9     421.0       291        691        125.3  cuLibraryGetKernel            
+      0.0             3818          1     3818.0    3818.0      3818       3818          0.0  cuModuleGetLoadingMode        
+      0.0             2195          3      731.7     301.0       271       1623        772.1  cudaEventDestroy              
+      0.0              932          1      932.0     932.0       932        932          0.0  cudaGetDeviceProperties_v12000
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     29.9          1454853          2  727426.5  727426.5    551874    902979     248268.7  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+     27.7          1347844          2  673922.0  673922.0    315457   1032387     506946.1  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     19.6           954626         15   63641.7    2048.0      1344    427233     122668.2  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+     12.2           594690         15   39646.0   12864.0      1312    151041      50539.8  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      5.5           267426         15   17828.4    5760.0      1248     74048      24285.3  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      2.5           121825         15    8121.7    2337.0      1568     47040      12550.8  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.8            86080          3   28693.3   30944.0     22144     32992       5763.6  k_roots(const int *, int, int *, int *)                                                             
+      0.7            34976          1   34976.0   34976.0     34976     34976          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.1             7072          2    3536.0    3536.0      3424      3648        158.4  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)            Operation           
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ------------------------------
+     97.3         31790908      1  31790908.0  31790908.0  31790908  31790908          0.0  [CUDA memcpy Host-to-Device]  
+      2.5           831906      1    831906.0    831906.0    831906    831906          0.0  [CUDA memcpy Device-to-Device]
+      0.1            30848     25      1233.9       352.0       352     22048       4336.3  [CUDA memset]                 
+      0.1            20224     22       919.3       864.0       864      1440        133.3  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+    407.107      1   407.107   407.107   407.107   407.107        0.000  [CUDA memcpy Device-to-Device]
+    407.107      1   407.107   407.107   407.107   407.107        0.000  [CUDA memcpy Host-to-Device]  
+     25.444     25     1.018     0.000     0.000    25.444        5.089  [CUDA memset]                 
+      0.000     22     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]  
+
+Generated:
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-wiki-topcats.nsys-rep
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-wiki-topcats.sqlite

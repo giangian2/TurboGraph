@@ -1,0 +1,89 @@
+ECL-MST v1.0
+
+input: res/mst/egr/real-pokec.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev+:  0.006666000 s
+Collecting data...
+Generating '/tmp/nsys-report-425c.qdstrm'
+[1/8] [0%                          ] ecl-real-pokec.nsys-rep[1/8] [0%                          ] ecl-real-pokec.nsys-rep[1/8] [9%                          ] ecl-real-pokec.nsys-rep[1/8] [==19%                       ] ecl-real-pokec.nsys-rep[1/8] [==20%                       ] ecl-real-pokec.nsys-rep[1/8] [=============59%            ] ecl-real-pokec.nsys-rep[1/8] [========================100%] ecl-real-pokec.nsys-rep[1/8] [========================100%] ecl-real-pokec.nsys-rep
+[2/8] [0%                          ] ecl-real-pokec.sqlite[2/8] [1%                          ] ecl-real-pokec.sqlite[2/8] [2%                          ] ecl-real-pokec.sqlite[2/8] [3%                          ] ecl-real-pokec.sqlite[2/8] [4%                          ] ecl-real-pokec.sqlite[2/8] [5%                          ] ecl-real-pokec.sqlite[2/8] [6%                          ] ecl-real-pokec.sqlite[2/8] [7%                          ] ecl-real-pokec.sqlite[2/8] [8%                          ] ecl-real-pokec.sqlite[2/8] [9%                          ] ecl-real-pokec.sqlite[2/8] [10%                         ] ecl-real-pokec.sqlite[2/8] [11%                         ] ecl-real-pokec.sqlite[2/8] [12%                         ] ecl-real-pokec.sqlite[2/8] [13%                         ] ecl-real-pokec.sqlite[2/8] [14%                         ] ecl-real-pokec.sqlite[2/8] [=15%                        ] ecl-real-pokec.sqlite[2/8] [=16%                        ] ecl-real-pokec.sqlite[2/8] [=17%                        ] ecl-real-pokec.sqlite[2/8] [==18%                       ] ecl-real-pokec.sqlite[2/8] [==19%                       ] ecl-real-pokec.sqlite[2/8] [==20%                       ] ecl-real-pokec.sqlite[2/8] [==21%                       ] ecl-real-pokec.sqlite[2/8] [===22%                      ] ecl-real-pokec.sqlite[2/8] [===23%                      ] ecl-real-pokec.sqlite[2/8] [===24%                      ] ecl-real-pokec.sqlite[2/8] [====25%                     ] ecl-real-pokec.sqlite[2/8] [====26%                     ] ecl-real-pokec.sqlite[2/8] [====27%                     ] ecl-real-pokec.sqlite[2/8] [====28%                     ] ecl-real-pokec.sqlite[2/8] [=====29%                    ] ecl-real-pokec.sqlite[2/8] [=====30%                    ] ecl-real-pokec.sqlite[2/8] [=====31%                    ] ecl-real-pokec.sqlite[2/8] [=====32%                    ] ecl-real-pokec.sqlite[2/8] [======33%                   ] ecl-real-pokec.sqlite[2/8] [======34%                   ] ecl-real-pokec.sqlite[2/8] [======35%                   ] ecl-real-pokec.sqlite[2/8] [=======36%                  ] ecl-real-pokec.sqlite[2/8] [=======37%                  ] ecl-real-pokec.sqlite[2/8] [=======38%                  ] ecl-real-pokec.sqlite[2/8] [=======39%                  ] ecl-real-pokec.sqlite[2/8] [========40%                 ] ecl-real-pokec.sqlite[2/8] [========41%                 ] ecl-real-pokec.sqlite[2/8] [========42%                 ] ecl-real-pokec.sqlite[2/8] [=========43%                ] ecl-real-pokec.sqlite[2/8] [=========44%                ] ecl-real-pokec.sqlite[2/8] [=========45%                ] ecl-real-pokec.sqlite[2/8] [=========46%                ] ecl-real-pokec.sqlite[2/8] [==========47%               ] ecl-real-pokec.sqlite[2/8] [==========48%               ] ecl-real-pokec.sqlite[2/8] [==========49%               ] ecl-real-pokec.sqlite[2/8] [===========50%              ] ecl-real-pokec.sqlite[2/8] [===========51%              ] ecl-real-pokec.sqlite[2/8] [===========52%              ] ecl-real-pokec.sqlite[2/8] [===========53%              ] ecl-real-pokec.sqlite[2/8] [============54%             ] ecl-real-pokec.sqlite[2/8] [============55%             ] ecl-real-pokec.sqlite[2/8] [============56%             ] ecl-real-pokec.sqlite[2/8] [============57%             ] ecl-real-pokec.sqlite[2/8] [=============58%            ] ecl-real-pokec.sqlite[2/8] [=============59%            ] ecl-real-pokec.sqlite[2/8] [=============60%            ] ecl-real-pokec.sqlite[2/8] [==============61%           ] ecl-real-pokec.sqlite[2/8] [==============62%           ] ecl-real-pokec.sqlite[2/8] [==============63%           ] ecl-real-pokec.sqlite[2/8] [==============64%           ] ecl-real-pokec.sqlite[2/8] [===============65%          ] ecl-real-pokec.sqlite[2/8] [===============66%          ] ecl-real-pokec.sqlite[2/8] [===============67%          ] ecl-real-pokec.sqlite[2/8] [================68%         ] ecl-real-pokec.sqlite[2/8] [================69%         ] ecl-real-pokec.sqlite[2/8] [================70%         ] ecl-real-pokec.sqlite[2/8] [================71%         ] ecl-real-pokec.sqlite[2/8] [=================72%        ] ecl-real-pokec.sqlite[2/8] [=================73%        ] ecl-real-pokec.sqlite[2/8] [=================74%        ] ecl-real-pokec.sqlite[2/8] [==================75%       ] ecl-real-pokec.sqlite[2/8] [==================76%       ] ecl-real-pokec.sqlite[2/8] [==================77%       ] ecl-real-pokec.sqlite[2/8] [==================78%       ] ecl-real-pokec.sqlite[2/8] [===================79%      ] ecl-real-pokec.sqlite[2/8] [===================80%      ] ecl-real-pokec.sqlite[2/8] [===================81%      ] ecl-real-pokec.sqlite[2/8] [===================82%      ] ecl-real-pokec.sqlite[2/8] [====================83%     ] ecl-real-pokec.sqlite[2/8] [====================84%     ] ecl-real-pokec.sqlite[2/8] [====================85%     ] ecl-real-pokec.sqlite[2/8] [=====================86%    ] ecl-real-pokec.sqlite[2/8] [=====================87%    ] ecl-real-pokec.sqlite[2/8] [=====================88%    ] ecl-real-pokec.sqlite[2/8] [=====================89%    ] ecl-real-pokec.sqlite[2/8] [======================90%   ] ecl-real-pokec.sqlite[2/8] [======================91%   ] ecl-real-pokec.sqlite[2/8] [======================92%   ] ecl-real-pokec.sqlite[2/8] [=======================93%  ] ecl-real-pokec.sqlite[2/8] [=======================94%  ] ecl-real-pokec.sqlite[2/8] [=======================95%  ] ecl-real-pokec.sqlite[2/8] [=======================96%  ] ecl-real-pokec.sqlite[2/8] [========================97% ] ecl-real-pokec.sqlite[2/8] [========================98% ] ecl-real-pokec.sqlite[2/8] [========================99% ] ecl-real-pokec.sqlite[2/8] [========================100%] ecl-real-pokec.sqlite[2/8] [========================100%] ecl-real-pokec.sqlite
+SKIPPED: /workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-pokec.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ----------------------
+     86.2        744952447         35  21284355.6  10058106.0      2385  243183701   44709456.3  poll                  
+     13.1        113333421        576    196759.4     22163.5      1052   11987536     846786.5  ioctl                 
+      0.4          3061190         25    122447.6     10390.0      8668    2217995     439366.4  mmap64                
+      0.1           945764         10     94576.4     24327.5      9990     425855     156515.2  sem_timedwait         
+      0.0           377348         58      6506.0      4068.0      1883      28456       5864.0  fopen                 
+      0.0           355703         43      8272.2      6833.0      3517      23756       3963.3  open64                
+      0.0           304457          4     76114.3     76835.5     66671      84115       7208.1  pthread_create        
+      0.0           243727         18     13540.4      6598.0      2355     117620      26354.4  mmap                  
+      0.0           111547         14      7967.6      6833.5      3777      15621       3217.9  munmap                
+      0.0           101969          1    101969.0    101969.0    101969     101969          0.0  pthread_cond_wait     
+      0.0            81971          1     81971.0     81971.0     81971      81971          0.0  fgets                 
+      0.0            61751         24      2573.0      1448.0      1012      11804       2703.0  fclose                
+      0.0            47591         10      4759.1      2600.0      1853      19889       5484.9  write                 
+      0.0            43775          6      7295.8      6994.0      3166      12504       3302.4  open                  
+      0.0            31851         11      2895.5      1873.0      1192       6793       2022.5  close                 
+      0.0            31663          2     15831.5     15831.5     14108      17555       2437.4  socket                
+      0.0            27665          3      9221.7      9819.0      6693      11153       2289.2  fflush                
+      0.0            24698          9      2744.2      2144.0      1523       6493       1604.8  read                  
+      0.0            24508          4      6127.0      5721.5      3977       9088       2551.0  pipe2                 
+      0.0            13185          1     13185.0     13185.0     13185      13185          0.0  connect               
+      0.0             7305          1      7305.0      7305.0      7305       7305          0.0  fread                 
+      0.0             5962          2      2981.0      2981.0      2455       3507        743.9  fwrite                
+      0.0             5862          5      1172.4      1162.0      1042       1323        107.2  fcntl                 
+      0.0             5090          1      5090.0      5090.0      5090       5090          0.0  bind                  
+      0.0             4098          1      4098.0      4098.0      4098       4098          0.0  pthread_cond_broadcast
+      0.0             1854          1      1854.0      1854.0      1854       1854          0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)  Min (ns)  Max (ns)  StdDev (ns)               Name             
+ --------  ---------------  ---------  ---------  --------  --------  --------  -----------  ------------------------------
+     83.4         62487488         20  3124374.4  272509.0      8767  25612931    6983500.6  cudaMemcpy                    
+     14.0         10516193          9  1168465.9  909331.0    202918   2219859     823891.4  cudaFree                      
+      1.7          1275460          9   141717.8  127671.0     95196    319576      71107.2  cudaMalloc                    
+      0.5           368232         41     8981.3    3587.0      3106    141727      21845.0  cudaLaunchKernel              
+      0.2           134603          1   134603.0  134603.0    134603    134603          0.0  cuLibraryLoadData             
+      0.1            73142          3    24380.7    4148.0      2424     66570      36547.2  cudaDeviceSynchronize         
+      0.1            60267         16     3766.7    2840.5      2285     14438       2934.3  cudaMemset                    
+      0.0             6755         41      164.8     120.0        90       521         98.3  cuKernelGetName               
+      0.0             5821          1     5821.0    5821.0      5821      5821          0.0  cuModuleGetLoadingMode        
+      0.0             3176          1     3176.0    3176.0      3176      3176          0.0  cudaGetDeviceProperties_v12000
+      0.0             2635          6      439.2     426.0       290       551        102.4  cuLibraryGetKernel            
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     35.9          2160678          1  2160678.0  2160678.0   2160678   2160678          0.0  void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+     31.3          1882887         14   134491.9    58640.5      1536    541666     162683.4  kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)               
+     13.3           802658         12    66888.2    43712.0      1376    323649      88840.0  kernel3(const int4 *, int, volatile unsigned long long *)                                           
+     10.9           655650          1   655650.0   655650.0    655650    655650          0.0  void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+      8.4           508608         12    42384.0     8176.0      1696    229184      68968.7  kernel2(const int4 *, int, int *, unsigned long long *, bool *)                                     
+      0.2             9472          1     9472.0     9472.0      9472      9472          0.0  initPM(int, int *, unsigned long long *)                                                            
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ----------------------------
+     55.3         30712826      3  10237608.7  14107561.0    564482  16040783    8432755.9  [CUDA memcpy Host-to-Device]
+     44.6         24762376     17   1456610.4       864.0       864  24747752    6001989.8  [CUDA memcpy Device-to-Host]
+      0.1            28224     16      1764.0       352.0       352     21376       5241.5  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    363.363      3   121.121   178.416     6.531   178.416       99.238  [CUDA memcpy Host-to-Device]
+     44.604     17     2.624     0.000     0.000    44.604       10.818  [CUDA memcpy Device-to-Host]
+     44.604     16     2.788     0.000     0.000    44.604       11.151  [CUDA memset]               
+
+Generated:
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-pokec.nsys-rep
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-pokec.sqlite

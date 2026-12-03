@@ -1,0 +1,19 @@
+generating rmat-s22
+res/mst/egr/rmat-s22.egr: n 4194304, m 64154088 undirected (avg degree 30.59)
+generating rmat-s23
+res/mst/egr/rmat-s23.egr: n 8388608, m 129332034 undirected (avg degree 30.84)
+fetching com-lj.ungraph.txt.gz
+Jaccard weights for lj
+res/mst/bin_real/lj.bin: n = 3997962, m = 34681189, avg degree 17.3
+generating real-lj
+res/mst/egr/real-lj.egr: n 3997962, m 34681189 undirected (avg degree 17.35)
+fetching hollywood-2009.tar.gz
+Jaccard weights for hollywood
+res/mst/bin_real/hollywood.bin: n = 1139905, m = 56375711, avg degree 98.9
+generating real-hollywood
+res/mst/egr/real-hollywood.egr: n 1139905, m 56375711 undirected (avg degree 98.91)
+fetching USA-road-d.USA.gr.gz
+curl: (22) The requested URL returned error: 404
+generating real-usa-road
+gzip: res/mst/raw/USA-road-d.USA.gr.gz: No such file or directory
+res/mst/egr/real-usa-road.egr: n 0, m 0 undirected (avg degree -nan)

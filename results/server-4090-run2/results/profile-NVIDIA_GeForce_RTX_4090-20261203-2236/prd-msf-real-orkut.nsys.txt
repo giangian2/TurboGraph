@@ -1,0 +1,98 @@
+PRD-MST  input res/mst/egr/real-orkut.egr: n 3072441, m 117185083 undirected (avg degree 76.28), loaded in 2098 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 4, active after pruning 827786 (0.7% of m, 0.27 n), finisher iterations 23
+  MST edges 3072440, weight 2779298563548270
+  device time 26.478 ms (best of 1): pruning 26.182 ms, finisher 0.296 ms; H2D 151.357 ms
+RESULT prd_ms=26.478
+Collecting data...
+Generating '/tmp/nsys-report-251f.qdstrm'
+[1/8] [0%                          ] prd-msf-real-orkut.nsys-rep[1/8] [0%                          ] prd-msf-real-orkut.nsys-rep[1/8] [8%                          ] prd-msf-real-orkut.nsys-rep[1/8] [=16%                        ] prd-msf-real-orkut.nsys-rep[1/8] [=17%                        ] prd-msf-real-orkut.nsys-rep[1/8] [============57%             ] prd-msf-real-orkut.nsys-rep[1/8] [=============58%            ] prd-msf-real-orkut.nsys-rep[1/8] [========================100%] prd-msf-real-orkut.nsys-rep[1/8] [========================100%] prd-msf-real-orkut.nsys-rep
+[2/8] [0%                          ] prd-msf-real-orkut.sqlite[2/8] [1%                          ] prd-msf-real-orkut.sqlite[2/8] [2%                          ] prd-msf-real-orkut.sqlite[2/8] [3%                          ] prd-msf-real-orkut.sqlite[2/8] [4%                          ] prd-msf-real-orkut.sqlite[2/8] [5%                          ] prd-msf-real-orkut.sqlite[2/8] [6%                          ] prd-msf-real-orkut.sqlite[2/8] [7%                          ] prd-msf-real-orkut.sqlite[2/8] [8%                          ] prd-msf-real-orkut.sqlite[2/8] [9%                          ] prd-msf-real-orkut.sqlite[2/8] [10%                         ] prd-msf-real-orkut.sqlite[2/8] [11%                         ] prd-msf-real-orkut.sqlite[2/8] [12%                         ] prd-msf-real-orkut.sqlite[2/8] [13%                         ] prd-msf-real-orkut.sqlite[2/8] [14%                         ] prd-msf-real-orkut.sqlite[2/8] [=15%                        ] prd-msf-real-orkut.sqlite[2/8] [=16%                        ] prd-msf-real-orkut.sqlite[2/8] [=17%                        ] prd-msf-real-orkut.sqlite[2/8] [==18%                       ] prd-msf-real-orkut.sqlite[2/8] [==19%                       ] prd-msf-real-orkut.sqlite[2/8] [==20%                       ] prd-msf-real-orkut.sqlite[2/8] [==21%                       ] prd-msf-real-orkut.sqlite[2/8] [===22%                      ] prd-msf-real-orkut.sqlite[2/8] [===23%                      ] prd-msf-real-orkut.sqlite[2/8] [===24%                      ] prd-msf-real-orkut.sqlite[2/8] [====25%                     ] prd-msf-real-orkut.sqlite[2/8] [====26%                     ] prd-msf-real-orkut.sqlite[2/8] [====27%                     ] prd-msf-real-orkut.sqlite[2/8] [====28%                     ] prd-msf-real-orkut.sqlite[2/8] [=====29%                    ] prd-msf-real-orkut.sqlite[2/8] [=====30%                    ] prd-msf-real-orkut.sqlite[2/8] [=====31%                    ] prd-msf-real-orkut.sqlite[2/8] [=====32%                    ] prd-msf-real-orkut.sqlite[2/8] [======33%                   ] prd-msf-real-orkut.sqlite[2/8] [======34%                   ] prd-msf-real-orkut.sqlite[2/8] [======35%                   ] prd-msf-real-orkut.sqlite[2/8] [=======36%                  ] prd-msf-real-orkut.sqlite[2/8] [=======37%                  ] prd-msf-real-orkut.sqlite[2/8] [=======38%                  ] prd-msf-real-orkut.sqlite[2/8] [=======39%                  ] prd-msf-real-orkut.sqlite[2/8] [========40%                 ] prd-msf-real-orkut.sqlite[2/8] [========41%                 ] prd-msf-real-orkut.sqlite[2/8] [========42%                 ] prd-msf-real-orkut.sqlite[2/8] [=========43%                ] prd-msf-real-orkut.sqlite[2/8] [=========44%                ] prd-msf-real-orkut.sqlite[2/8] [=========45%                ] prd-msf-real-orkut.sqlite[2/8] [=========46%                ] prd-msf-real-orkut.sqlite[2/8] [==========47%               ] prd-msf-real-orkut.sqlite[2/8] [==========48%               ] prd-msf-real-orkut.sqlite[2/8] [==========49%               ] prd-msf-real-orkut.sqlite[2/8] [===========50%              ] prd-msf-real-orkut.sqlite[2/8] [===========51%              ] prd-msf-real-orkut.sqlite[2/8] [===========52%              ] prd-msf-real-orkut.sqlite[2/8] [===========53%              ] prd-msf-real-orkut.sqlite[2/8] [============54%             ] prd-msf-real-orkut.sqlite[2/8] [============55%             ] prd-msf-real-orkut.sqlite[2/8] [============56%             ] prd-msf-real-orkut.sqlite[2/8] [============57%             ] prd-msf-real-orkut.sqlite[2/8] [=============58%            ] prd-msf-real-orkut.sqlite[2/8] [=============59%            ] prd-msf-real-orkut.sqlite[2/8] [=============60%            ] prd-msf-real-orkut.sqlite[2/8] [==============61%           ] prd-msf-real-orkut.sqlite[2/8] [==============62%           ] prd-msf-real-orkut.sqlite[2/8] [==============63%           ] prd-msf-real-orkut.sqlite[2/8] [==============64%           ] prd-msf-real-orkut.sqlite[2/8] [===============65%          ] prd-msf-real-orkut.sqlite[2/8] [===============66%          ] prd-msf-real-orkut.sqlite[2/8] [===============67%          ] prd-msf-real-orkut.sqlite[2/8] [================68%         ] prd-msf-real-orkut.sqlite[2/8] [================69%         ] prd-msf-real-orkut.sqlite[2/8] [================70%         ] prd-msf-real-orkut.sqlite[2/8] [================71%         ] prd-msf-real-orkut.sqlite[2/8] [=================72%        ] prd-msf-real-orkut.sqlite[2/8] [=================73%        ] prd-msf-real-orkut.sqlite[2/8] [=================74%        ] prd-msf-real-orkut.sqlite[2/8] [==================75%       ] prd-msf-real-orkut.sqlite[2/8] [==================76%       ] prd-msf-real-orkut.sqlite[2/8] [==================77%       ] prd-msf-real-orkut.sqlite[2/8] [==================78%       ] prd-msf-real-orkut.sqlite[2/8] [===================79%      ] prd-msf-real-orkut.sqlite[2/8] [===================80%      ] prd-msf-real-orkut.sqlite[2/8] [===================81%      ] prd-msf-real-orkut.sqlite[2/8] [===================82%      ] prd-msf-real-orkut.sqlite[2/8] [====================83%     ] prd-msf-real-orkut.sqlite[2/8] [====================84%     ] prd-msf-real-orkut.sqlite[2/8] [====================85%     ] prd-msf-real-orkut.sqlite[2/8] [=====================86%    ] prd-msf-real-orkut.sqlite[2/8] [=====================87%    ] prd-msf-real-orkut.sqlite[2/8] [=====================88%    ] prd-msf-real-orkut.sqlite[2/8] [=====================89%    ] prd-msf-real-orkut.sqlite[2/8] [======================90%   ] prd-msf-real-orkut.sqlite[2/8] [======================91%   ] prd-msf-real-orkut.sqlite[2/8] [======================92%   ] prd-msf-real-orkut.sqlite[2/8] [=======================93%  ] prd-msf-real-orkut.sqlite[2/8] [=======================94%  ] prd-msf-real-orkut.sqlite[2/8] [=======================95%  ] prd-msf-real-orkut.sqlite[2/8] [=======================96%  ] prd-msf-real-orkut.sqlite[2/8] [========================97% ] prd-msf-real-orkut.sqlite[2/8] [========================98% ] prd-msf-real-orkut.sqlite[2/8] [========================99% ] prd-msf-real-orkut.sqlite[2/8] [========================100%] prd-msf-real-orkut.sqlite[2/8] [========================100%] prd-msf-real-orkut.sqlite
+SKIPPED: /workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-orkut.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)           Name         
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  ----------------------
+     88.5        798392951         41  19472998.8  10056814.0      2064  236376434   40466244.1  poll                  
+     10.9         98266132        561    175162.4     20540.0      1112   11308807     768727.7  ioctl                 
+      0.3          2930010         25    117200.4      9368.0      6642    2123080     420785.3  mmap64                
+      0.1           869561         10     86956.1     17309.0     11953     381497     149361.8  sem_timedwait         
+      0.0           361463         58      6232.1      4053.5      1864      30480       5518.5  fopen                 
+      0.0           300741         43      6994.0      6533.0      3537      10982       1491.1  open64                
+      0.0           259859          4     64964.8     59376.5     46972      94134      20423.5  pthread_create        
+      0.0           223817         21     10658.0      3897.0      2365     114494      24099.1  mmap                  
+      0.0           116719          1    116719.0    116719.0    116719     116719          0.0  pthread_cond_wait     
+      0.0            82050          1     82050.0     82050.0     82050      82050          0.0  fgets                 
+      0.0            69055         13      5311.9      5070.0      3738       8737       1243.0  munmap                
+      0.0            58497         23      2543.3      1584.0      1092       9459       2453.0  fclose                
+      0.0            40268          6      6711.3      6497.5      3447      11442       2686.1  open                  
+      0.0            35690          2     17845.0     17845.0     14839      20851       4251.1  socket                
+      0.0            26883          4      6720.8      6277.5      3477      10851       3340.4  pipe2                 
+      0.0            26311          8      3288.9      2475.0      1572       6704       1919.4  close                 
+      0.0            20762         10      2076.2      2004.0      1323       4148        805.2  write                 
+      0.0            17836          7      2548.0      2084.0      1293       5171       1271.3  read                  
+      0.0            15520          1     15520.0     15520.0     15520      15520          0.0  fflush                
+      0.0            12965          1     12965.0     12965.0     12965      12965          0.0  connect               
+      0.0             7384          1      7384.0      7384.0      7384       7384          0.0  fread                 
+      0.0             5181          2      2590.5      2590.5      2535       2646         78.5  fwrite                
+      0.0             3888          1      3888.0      3888.0      3888       3888          0.0  bind                  
+      0.0             3838          1      3838.0      3838.0      3838       3838          0.0  pthread_cond_broadcast
+      0.0             2625          2      1312.5      1312.5      1122       1503        269.4  fcntl                 
+      0.0             1613          1      1613.0      1613.0      1613       1613          0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)   Min (ns)  Max (ns)   StdDev (ns)               Name             
+ --------  ---------------  ---------  ---------  ---------  --------  ---------  -----------  ------------------------------
+     59.8        176717906         36  4908830.7    85472.5      7285  151291453   25125109.1  cudaMemcpy                    
+     38.5        113796860         12  9483071.7   113957.5      3647  112515082   32446731.4  cudaMalloc                    
+      1.4          4018784          1  4018784.0  4018784.0   4018784    4018784          0.0  cudaDeviceSynchronize         
+      0.2           664256        110     6038.7     3271.5      2875     181426      17282.6  cudaLaunchKernel              
+      0.1           231734          1   231734.0   231734.0    231734     231734          0.0  cuLibraryLoadData             
+      0.0           108426         39     2780.2     2184.0      1974      14909       2168.1  cudaMemsetAsync               
+      0.0            56120          2    28060.0    28060.0      3066      53054      35346.9  cudaEventSynchronize          
+      0.0            32755          5     6551.0     4038.0      2275      13547       4977.2  cudaEventRecord               
+      0.0            24538          5     4907.6     3978.0       471      11853       4915.1  cudaEventCreate               
+      0.0            13064        110      118.8      100.0        90        531         53.5  cuKernelGetName               
+      0.0             5171          1     5171.0     5171.0      5171       5171          0.0  cuModuleGetLoadingMode        
+      0.0             3787          9      420.8      391.0       221        581        116.1  cuLibraryGetKernel            
+      0.0             2214          3      738.0      311.0       300       1603        749.1  cudaEventDestroy              
+      0.0             1243          1     1243.0     1243.0      1243       1243          0.0  cudaGetDeviceProperties_v12000
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     42.3         10756480          4  2689120.0  2721512.5    690594   4622861    1659763.8  k_filter(const int4 *, int, const int *, unsigned char *, int4 *, int *)                            
+     39.3          9978269          4  2494567.3  2596583.5    672674   4112428    1473805.0  k_split(const int4 *, int, const int *, int4 *, int *, int4 *, int *)                               
+      6.7          1715141         23    74571.3     3808.0      1376    542530     145476.6  k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsi…
+      5.6          1434499         23    62369.5    20000.0      1280    296385      82904.0  k_fin_min(const int4 *, int, unsigned long long *)                                                  
+      3.4           873316         23    37970.3     5600.0      1248    215201      61349.4  k_fin_compact(const int4 *, int, const int *, int4 *, int *)                                        
+      1.4           344353         23    14971.9     2240.0      1600     84864      25738.9  k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)                             
+      1.0           246784          5    49356.8    52832.0     34784     55552       8574.8  k_roots(const int *, int, int *, int *)                                                             
+      0.2            56384          1    56384.0    56384.0     56384     56384          0.0  k_fin_init(int *, int *, unsigned long long *, int)                                                 
+      0.1            14560          4     3640.0     3648.0      3584      3680         40.3  k_pivot(const int4 *, int, unsigned int, float, int *)                                              
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)            Operation           
+ --------  ---------------  -----  -----------  -----------  ---------  ---------  -----------  ------------------------------
+     97.3        151265969      1  151265969.0  151265969.0  151265969  151265969          0.0  [CUDA memcpy Host-to-Device]  
+      2.6          4022060      1    4022060.0    4022060.0    4022060    4022060          0.0  [CUDA memcpy Device-to-Device]
+      0.1           136800     39       3507.7        352.0        352     122784      19602.2  [CUDA memset]                 
+      0.0            30528     34        897.9        864.0        832       1376         93.9  [CUDA memcpy Device-to-Host]  
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+   1874.961      1  1874.961  1874.961  1874.961  1874.961        0.000  [CUDA memcpy Device-to-Device]
+   1874.961      1  1874.961  1874.961  1874.961  1874.961        0.000  [CUDA memcpy Host-to-Device]  
+    117.185     39     3.005     0.000     0.000   117.185       18.765  [CUDA memset]                 
+      0.000     34     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]  
+
+Generated:
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-orkut.nsys-rep
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/prd-msf-real-orkut.sqlite

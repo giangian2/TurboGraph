@@ -1,0 +1,87 @@
+ECL-MST v1.0
+
+input: res/mst/egr/real-wiki-topcats.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev+:  0.026174000 s
+Collecting data...
+Generating '/tmp/nsys-report-83d1.qdstrm'
+[1/8] [0%                          ] ecl-real-wiki-topcats.nsys-rep[1/8] [0%                          ] ecl-real-wiki-topcats.nsys-rep[1/8] [9%                          ] ecl-real-wiki-topcats.nsys-rep[1/8] [==19%                       ] ecl-real-wiki-topcats.nsys-rep[1/8] [==20%                       ] ecl-real-wiki-topcats.nsys-rep[1/8] [=============59%            ] ecl-real-wiki-topcats.nsys-rep[1/8] [========================100%] ecl-real-wiki-topcats.nsys-rep[1/8] [========================100%] ecl-real-wiki-topcats.nsys-rep
+[2/8] [0%                          ] ecl-real-wiki-topcats.sqlite[2/8] [1%                          ] ecl-real-wiki-topcats.sqlite[2/8] [2%                          ] ecl-real-wiki-topcats.sqlite[2/8] [3%                          ] ecl-real-wiki-topcats.sqlite[2/8] [4%                          ] ecl-real-wiki-topcats.sqlite[2/8] [5%                          ] ecl-real-wiki-topcats.sqlite[2/8] [6%                          ] ecl-real-wiki-topcats.sqlite[2/8] [7%                          ] ecl-real-wiki-topcats.sqlite[2/8] [8%                          ] ecl-real-wiki-topcats.sqlite[2/8] [9%                          ] ecl-real-wiki-topcats.sqlite[2/8] [10%                         ] ecl-real-wiki-topcats.sqlite[2/8] [11%                         ] ecl-real-wiki-topcats.sqlite[2/8] [12%                         ] ecl-real-wiki-topcats.sqlite[2/8] [13%                         ] ecl-real-wiki-topcats.sqlite[2/8] [14%                         ] ecl-real-wiki-topcats.sqlite[2/8] [=15%                        ] ecl-real-wiki-topcats.sqlite[2/8] [=16%                        ] ecl-real-wiki-topcats.sqlite[2/8] [=17%                        ] ecl-real-wiki-topcats.sqlite[2/8] [==18%                       ] ecl-real-wiki-topcats.sqlite[2/8] [==19%                       ] ecl-real-wiki-topcats.sqlite[2/8] [==20%                       ] ecl-real-wiki-topcats.sqlite[2/8] [==21%                       ] ecl-real-wiki-topcats.sqlite[2/8] [===22%                      ] ecl-real-wiki-topcats.sqlite[2/8] [===23%                      ] ecl-real-wiki-topcats.sqlite[2/8] [===24%                      ] ecl-real-wiki-topcats.sqlite[2/8] [====25%                     ] ecl-real-wiki-topcats.sqlite[2/8] [====26%                     ] ecl-real-wiki-topcats.sqlite[2/8] [====27%                     ] ecl-real-wiki-topcats.sqlite[2/8] [====28%                     ] ecl-real-wiki-topcats.sqlite[2/8] [=====29%                    ] ecl-real-wiki-topcats.sqlite[2/8] [=====30%                    ] ecl-real-wiki-topcats.sqlite[2/8] [=====31%                    ] ecl-real-wiki-topcats.sqlite[2/8] [=====32%                    ] ecl-real-wiki-topcats.sqlite[2/8] [======33%                   ] ecl-real-wiki-topcats.sqlite[2/8] [======34%                   ] ecl-real-wiki-topcats.sqlite[2/8] [======35%                   ] ecl-real-wiki-topcats.sqlite[2/8] [=======36%                  ] ecl-real-wiki-topcats.sqlite[2/8] [=======37%                  ] ecl-real-wiki-topcats.sqlite[2/8] [=======38%                  ] ecl-real-wiki-topcats.sqlite[2/8] [=======39%                  ] ecl-real-wiki-topcats.sqlite[2/8] [========40%                 ] ecl-real-wiki-topcats.sqlite[2/8] [========41%                 ] ecl-real-wiki-topcats.sqlite[2/8] [========42%                 ] ecl-real-wiki-topcats.sqlite[2/8] [=========43%                ] ecl-real-wiki-topcats.sqlite[2/8] [=========44%                ] ecl-real-wiki-topcats.sqlite[2/8] [=========45%                ] ecl-real-wiki-topcats.sqlite[2/8] [=========46%                ] ecl-real-wiki-topcats.sqlite[2/8] [==========47%               ] ecl-real-wiki-topcats.sqlite[2/8] [==========48%               ] ecl-real-wiki-topcats.sqlite[2/8] [==========49%               ] ecl-real-wiki-topcats.sqlite[2/8] [===========50%              ] ecl-real-wiki-topcats.sqlite[2/8] [===========51%              ] ecl-real-wiki-topcats.sqlite[2/8] [===========52%              ] ecl-real-wiki-topcats.sqlite[2/8] [===========53%              ] ecl-real-wiki-topcats.sqlite[2/8] [============54%             ] ecl-real-wiki-topcats.sqlite[2/8] [============55%             ] ecl-real-wiki-topcats.sqlite[2/8] [============56%             ] ecl-real-wiki-topcats.sqlite[2/8] [============57%             ] ecl-real-wiki-topcats.sqlite[2/8] [=============58%            ] ecl-real-wiki-topcats.sqlite[2/8] [=============59%            ] ecl-real-wiki-topcats.sqlite[2/8] [=============60%            ] ecl-real-wiki-topcats.sqlite[2/8] [==============61%           ] ecl-real-wiki-topcats.sqlite[2/8] [==============62%           ] ecl-real-wiki-topcats.sqlite[2/8] [==============63%           ] ecl-real-wiki-topcats.sqlite[2/8] [==============64%           ] ecl-real-wiki-topcats.sqlite[2/8] [===============65%          ] ecl-real-wiki-topcats.sqlite[2/8] [===============66%          ] ecl-real-wiki-topcats.sqlite[2/8] [===============67%          ] ecl-real-wiki-topcats.sqlite[2/8] [================68%         ] ecl-real-wiki-topcats.sqlite[2/8] [================69%         ] ecl-real-wiki-topcats.sqlite[2/8] [================70%         ] ecl-real-wiki-topcats.sqlite[2/8] [================71%         ] ecl-real-wiki-topcats.sqlite[2/8] [=================72%        ] ecl-real-wiki-topcats.sqlite[2/8] [=================73%        ] ecl-real-wiki-topcats.sqlite[2/8] [=================74%        ] ecl-real-wiki-topcats.sqlite[2/8] [==================75%       ] ecl-real-wiki-topcats.sqlite[2/8] [==================76%       ] ecl-real-wiki-topcats.sqlite[2/8] [==================77%       ] ecl-real-wiki-topcats.sqlite[2/8] [==================78%       ] ecl-real-wiki-topcats.sqlite[2/8] [===================79%      ] ecl-real-wiki-topcats.sqlite[2/8] [===================80%      ] ecl-real-wiki-topcats.sqlite[2/8] [===================81%      ] ecl-real-wiki-topcats.sqlite[2/8] [===================82%      ] ecl-real-wiki-topcats.sqlite[2/8] [====================83%     ] ecl-real-wiki-topcats.sqlite[2/8] [====================84%     ] ecl-real-wiki-topcats.sqlite[2/8] [====================85%     ] ecl-real-wiki-topcats.sqlite[2/8] [=====================86%    ] ecl-real-wiki-topcats.sqlite[2/8] [=====================87%    ] ecl-real-wiki-topcats.sqlite[2/8] [=====================88%    ] ecl-real-wiki-topcats.sqlite[2/8] [=====================89%    ] ecl-real-wiki-topcats.sqlite[2/8] [======================90%   ] ecl-real-wiki-topcats.sqlite[2/8] [======================91%   ] ecl-real-wiki-topcats.sqlite[2/8] [======================92%   ] ecl-real-wiki-topcats.sqlite[2/8] [=======================93%  ] ecl-real-wiki-topcats.sqlite[2/8] [=======================94%  ] ecl-real-wiki-topcats.sqlite[2/8] [=======================95%  ] ecl-real-wiki-topcats.sqlite[2/8] [=======================96%  ] ecl-real-wiki-topcats.sqlite[2/8] [========================97% ] ecl-real-wiki-topcats.sqlite[2/8] [========================98% ] ecl-real-wiki-topcats.sqlite[2/8] [========================99% ] ecl-real-wiki-topcats.sqlite[2/8] [========================100%] ecl-real-wiki-topcats.sqlite[2/8] [========================100%] ecl-real-wiki-topcats.sqlite
+SKIPPED: /workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-wiki-topcats.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)       Name     
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  --------------
+     87.9        781888961         38  20576025.3  10057259.0      3306  250006668   43860621.2  poll          
+     11.5        102181224        581    175871.3     22384.0      1012   10596902     688463.0  ioctl         
+      0.3          2983273         25    119330.9      9038.0      7214    2122749     420681.8  mmap64        
+      0.1          1016682         10    101668.2     19638.5     12134     782694     240598.2  sem_timedwait 
+      0.0           380298         58      6556.9      4073.0      1843      39046       6361.3  fopen         
+      0.0           316781         43      7367.0      6703.0      3517      12765       1775.4  open64        
+      0.0           270522         18     15029.0      6107.0      2395     146638      33206.2  mmap          
+      0.0           269869          4     67467.3     68053.5     54577      79185      11159.0  pthread_create
+      0.0           107643         14      7688.8      6357.5      3598      15781       3971.5  munmap        
+      0.0            86550          1     86550.0     86550.0     86550      86550          0.0  fgets         
+      0.0            67474         25      2699.0      1553.0      1012      12064       2728.7  fclose        
+      0.0            43235          6      7205.8      7184.0      3156      13266       3464.5  open          
+      0.0            28628          8      3578.5      2490.0      1113       7435       2327.4  close         
+      0.0            24599          4      6149.8      5566.0      3948       9519       2695.6  pipe2         
+      0.0            23885         11      2171.4      2205.0      1402       3126        451.4  write         
+      0.0            22553          2     11276.5     11276.5      5290      17263       8466.2  socket        
+      0.0            21482          3      7160.7      7194.0      5761       8527       1383.3  fflush        
+      0.0            19379          7      2768.4      2235.0      1012       6653       1902.3  read          
+      0.0            14529          1     14529.0     14529.0     14529      14529          0.0  connect       
+      0.0             6593          1      6593.0      6593.0      6593       6593          0.0  fread         
+      0.0             5762          2      2881.0      2881.0      2425       3337        644.9  fwrite        
+      0.0             3266          1      3266.0      3266.0      3266       3266          0.0  bind          
+      0.0             2125          1      2125.0      2125.0      2125       2125          0.0  listen        
+      0.0             2024          2      1012.0      1012.0      1002       1022         14.1  fcntl         
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)               Name             
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ------------------------------
+     87.3         86056754         19  4529302.8   343574.0      7875  28862848    8510909.7  cudaMemcpy                    
+     10.8         10614537          9  1179393.0  1149361.0    189391   2245720     787765.3  cudaFree                      
+      1.3          1263035          9   140337.2   118813.0     97040    291881      61622.1  cudaMalloc                    
+      0.3           334719         38     8808.4     3352.0      3016    132800      21370.7  cudaLaunchKernel              
+      0.1           129704          1   129704.0   129704.0    129704    129704          0.0  cuLibraryLoadData             
+      0.1            73054          3    24351.3     3337.0      2655     67062      36990.1  cudaDeviceSynchronize         
+      0.1            60376         15     4025.1     2625.0      2284     14288       3282.6  cudaMemset                    
+      0.0             5360          1     5360.0     5360.0      5360      5360          0.0  cuModuleGetLoadingMode        
+      0.0             4569         38      120.2      100.0        90       450         64.1  cuKernelGetName               
+      0.0             2795          1     2795.0     2795.0      2795      2795          0.0  cudaGetDeviceProperties_v12000
+      0.0             2164          6      360.7      341.0       260       541        108.4  cuLibraryGetKernel            
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ----------  ----------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     74.5         19054360          1  19054360.0  19054360.0  19054360  19054360          0.0  void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+     14.7          3754411          1   3754411.0   3754411.0   3754411   3754411          0.0  void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long …
+      6.2          1588389         13    122183.8     80192.0      1280    357985     119656.5  kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)               
+      2.7           680546         11     61867.8     76289.0      1216    146624      50391.4  kernel3(const int4 *, int, volatile unsigned long long *)                                           
+      1.9           478433         11     43493.9     10080.0      1504    165344      58357.7  kernel2(const int4 *, int, int *, unsigned long long *, bool *)                                     
+      0.0             9504          1      9504.0      9504.0      9504      9504          0.0  initPM(int, int *, unsigned long long *)                                                            
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count   Avg (ns)    Med (ns)   Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  ----------  ----------  --------  --------  -----------  ----------------------------
+     53.0         31569244      3  10523081.3  15491085.0    553698  15524461    8633755.4  [CUDA memcpy Host-to-Device]
+     46.9         27912305     16   1744519.1       864.0       800  27898897    6974500.8  [CUDA memcpy Device-to-Host]
+      0.1            31488     15      2099.2       352.0       320     25792       6558.3  [CUDA memset]               
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    414.273      3   138.091   203.554     7.166   203.554      113.384  [CUDA memcpy Host-to-Device]
+     50.888     16     3.181     0.000     0.000    50.888       12.722  [CUDA memcpy Device-to-Host]
+     50.888     15     3.393     0.000     0.000    50.888       13.139  [CUDA memset]               
+
+Generated:
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-wiki-topcats.nsys-rep
+	/workspace/TurboGraph/results/profile-NVIDIA_GeForce_RTX_4090-20261203-2236/ecl-real-wiki-topcats.sqlite

@@ -1,0 +1,12 @@
+GPU: NVIDIA GeForce RTX 4090, 24564 MiB, arch sm_89
+graph                 m/n  ecl-once   ecl-rep   ecl-fix    PRD-CC   PRD-MSF  fin-only  checks
+grid2d-2k             2.0       6.7       6.5       6.0       4.3       4.2       3.8  3/3 ecl, 2/2 prd
+rgg-4m-d8             4.0       5.9       5.3       5.2       4.9       4.7       4.6  3/3 ecl, 2/2 prd
+rgg-1m-d32           16.0       3.0       2.5       2.1       2.2       2.4       3.6  3/3 ecl, 2/2 prd
+rgg-250k-d128        63.3       3.0       2.7       1.4       1.4       1.6       4.0  3/3 ecl, 2/2 prd
+er-1m-d32            16.0       3.6       3.3       3.2       2.5       3.3       6.7  3/3 ecl, 2/2 prd
+er-250k-d128         64.0      12.2      11.2       2.3       1.5       2.1       5.8  3/3 ecl, 2/2 prd
+real-pokec           13.7       6.6       5.9       5.8       6.3       5.2       7.3  3/3 ecl, 2/2 prd
+real-wiki-topcats    14.2      27.9      25.2      25.2       5.9       5.1       8.5  3/3 ecl, 2/2 prd
+real-gplus          113.7       8.4       7.6       4.6       2.1       2.3       2.8  3/3 ecl, 2/2 prd
+real-orkut           38.1      50.2      49.7      56.0      34.3      23.7      32.6  3/3 ecl, 2/2 prd
