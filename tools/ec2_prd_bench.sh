@@ -35,7 +35,10 @@ make --no-print-directory bin/snap_to_bin >/dev/null 2>&1 || \
 
 [[ -d "$W/ECL-MST" ]] || git clone -q --depth 1 https://github.com/burtscher/ECL-MST.git "$W/ECL-MST"
 src="$W/ECL-MST/source/ECL-MST_10.cu"
-sed 's/\bULONG_MAX\b/ULLONG_MAX/g' "$src" >"$W/ecl_once.cu"
+# CUDA 13 dropped cudaDeviceProp::clockRate and memoryClockRate: ECL-MST only prints them
+sed -e 's/\bULONG_MAX\b/ULLONG_MAX/g' \
+    -e 's/deviceProp\.clockRate \* 0\.001/0.0/' -e 's/deviceProp\.memoryClockRate \* 0\.001/0.0/' \
+    "$src" >"$W/ecl_once.cu"
 sed -e 's/gpuMSTedges = gpuMST<true>(g, threshold);/for (int r = 0; r < '"$RUNS"'; r++) { if (r) delete [] gpuMSTedges; gpuMSTedges = gpuMST<true>(g, threshold); }/' \
     -e 's/gpuMSTedges = gpuMST<false>(g, INT_MAX);/for (int r = 0; r < '"$RUNS"'; r++) { if (r) delete [] gpuMSTedges; gpuMSTedges = gpuMST<false>(g, INT_MAX); }/' \
     -e 's/bool\* gpuMSTedges;/bool* gpuMSTedges = NULL;/' "$W/ecl_once.cu" >"$W/ecl_rep.cu"
