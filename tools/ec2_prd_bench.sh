@@ -75,7 +75,7 @@ fi
 
 # --- table ---------------------------------------------------------------------------
 best_ecl() { awk '/^Dev/ { v = $2 * 1000; if (b == "" || v < b) b = v } END { print (b == "" ? -1 : b) }'; }
-prd_ms() { local v; v=; echo "-1"; }
+prd_ms() { local v; v=$(sed -n 's/^RESULT prd_ms=//p'); echo "${v:--1}"; }
 
 printf "%-18s %6s %9s %9s %9s %9s %9s %9s  %s\n" graph m/n ecl-once ecl-rep ecl-fix PRD-CC PRD-MSF fin-only checks
 for f in "${GRAPHS[@]}"; do
