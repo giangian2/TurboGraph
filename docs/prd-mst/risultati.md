@@ -52,10 +52,11 @@ Macchina: istanza vast.ai, 1x RTX 4090 24 GB (Ada, sm_89), immagine
 `nvidia/cuda` devel. Script: `tools/ec2_prd_bench.sh` al commit `49488d1` del branch
 `prd-mst`, `RUNS=5`.
 
-Da completare con l'output di `nvcc --version`, `nvidia-smi` e `lscpu | head -20` della macchina:
-- CUDA: _da completare_ (13.x: la build ha richiesto la correzione per `clockRate`)
-- driver: _da completare_
-- CPU / RAM host: _da completare_
+- GPU: RTX 4090, 24 GB, banda memoria misurata da vast.ai 879.5 GB/s, PCIe 4.0 x8 (13 GB/s)
+- driver: supporta fino a CUDA 13.2; toolkit `nvcc` dell'immagine: 13.x (la build ha richiesto
+  la correzione per `clockRate`); versione esatta da `nvcc --version`: _da completare_
+- CPU host: AMD EPYC 7443 (24 core), 8 vCPU assegnate su 48; RAM 42.9 GB
+- la CPU conta solo per le verifiche e le conversioni: i tempi in tabella sono sulla GPU
 
 | grafo | m/n | ecl-once | ecl-rep | ecl-fix | PRD-CC | PRD-MSF | fin-only | verifiche |
 |---|---|---|---|---|---|---|---|---|
