@@ -75,16 +75,18 @@ fi
 
 # --- table ---------------------------------------------------------------------------
 best_ecl() { awk '/^Dev/ { v = $2 * 1000; if (b == "" || v < b) b = v } END { print (b == "" ? -1 : b) }'; }
-prd_ms() { sed -n 's/^RESULT prd_ms=//p'; }
+prd_ms() { local v; v=; echo "-1"; }
 
 printf "%-18s %6s %9s %9s %9s %9s %9s %9s  %s\n" graph m/n ecl-once ecl-rep ecl-fix PRD-CC PRD-MSF fin-only checks
 for f in "${GRAPHS[@]}"; do
-    e1=$(bin/ecl-once "$D/$f.egr"); e2=$(bin/ecl-rep "$D/$f.egr"); e3=$(bin/ecl-fix "$D/$f.egr")
-    p1=$(bin/prd_mst "$D/$f.egr" -c 1.5 -t 0.2 -r "$RUNS")
-    p2=$(bin/prd_mst "$D/$f.egr" -m msf -c 1.5 -t 0.2 -r "$RUNS")
-    p3=$(bin/prd_mst "$D/$f.egr" -t 2 -r "$RUNS" -nocheck)
+    # a failed run leaves its column at -1 instead of stopping the table
+    e1=$(bin/ecl-once "$D/$f.egr" 2>&1 || true); e2=$(bin/ecl-rep "$D/$f.egr" 2>&1 || true)
+    e3=$(bin/ecl-fix "$D/$f.egr" 2>&1 || true)
+    p1=$(bin/prd_mst "$D/$f.egr" -c 1.5 -t 0.2 -r "$RUNS" 2>&1 || true)
+    p2=$(bin/prd_mst "$D/$f.egr" -m msf -c 1.5 -t 0.2 -r "$RUNS" 2>&1 || true)
+    p3=$(bin/prd_mst "$D/$f.egr" -t 2 -r "$RUNS" -nocheck 2>&1 || true)
     mn=$(sed -n 's/.*avg degree \([0-9.]*\).*/\1/p' <<<"$p1" | head -1)
-    chk="$(grep -c 'all good' <<<"$e1$e2$e3")/3 ecl, $(grep -c 'OK' <<<"$p1$p2")/2 prd"
+    chk="$(grep -c "all good" <<<"$e1$e2$e3" || true)/3 ecl, $(grep -c "> OK" <<<"$p1$p2" || true)/2 prd"
     printf "%-18s %6.1f %9.1f %9.1f %9.1f %9.1f %9.1f %9.1f  %s\n" "$f" "$(awk -v d="$mn" 'BEGIN { print d / 2 }')" \
         "$(best_ecl <<<"$e1")" "$(best_ecl <<<"$e2")" "$(best_ecl <<<"$e3")" \
         "$(prd_ms <<<"$p1")" "$(prd_ms <<<"$p2")" "$(prd_ms <<<"$p3")" "$chk"
