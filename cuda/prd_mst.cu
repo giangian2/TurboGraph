@@ -7,7 +7,8 @@
  *   1. pivot p = high percentile (default 75th) of a random sample of 256 active weights;
  *   2. light = active edges with w <= p, heavy = active edges with w > p (a logical split,
  *      nothing is rebuilt: the kernels just test w against p);
- *   3. connected components of the light subgraph, by atomic hooking + path halving;
+ *   3. connected components of the light subgraph, by atomic hooking + path halving; each warp
+ *      queues its light edges in shared memory and unites them 32 at a time;
  *   4. every heavy edge (u, v) with comp[u] == comp[v] closes a cycle made only of
  *      edges of weight <= p < w(u, v): by the cycle property it is in no MST, and
  *      all of them are removed in one parallel pass (state[e] = REMOVED);
@@ -24,6 +25,7 @@
  * the result.
  *
  *   prd_mst [graph.egr] [-q quantile] [-c light_per_vertex] [-t min_prune_fraction] [-r runs] [-nocheck] [-v]
+ *           [-plainhook]
  *
  *   -q  pivot percentile, default 0.75
  *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
@@ -31,6 +33,7 @@
  *   -t  stop pruning when a round removes less than this fraction of the active edges,
  *       default 0.05 (0 = only when a round removes nothing,
  *       above 1 = no pruning at all: the finisher alone, for the ablation)
+ *   -plainhook  unite each light edge in the lane that read it, without the warp queue (ablation)
  *
  * Build (see cuda/build_prd.bat): nvcc -O3 -arch=sm_52 cuda/prd_mst.cu -o bin/prd_mst
  */
@@ -127,11 +130,50 @@ __global__ void k_init(int *parent, int n) {
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) parent[i] = i;
 }
 
-__global__ void k_hook_light(const int4 *__restrict__ E, int na, const int *pivot, int *parent) {
+// plain version: the lane that reads a light edge unites it, the lanes with a heavy edge idle
+__global__ void k_hook_light_plain(const int4 *__restrict__ E, int na, const int *pivot, int *parent) {
     const int p = *pivot;
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < na; i += gridDim.x * blockDim.x) {
         int4 e = E[i];
         if (e.z <= p) unite(e.x, e.y, parent);
+    }
+}
+
+// warp queue: every warp reads 32 consecutive edges per step (coalesced, as before), appends the
+// light ones to its own buffer in shared memory and runs unite only when the buffer holds a full
+// warp of them, so all 32 lanes unite together. The buffer is a stack: below 32 entries before the
+// append, at most 63 after, and the 32 on top are consumed. Whatever is left is united at the end.
+static const int QCAP = 64;
+__global__ void k_hook_light(const int4 *__restrict__ E, int na, const int *pivot, int *parent) {
+    __shared__ int2 queue[TPB / 32][QCAP];
+    const int p = *pivot;
+    const int lane = threadIdx.x & 31;
+    int2 *buf = queue[threadIdx.x >> 5];
+    int cnt = 0;  // same value in every lane of the warp
+    const int stride = gridDim.x * blockDim.x;
+    // base is the warp's first edge: uniform in the warp, so whole warps iterate together
+    for (int base = blockIdx.x * blockDim.x + (threadIdx.x & ~31); base < na; base += stride) {
+        int i = base + lane;
+        int4 e = make_int4(0, 0, 0, 0);
+        bool light = false;
+        if (i < na) {
+            e = E[i];
+            light = e.z <= p;
+        }
+        unsigned mask = __ballot_sync(0xffffffffu, light);
+        if (light) buf[cnt + __popc(mask & ((1u << lane) - 1))] = make_int2(e.x, e.y);
+        cnt += __popc(mask);
+        __syncwarp();  // the appends are visible to every lane
+        if (cnt >= 32) {
+            cnt -= 32;
+            int2 x = buf[cnt + lane];
+            unite(x.x, x.y, parent);
+            __syncwarp();  // the slots are read before the next append overwrites them
+        }
+    }
+    if (lane < cnt) {
+        int2 x = buf[lane];
+        unite(x.x, x.y, parent);
     }
 }
 
@@ -330,6 +372,8 @@ struct Result {
     size_t after_prune;
 };
 
+static bool hook_plain = false;  // -plainhook: light edges united by the lane that read them
+
 static int grid_for(size_t work, int sms) {
     size_t b = (work + TPB - 1) / TPB;
     size_t cap = (size_t)sms * 32;
@@ -363,7 +407,8 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         }
         k_pivot<<<1, SAMPLE>>>(cur, na, 0x1234u + round, qr, dPivot);
         k_init<<<gn, TPB>>>(dParent, n);
-        k_hook_light<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
+        if (hook_plain) k_hook_light_plain<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
+        else k_hook_light<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
         k_compress<<<gn, TPB>>>(dParent, n);
         CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
         k_prune<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent, dState, nxt, dCnt);
@@ -431,6 +476,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) runs = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-nocheck")) check = false;
         else if (!strcmp(argv[i], "-v")) verbose = true;
+        else if (!strcmp(argv[i], "-plainhook")) hook_plain = true;
         else path = argv[i];
     }
 
