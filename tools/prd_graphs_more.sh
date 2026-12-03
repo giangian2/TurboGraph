@@ -3,6 +3,8 @@
 # Run from the project root after tools/prd_build.sh; files already present are kept.
 #
 #   tools/prd_graphs_more.sh          synthetic 64-128M edges + LiveJournal, Hollywood, USA roads
+#   HUGE=1 tools/prd_graphs_more.sh   also europe_osm (54M), indochina-2004 (~150M), uk-2002 (~260M edges),
+#                                     real topologies with random weights (fast to prepare)
 #   BIG=1 tools/prd_graphs_more.sh    also Indochina-2004 (151M edges, hubs of degree 256k;
 #                                     its Jaccard weights take a long time on one core)
 #
@@ -68,6 +70,23 @@ fi
 
 if [[ -n "${BIG:-}" ]]; then
     mtx indochina "https://sparse.tamu.edu/MM/LAW/indochina-2004.tar.gz" "indochina-2004/indochina-2004.mtx"
+fi
+
+# --- very large real topologies with random uniform weights (HUGE=1) -----------------
+# Jaccard weights on web crawls with hubs of degree 10^5-10^6 take hours on one core, so
+# these keep the real structure and draw the weights uniformly (as MST papers do for
+# unweighted inputs). PRD-MST -m msf may not fit 24 GB on uk-2002 (~260M edges): its
+# column then reads FAIL, the other configurations still run.
+rw() { # name url inner-mtx
+    local raw; raw=$(fetch "$2")
+    [[ -s "$D/real-$1-rw.egr" ]] || { echo "generating real-$1-rw";
+        tar -xzOf "$raw" "$3" | grep -v '^%' | tail -n +2 | bin/gen_egr "$D/real-$1-rw.egr" pairs -; }
+    NAMES+=("real-$1-rw")
+}
+if [[ -n "${HUGE:-}" ]]; then
+    rw europe-osm "https://sparse.tamu.edu/MM/DIMACS10/europe_osm.tar.gz" "europe_osm/europe_osm.mtx"
+    rw indochina  "https://sparse.tamu.edu/MM/LAW/indochina-2004.tar.gz" "indochina-2004/indochina-2004.mtx"
+    rw uk-2002    "https://sparse.tamu.edu/MM/LAW/uk-2002.tar.gz" "uk-2002/uk-2002.mtx"
 fi
 
 echo "--- graphs ready:"

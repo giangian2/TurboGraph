@@ -22,6 +22,8 @@
  *                                            vertex ids randomly permuted
  *   gen_egr out.egr dimacs FILE.gr           DIMACS shortest-path format (`a u v w`, 1-based),
  *                                            e.g. the 9th DIMACS challenge road networks; - = stdin
+ *   gen_egr out.egr pairs FILE [seed]        plain `u v` lines (SNAP, headerless MatrixMarket), random
+ *                                            uniform weights, ids kept (n = max id + 1); - = stdin
  *   gen_egr FILE.egr stats                   degree statistics of an existing .egr
  *
  * Build: gcc -O2 -o bin/gen_egr tools/gen_egr.c -lm
@@ -244,6 +246,25 @@ static int gen_dimacs(const char *path) {
     return n;
 }
 
+// plain "u v" lines (SNAP, or MatrixMarket without its header), random uniform weights;
+// ids are kept as they are, n = largest id + 1 (unused ids are isolated vertices)
+static int gen_pairs(const char *path) {
+    FILE *f = strcmp(path, "-") ? fopen(path, "r") : stdin;
+    if (!f) { perror(path); exit(1); }
+    char line[256];
+    long maxid = -1;
+    while (fgets(line, sizeof line, f)) {
+        long u, v;
+        if (line[0] == '#' || line[0] == '%') continue;
+        if (sscanf(line, "%ld %ld", &u, &v) != 2 || u < 0 || v < 0 || u > 0x7ffffffe || v > 0x7ffffffe) continue;
+        add((int)u, (int)v, rand_w());
+        if (u > maxid) maxid = u;
+        if (v > maxid) maxid = v;
+    }
+    if (f != stdin) fclose(f);
+    return (int)(maxid + 1);
+}
+
 static int cmp_int_desc(const void *a, const void *b) {
     int x = *(const int *)a, y = *(const int *)b;
     return (x < y) - (x > y);
@@ -314,6 +335,9 @@ int main(int argc, char **argv) {
         n = gen_rmat(atoi(argv[3]), atof(argv[4]));
     } else if (!strcmp(kind, "dimacs") && argc >= 4) {
         n = gen_dimacs(argv[3]);
+    } else if (!strcmp(kind, "pairs") && argc >= 4) {
+        if (argc > 4) rng ^= strtoull(argv[4], 0, 10) * 0x9E3779B97F4A7C15ull;
+        n = gen_pairs(argv[3]);
     } else if (!strcmp(kind, "grid2d") && argc >= 5) {
         if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
         int W = atoi(argv[3]), H = atoi(argv[4]);
