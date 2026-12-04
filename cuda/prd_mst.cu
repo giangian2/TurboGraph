@@ -25,7 +25,7 @@
  * the result.
  *
  *   prd_mst [graph.egr] [-q quantile] [-c light_per_vertex] [-t min_prune_fraction] [-r runs] [-nocheck] [-v]
- *           [-plainhook] [-R max_rounds] [-trace file.csv] [-tag name]
+ *           [-plainhook] [-R max_rounds] [-trace file.csv] [-tag name] [-A [-tl t_low]] [-csr]
  *
  *   -q  pivot percentile, default 0.75
  *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
@@ -44,6 +44,14 @@
  *       the light components of every round, and appends one CSV row per round / iteration
  *       (header written if the file is empty); see tools/prd_profile_rounds.sh
  *   -tag name  graph name written in the trace rows (default: the input path)
+ *   -A  adaptive light budget (with -c): in CC mode the light edges stay active, so a round with the
+ *       same budget re-tests the same light subgraph. After each round, if the heavy survivors
+ *       outnumber the light edges the budget goes up (x g, default 2: the light subgraph was too
+ *       sparse to connect much), otherwise it goes down (to min(c n, light / g): the survivors are
+ *       mostly light edges, pruned against a lighter pivot). Stops when a round removes less than
+ *       -tl (default 0.05) of the active edges, or less than -t while going down.
+ *   -csr  the input stays a CSR on the GPU (as ECL-MST receives it) and the edge list is built from
+ *       it inside the timed region (one thread per adjacency entry, balanced on hubs)
  *
  * Build (see cuda/build_prd.bat): nvcc -O3 -arch=sm_52 cuda/prd_mst.cu -o bin/prd_mst
  */
@@ -201,15 +209,17 @@ __global__ void k_compress(int *parent, int n) {
 
 // heavy edges inside one light component are deleted, everything else is compacted into out
 __global__ void k_prune(const int4 *__restrict__ E, int na, const int *pivot, const int *__restrict__ parent,
-                        unsigned char *state, int4 *out, int *nout) {
+                        unsigned char *state, int4 *out, int *nout, int *nlight) {
     const int p = *pivot;
     const int stride = gridDim.x * blockDim.x;
     // whole warps iterate together (warp_append needs every lane)
     int limit = (na + 31) & ~31;
+    int light = 0;  // lane 0: light edges seen by its warp
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < limit + stride; i += stride) {
         if (i - (int)(threadIdx.x & 31) >= na) break;
         bool valid = i < na;
         int4 e = valid ? E[i] : make_int4(0, 0, 0, 0);
+        light += __popc(__ballot_sync(0xffffffffu, valid && e.z <= p));
         bool keep = valid;
         if (valid && e.z > p && parent[e.x] == parent[e.y]) {
             keep = false;
@@ -218,6 +228,80 @@ __global__ void k_prune(const int4 *__restrict__ E, int na, const int *pivot, co
         int pos = warp_append(keep, nout);
         if (keep) out[pos] = e;
     }
+    if (nlight && (threadIdx.x & 31) == 0 && light) atomicAdd(nlight, light);
+}
+
+// -csr: edge list from the CSR, in the same order as the host builds it (u ascending, then the CSR
+// order; edge id = position). Every warp owns a contiguous chunk of adjacency entries and walks it 32
+// at a time; the vertex u of entry j is the last one with idx[u] <= j, found between the row of the
+// previous step and a galloping bound (a few steps, balanced however skewed the degrees). Pass 1
+// counts the kept entries (v > u) per warp, an exclusive scan turns the counts into offsets, pass 2
+// writes.
+__device__ __forceinline__ int csr_row(const int *__restrict__ idx, int lo, int hi, int j) {
+    while (lo < hi) {
+        int mid = (lo + hi + 1) >> 1;
+        if (idx[mid] <= j) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+}
+template <bool WRITE>
+__global__ void k_csr2coo(const int *__restrict__ idx, const int *__restrict__ adj, const int *__restrict__ wt, int n,
+                          int len, int *wcnt, int4 *out) {
+    const int lane = threadIdx.x & 31;
+    const int W = gridDim.x * blockDim.x / 32, w = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
+    const int chunk = ((len + W - 1) / W + 31) & ~31;
+    const int ws = min(w * chunk, len), we = min(ws + chunk, len);
+    if (ws >= we) {
+        if (!WRITE && lane == 0) wcnt[w] = 0;
+        return;
+    }
+    int ucur = 0;
+    if (lane == 0) ucur = csr_row(idx, 0, n - 1, ws);
+    ucur = __shfl_sync(0xffffffffu, ucur, 0);
+    const int out0 = WRITE ? wcnt[w] : 0;
+    int count = 0;
+    for (int base = ws; base < we; base += 32) {
+        const int i = base + lane, wlast = min(base + 31, we - 1);
+        int hi = 0;
+        if (lane == 0) {  // gallop from ucur to the row of wlast
+            int lo = ucur, step = 1;
+            while (lo + step < n && idx[lo + step] <= wlast) { lo += step; step <<= 1; }
+            hi = csr_row(idx, lo, min(lo + step, n - 1), wlast);
+        }
+        hi = __shfl_sync(0xffffffffu, hi, 0);
+        bool keep = false;
+        int u = 0, v = 0;
+        if (i < we) {
+            v = adj[i];
+            u = csr_row(idx, ucur, hi, i);
+            keep = v > u;
+        }
+        unsigned mask = __ballot_sync(0xffffffffu, keep);
+        if (WRITE && keep) {
+            int pos = out0 + count + __popc(mask & ((1u << lane) - 1));
+            out[pos] = make_int4(u, v, wt[i], pos);
+        }
+        count += __popc(mask);
+        ucur = hi;
+    }
+    if (!WRITE && lane == 0) wcnt[w] = count;
+}
+// exclusive prefix sum of a[0..len) in one block of 1024 threads
+__global__ void k_scan_excl(int *a, int len) {
+    __shared__ int s[1024];
+    const int t = threadIdx.x, per = (len + 1023) / 1024, b = t * per, e = min(b + per, len);
+    int sum = 0;
+    for (int i = b; i < e; i++) sum += a[i];
+    s[t] = sum;
+    __syncthreads();
+    for (int o = 1; o < 1024; o <<= 1) {
+        int x = t >= o ? s[t - o] : 0;
+        __syncthreads();
+        s[t] += x;
+        __syncthreads();
+    }
+    int run = s[t] - sum;
+    for (int i = b; i < e; i++) { int x = a[i]; a[i] = run; run += x; }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -380,6 +464,10 @@ struct Graph {
     int4 *edges;   // (u, v, w, id), u < v
 };
 
+static int *h_idx = NULL, *h_adj = NULL, *h_wt = NULL;  // -csr: the CSR kept for the GPU
+static int h_len = 0;
+static bool keep_csr = false;
+
 static Graph read_egr(const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) { perror(path); exit(1); }
@@ -400,7 +488,8 @@ static Graph read_egr(const char *path) {
         for (int j = idx[u]; j < idx[u + 1]; j++)
             if (lst[j] > u) { g.edges[m] = make_int4(u, lst[j], wt[j], (int)m); m++; }
     g.m = m;
-    free(idx); free(lst); free(wt);
+    if (keep_csr) { h_idx = idx; h_adj = lst; h_wt = wt; h_len = dm; }
+    else { free(idx); free(lst); free(wt); }
     return g;
 }
 
@@ -455,6 +544,9 @@ struct Result {
 
 static bool hook_plain = false;  // -plainhook: light edges united by the lane that read them
 static int max_rounds = 1 << 30;  // -R
+static bool adaptive = false;     // -A
+static float t_low = 0.05f;       // -tl
+static int *d_idx = NULL, *d_adj = NULL, *d_wt = NULL, *d_wcnt = NULL;  // -csr, on the GPU
 
 // ---- profiling (-trace): per-phase CUDA events, one CSV row per round / finisher iteration
 static FILE *g_trace = NULL;      // non-NULL only during the trace run
@@ -530,10 +622,16 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
     CK(cudaEventCreate(&t0)); CK(cudaEventCreate(&t1)); CK(cudaEventCreate(&tp));
     int n = g.n;
     int na = (int)g.m;
-    CK(cudaMemcpy(dA, dE0, (size_t)na * sizeof(int4), cudaMemcpyDeviceToDevice));
+    if (!d_idx) CK(cudaMemcpy(dA, dE0, (size_t)na * sizeof(int4), cudaMemcpyDeviceToDevice));
     CK(cudaDeviceSynchronize());
 
     CK(cudaEventRecord(t0));
+    if (d_idx) {  // -csr: the edge list is built here, inside the timed region, as ECL-MST does
+        const int gb = grid_for(h_len, sms), nw = gb * TPB / 32;
+        k_csr2coo<false><<<gb, TPB>>>(d_idx, d_adj, d_wt, n, h_len, d_wcnt, dA);
+        k_scan_excl<<<1, 1024>>>(d_wcnt, nw);
+        k_csr2coo<true><<<gb, TPB>>>(d_idx, d_adj, d_wt, n, h_len, d_wcnt, dA);
+    }
     CK(cudaMemsetAsync(dState, ACTIVE, g.m));
     int4 *cur = dA, *nxt = dB;
     const int gn = grid_for(n, sms);
@@ -590,11 +688,13 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         if (removed == 0 || removed < tmin * (na + removed)) break;
     }
     // pruning rounds
+    float lnext = cfac * (float)n;  // -A: light edges wanted in the next round
     for (int round = 0; !msf && round < max_rounds && tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
         // fixed percentile q, or (cfac > 0) the one that leaves about cfac * n light edges
         float qr = q;
         if (cfac > 0) {
             qr = cfac * powf(growth, (float)round) * (float)n / (float)na;  // light budget grows: the light edges stay active
+            if (adaptive) qr = lnext / (float)na;
             if (qr > 0.9f) qr = 0.9f;
             if (qr < 0.05f) qr = 0.05f;
         }
@@ -607,11 +707,13 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         ev(2);
         k_compress<<<gn, TPB>>>(dParent, n);
         ev(3);
-        CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
-        k_prune<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent, dState, nxt, dCnt);
+        CK(cudaMemsetAsync(dCnt, 0, 2 * sizeof(int)));  // [0] survivors, [1] light edges (both 0 again below)
+        k_prune<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent, dState, nxt, dCnt, dCnt + 1);
         ev(4);
-        int nb;
-        CK(cudaMemcpy(&nb, dCnt, sizeof(int), cudaMemcpyDeviceToHost));
+        int c01[2];
+        CK(cudaMemcpy(c01, dCnt, 2 * sizeof(int), cudaMemcpyDeviceToHost));
+        CK(cudaMemsetAsync(dCnt + 1, 0, sizeof(int)));
+        int nb = c01[0], nl = c01[1];
         if (g_trace) {  // counts after the timed phases; the trace run is not a timed run
             int c[2] = {0, 0}, p;
             CK(cudaMemsetAsync(dCnt + 3, 0, 2 * sizeof(int)));
@@ -633,7 +735,13 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         int removed = na - nb;
         int4 *t = cur; cur = nxt; nxt = t;
         na = nb;
-        if (removed == 0 || removed < tmin * (na + removed)) break;
+        if (adaptive) {
+            float f = (float)removed / (float)(na + removed);
+            bool up = nb - nl > nl;  // heavy survivors outnumber the light edges (which all survive)
+            if (verbose) printf("  adaptive: light %d, heavy left %d -> %s\n", nl, nb - nl, up ? "up" : "down");
+            if (f < t_low || (!up && f < tmin)) break;
+            lnext = up ? growth * (float)nl : fminf(cfac * (float)n, (float)nl / growth);
+        } else if (removed == 0 || removed < tmin * (na + removed)) break;
     }
     R.after_prune = na;
     CK(cudaEventRecord(tp));
@@ -689,12 +797,18 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-v")) verbose = true;
         else if (!strcmp(argv[i], "-plainhook")) hook_plain = true;
         else if (!strcmp(argv[i], "-R") && i + 1 < argc) max_rounds = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-A")) adaptive = true;
+        else if (!strcmp(argv[i], "-tl") && i + 1 < argc) t_low = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-csr")) keep_csr = true;
         else if (!strcmp(argv[i], "-trace") && i + 1 < argc) trace_path = argv[++i];
         else if (!strcmp(argv[i], "-tag") && i + 1 < argc) tag = argv[++i];
         else path = argv[i];
     }
 
     auto h0 = std::chrono::steady_clock::now();
+    if (keep_csr && !path) { fprintf(stderr, "-csr needs an .egr input\n"); return 1; }
+    if (adaptive && cfac <= 0) cfac = 1.5f;
+    if (adaptive && growth <= 1.0f) growth = 2.0f;
     Graph g = path ? read_egr(path) : gen_mesh(2000, 2000);
     double load_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - h0).count();
     printf("PRD-MST  input %s: n %d, m %zu undirected (avg degree %.2f), loaded in %.0f ms\n",
@@ -702,6 +816,8 @@ int main(int argc, char **argv) {
     if (cfac > 0) printf("  adaptive pivot: about %.2f n light edges per round", cfac);
     else printf("  pivot quantile %.2f", q);
     printf(", finisher below %.1f%% removed per round%s\n", 100.0 * tmin, msf ? ", light part: MSF (ablation)" : "");
+    if (adaptive) printf("  adaptive budget: up x%.2f / down, stop below %.1f%% removed\n", growth, 100.0 * t_low);
+    if (keep_csr) printf("  input: CSR on the GPU, edge list built inside the timed region\n");
 
     cudaDeviceProp prop;
     CK(cudaGetDeviceProperties(&prop, 0));
@@ -727,6 +843,15 @@ int main(int argc, char **argv) {
         CK(cudaMalloc(&dL2, g.m * sizeof(int4)));
     }
     CK(cudaMalloc(&dW, sizeof(unsigned long long)));
+    if (keep_csr) {  // uploaded outside the timed region, as ECL-MST does
+        CK(cudaMalloc(&d_idx, ((size_t)g.n + 1) * sizeof(int)));
+        CK(cudaMalloc(&d_adj, (size_t)h_len * sizeof(int)));
+        CK(cudaMalloc(&d_wt, (size_t)h_len * sizeof(int)));
+        CK(cudaMalloc(&d_wcnt, (size_t)sms * 32 * (TPB / 32) * sizeof(int)));  // one count per warp of grid_for
+        CK(cudaMemcpy(d_idx, h_idx, ((size_t)g.n + 1) * sizeof(int), cudaMemcpyHostToDevice));
+        CK(cudaMemcpy(d_adj, h_adj, (size_t)h_len * sizeof(int), cudaMemcpyHostToDevice));
+        CK(cudaMemcpy(d_wt, h_wt, (size_t)h_len * sizeof(int), cudaMemcpyHostToDevice));
+    }
     cudaEvent_t c0, c1;
     CK(cudaEventCreate(&c0)); CK(cudaEventCreate(&c1));
     CK(cudaEventRecord(c0));
@@ -742,7 +867,7 @@ int main(int argc, char **argv) {
         fseek(tf, 0, SEEK_END);
         if (ftell(tf) == 0) fputs(TRACE_HEADER, tf);
         snprintf(g_cfg, sizeof g_cfg, "%s,%d,%zu,%s,%.3f,%.3f,%.3f,%d", tag ? tag : (path ? path : "mesh"), g.n, g.m,
-                 msf ? "msf" : "cc", cfac > 0 ? cfac : -q, growth, tmin, max_rounds >= (1 << 30) ? -1 : max_rounds);
+                 msf ? (keep_csr ? "msf-csr" : "msf") : adaptive ? (keep_csr ? "cc-A-csr" : "cc-A") : (keep_csr ? "cc-csr" : "cc"), cfac > 0 ? cfac : -q, growth, tmin, max_rounds >= (1 << 30) ? -1 : max_rounds);
         for (int i = 0; i < 6; i++) CK(cudaEventCreate(&g_ev[i]));
         g_trace = tf;
         run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, growth, tmin, sms, false, msf,
