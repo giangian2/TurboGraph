@@ -111,3 +111,22 @@ Afforest explicitly uses a giant-component theorem for random subgraphs (Frieze�
 - I did not check ECL-CC (Jaiganesh & Burtscher, HPDC'18) or the GPU MSF codes by Vasconcellos et al. and Sousa et al. for any CC-as-filter step.
 - I did not check cuGraph or Gunrock MST implementations.
 - No source was found linking Karger-style sampling to percolation thresholds for MST. Karger's (and KKT's) sampling argument is a counting/union bound, not percolation [UNVERIFIED in this session].
+
+## Addendum (2026-12-04): MPC and Congested Clique works checked on the full text
+
+- **Hegeman, Pandurangan, Pemmaraju, Sardeshmukh, Scquizzato (PODC 2015)**, as described in Nowicki (STOC 2021, arXiv 1912.04239, Lemma 5.1).
+  Reduction of MST to connected components of prefixes by weight [VERIFIED in Nowicki's text]. The text says that an edge is in the MST "iff its endpoints belong to different connected components of the graph containing only the edges of G that are lighter than e". The edges are sorted and split into blocks E_1, E_2, ... of n edges each. For each i, the algorithm computes the connected components of E_1 ∪ ... ∪ E_{i-1}, then simulates Kruskal on E_i. To keep the total size small, a KKT sparsification first reduces the graph to O(√(mn)) edges.
+  **This is the closest precedent to PRD-CC**: connectivity alone of the lighter subgraph decides the heavier edges.
+- **Nowicki (STOC 2021)** makes the sparsification deterministic: MSFs of the edges between vertex blocks (Korhonen's Sparsify), justified by the cycle property. The rest is the Hegeman et al. reduction.
+- **Andoni, Song, Stein, Wang, Zhong (FOCS 2018, arXiv 1805.03055)**, Section 1.3 and Appendix G, Lemma G.2.
+  To decide the edges e_i..e_j, the algorithm contracts the first i-1 edges using only the connectivity algorithm, then solves the MSF of the group in the contracted graph. Groups by weight are handled in parallel and recursively [VERIFIED].
+- **Zhou (KIT 2017)** is a shared-memory CPU thesis: Borůvka on an edge list, the basis of GBBS. It is not on GPU.
+
+Consequence for PRD-MST. "Connectivity of the subgraph below a threshold, used to decide or discard the heavier edges" is a known tool in MPC and Congested Clique theory, and it must be cited (Hegeman et al. 2015, Andoni et al. 2018, Nowicki 2021, Chazelle et al. 2005 for estimating the MST weight).
+None of these works:
+- is a practical GPU implementation;
+- keeps the light edges active through repeated rounds of pruning;
+- picks the threshold adaptively at about c·n light edges (percolation);
+- finishes with a single Borůvka.
+
+The contribution of PRD-CC therefore has to be stated as a practical, engineered adaptation of this reduction to GPUs, not as a new principle.
