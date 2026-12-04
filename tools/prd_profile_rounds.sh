@@ -38,6 +38,8 @@ DEFAULT=(real-wiki-topcats real-pokec real-orkut real-lj real-hollywood real-gpl
 if (($#)); then GRAPHS=("$@"); else
     GRAPHS=(); for g in "${DEFAULT[@]}"; do [[ -s "$D/$g.egr" ]] && GRAPHS+=("$g"); done
 fi
+for g in "${GRAPHS[@]}"; do [[ -s "$D/$g.egr" ]] || { echo "$D/$g.egr missing"; exit 1; }; done
+((${#GRAPHS[@]})) || { echo "no graph of the default list in $D (from $(pwd)): ls $D, or pass the names"; exit 1; }
 for b in prd_mst ecl-rep gen_egr; do [[ -x bin/$b ]] || { echo "bin/$b missing: run tools/prd_build.sh"; exit 1; }; done
 grep -q -- '-trace' cuda/prd_mst.cu || { echo "cuda/prd_mst.cu without -trace: update the checkout"; exit 1; }
 
