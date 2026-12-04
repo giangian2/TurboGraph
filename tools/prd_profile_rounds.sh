@@ -123,7 +123,8 @@ for g in "${GRAPHS[@]}"; do
 done
 
 if command -v python3 >/dev/null; then
-    python3 tools/prd_analyze_rounds.py "$OUT" --runs "$RUNS" | tee "$OUT/report.md" | head -n 80
+    python3 tools/prd_analyze_rounds.py "$OUT" --runs "$RUNS" >"$OUT/report.md"
+    head -n 80 "$OUT/report.md"
 else
     echo "python3 missing: run tools/prd_analyze_rounds.py $OUT elsewhere"
 fi
