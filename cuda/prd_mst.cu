@@ -25,7 +25,7 @@
  * the result.
  *
  *   prd_mst [graph.egr] [-q quantile] [-c light_per_vertex] [-t min_prune_fraction] [-r runs] [-nocheck] [-v]
- *           [-plainhook] [-R max_rounds] [-trace file.csv] [-tag name] [-A [-tl t_low]] [-csr]
+ *           [-plainhook] [-R max_rounds] [-trace file.csv] [-tag name] [-A] [-csr]
  *
  *   -q  pivot percentile, default 0.75
  *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
@@ -45,11 +45,10 @@
  *       (header written if the file is empty); see tools/prd_profile_rounds.sh
  *   -tag name  graph name written in the trace rows (default: the input path)
  *   -A  adaptive light budget (with -c): in CC mode the light edges stay active, so a round with the
- *       same budget re-tests the same light subgraph. After each round, if the heavy survivors
- *       outnumber the light edges the budget goes up (x g, default 2: the light subgraph was too
- *       sparse to connect much), otherwise it goes down (to min(c n, light / g): the survivors are
- *       mostly light edges, pruned against a lighter pivot). Stops when a round removes less than
- *       -tl (default 0.05) of the active edges, or less than -t while going down.
+ *       same budget re-tests the same light subgraph. Each round takes g times (default 2) the light
+ *       edges the previous one had, measured by k_prune, so the light subgraph always grows; pruning
+ *       stops when a round removes less than -t (default 0.15 with -A: below about 1/rho, the ratio of
+ *       finisher to round cost per edge measured on the RTX 4090, a round does not pay for itself).
  *   -csr  the input stays a CSR on the GPU (as ECL-MST receives it) and the edge list is built from
  *       it inside the timed region (one thread per adjacency entry, balanced on hubs)
  *
@@ -329,6 +328,8 @@ __global__ void k_fin_min(const int4 *__restrict__ E, int na, unsigned long long
 __global__ void k_fin_hook(const int4 *__restrict__ E, const int *__restrict__ roots, int nr,
                            const unsigned long long *__restrict__ best, int *parent,
                            unsigned char *state, unsigned long long *wsum, int *cnt) {
+    unsigned long long w = 0;  // per thread, reduced per warp at the end (every lane gets there)
+    int k_cnt = 0;
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < nr; i += gridDim.x * blockDim.x) {
         int c = roots[i];
         unsigned long long k = best[c];
@@ -338,8 +339,18 @@ __global__ void k_fin_hook(const int4 *__restrict__ E, const int *__restrict__ r
         if (best[other] == k && c < other) continue;  // mutual pair: the smaller stays root
         parent[c] = other;
         state[e.w] = IN_MST;
-        atomicAdd(wsum, (unsigned long long)e.z);
-        atomicAdd(cnt, 1);
+        w += (unsigned)e.z;
+        k_cnt++;
+    }
+    // one atomic pair per warp instead of per hooked root: on graphs with n ~ m (roads, grids) the
+    // first iteration hooks tens of millions of roots onto the same two counters
+    for (int o = 16; o > 0; o >>= 1) {
+        w += __shfl_down_sync(0xffffffffu, w, o);
+        k_cnt += __shfl_down_sync(0xffffffffu, k_cnt, o);
+    }
+    if ((threadIdx.x & 31) == 0 && k_cnt) {
+        atomicAdd(wsum, w);
+        atomicAdd(cnt, k_cnt);
     }
 }
 
@@ -545,7 +556,6 @@ struct Result {
 static bool hook_plain = false;  // -plainhook: light edges united by the lane that read them
 static int max_rounds = 1 << 30;  // -R
 static bool adaptive = false;     // -A
-static float t_low = 0.05f;       // -tl
 static int *d_idx = NULL, *d_adj = NULL, *d_wt = NULL, *d_wcnt = NULL;  // -csr, on the GPU
 
 // ---- profiling (-trace): per-phase CUDA events, one CSV row per round / finisher iteration
@@ -737,10 +747,9 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         na = nb;
         if (adaptive) {
             float f = (float)removed / (float)(na + removed);
-            bool up = nb - nl > nl;  // heavy survivors outnumber the light edges (which all survive)
-            if (verbose) printf("  adaptive: light %d, heavy left %d -> %s\n", nl, nb - nl, up ? "up" : "down");
-            if (f < t_low || (!up && f < tmin)) break;
-            lnext = up ? growth * (float)nl : fminf(cfac * (float)n, (float)nl / growth);
+            if (verbose) printf("  adaptive: light %d, removed %.1f%%\n", nl, 100.0f * f);
+            if (f < tmin) break;              // below about 1/rho a round does not pay for itself
+            lnext = growth * (float)nl;       // never the same light subgraph twice: only up
         } else if (removed == 0 || removed < tmin * (na + removed)) break;
     }
     R.after_prune = na;
@@ -783,6 +792,7 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
 int main(int argc, char **argv) {
     const char *path = NULL;
     float q = 0.75f, cfac = 0.0f, growth = 1.0f, tmin = 0.05f;
+    bool t_set = false;
     int runs = 5;
     bool check = true, verbose = false, msf = false;
     const char *trace_path = NULL, *tag = NULL;
@@ -790,7 +800,7 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i], "-q") && i + 1 < argc) q = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) cfac = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-g") && i + 1 < argc) growth = (float)atof(argv[++i]);
-        else if (!strcmp(argv[i], "-t") && i + 1 < argc) tmin = (float)atof(argv[++i]);
+        else if (!strcmp(argv[i], "-t") && i + 1 < argc) { tmin = (float)atof(argv[++i]); t_set = true; }
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) runs = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-nocheck")) check = false;
         else if (!strcmp(argv[i], "-m") && i + 1 < argc) msf = !strcmp(argv[++i], "msf");
@@ -798,7 +808,6 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-plainhook")) hook_plain = true;
         else if (!strcmp(argv[i], "-R") && i + 1 < argc) max_rounds = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-A")) adaptive = true;
-        else if (!strcmp(argv[i], "-tl") && i + 1 < argc) t_low = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-csr")) keep_csr = true;
         else if (!strcmp(argv[i], "-trace") && i + 1 < argc) trace_path = argv[++i];
         else if (!strcmp(argv[i], "-tag") && i + 1 < argc) tag = argv[++i];
@@ -809,6 +818,7 @@ int main(int argc, char **argv) {
     if (keep_csr && !path) { fprintf(stderr, "-csr needs an .egr input\n"); return 1; }
     if (adaptive && cfac <= 0) cfac = 1.5f;
     if (adaptive && growth <= 1.0f) growth = 2.0f;
+    if (adaptive && !t_set) tmin = 0.15f;
     Graph g = path ? read_egr(path) : gen_mesh(2000, 2000);
     double load_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - h0).count();
     printf("PRD-MST  input %s: n %d, m %zu undirected (avg degree %.2f), loaded in %.0f ms\n",
@@ -816,7 +826,7 @@ int main(int argc, char **argv) {
     if (cfac > 0) printf("  adaptive pivot: about %.2f n light edges per round", cfac);
     else printf("  pivot quantile %.2f", q);
     printf(", finisher below %.1f%% removed per round%s\n", 100.0 * tmin, msf ? ", light part: MSF (ablation)" : "");
-    if (adaptive) printf("  adaptive budget: up x%.2f / down, stop below %.1f%% removed\n", growth, 100.0 * t_low);
+    if (adaptive) printf("  adaptive budget: light edges x%.2f per round, stop below %.1f%% removed\n", growth, 100.0 * tmin);
     if (keep_csr) printf("  input: CSR on the GPU, edge list built inside the timed region\n");
 
     cudaDeviceProp prop;

@@ -36,6 +36,7 @@ CONFIGS=(
     "ecl-fix|ecl|bin/ecl-fix"
     "prd-cc|prd|-c 1.5 -t 0.2"
     "prd-cc-A|prd|-A"
+    "prd-cc-g2|prd|-c 1.5 -g 2 -t 0.15"
     "prd-msf|prd|-m msf -c 1.5 -t 0.2"
     "fin-only|prd|-t 2"
     "prd-cc-csr|prd|-c 1.5 -t 0.2 -csr"
