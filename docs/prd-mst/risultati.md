@@ -165,6 +165,38 @@ Cosa si vede:
 - PRD-MST è centrato sugli archi: ogni thread prende un arco della lista. Il grado massimo quindi
   non pesa: i tempi su Wikipedia e Pokec sono uguali (4.9 e 5.0 ms).
 
+### cuGraph (parziale)
+
+`tools/prd_cugraph.sh` al commit `bc43384`, stessa macchina della run 2:
+- cuGraph 26.10 (pacchetti cu13, RAFT 26.10), Python 3.12;
+- `cugraph.minimum_spanning_tree`, che usa il Borůvka di RAFT, non ECL-MST;
+- pesi passati come float64;
+- 5 processi, in ciascuno la migliore di 5 chiamate;
+- il tempo misurato è la sola chiamata MST, senza la costruzione del grafo cuGraph;
+- tutte le verifiche della prima ripetizione sono riuscite (peso e numero di archi uguali a quelli di Kruskal).
+
+La run era ancora in corso quando abbiamo salvato. I valori sono la migliore delle ripetizioni
+viste, in ms; ECL-MST e PRD-MST sono le medie della run 2.
+
+| grafo | cuGraph MST | costruzione Graph | ecl-rep | miglior PRD | cuGraph / PRD |
+|---|---|---|---|---|---|
+| grid2d-2k | 156.5 | 111 | 6.13 | 3.65 | 43x |
+| rgg-4m-d8 | 172.0 | 194 | 5.47 | 4.49 | 38x |
+| rgg-1m-d32 | 77.6 | 191 | 2.70 | 2.14 | 36x |
+| rgg-250k-d128 | 57.6 | 187 | 2.60 | 1.29 | 45x |
+| er-1m-d32 | 80.5 | 192 | 3.09 | 2.41 | 33x |
+| er-250k-d128 | 62.2 | 192 | 11.32 | 1.43 | 43x |
+| real-pokec | 113.4 | 254 | 5.87 | 4.97 | 23x |
+| real-wiki-topcats | 189.5 | 282 | 25.23 | 4.87 | 39x |
+| real-gplus | 49.7 | 150 | 7.81 | 2.20 | 23x |
+| real-orkut | 294.8 | 1134 | 49.70 | 23.46 | 13x |
+| grid2d-8k (3 ripetizioni) | 2010.1 | 1298 | 97.17 | 70.22 | 29x |
+
+Da verificare prima di usarli: il tempo della chiamata Python può includere conversioni interne,
+la rinumerazione dei vertici e la costruzione del grafo di uscita, oltre ai kernel dell'MST.
+Serve un profilo nsys della chiamata, per esempio su Orkut, per riportare anche il tempo dei soli
+kernel. Mancano i grafi da 64M archi in poi, LiveJournal e Hollywood.
+
 ## Run 1: NVIDIA GeForce RTX 4090 (vast.ai), 3-4 dicembre 2026
 
 Macchina: istanza vast.ai, 1x RTX 4090 24 GB (Ada, sm_89), immagine
@@ -242,5 +274,9 @@ tranne Pokec e Wikipedia; con quel commit PRD-CC migliora del 3-16%.
 - profilo ncu (cicli per SM) di `initWL` di ECL-MST su una macchina con i contatori abilitati
   (EC2 o una GPU propria): il profilo nsys della run 2 indica lo sbilanciamento, ma non lo misura;
 - grafi reali molto grandi (`HUGE=1`: europe_osm, indochina-2004, uk-2002) e la rete stradale USA;
-- un'altra GPU (A100 o L4) e un confronto con GBBS (CPU) e cuGraph;
+- cuGraph: completare la run (`tools/prd_cugraph.sh`) e separare con nsys il tempo dei kernel da quello della libreria;
+- un'altra GPU (A100 o L4) e un confronto con GBBS (CPU);
+- PRD-MSF è lo schema di GBBS (MSF dei leggeri, filtro dei pesanti, più round) sulla GPU: il contributo
+  da presentare come nuovo è PRD-CC (solo componenti connesse dei leggeri, potatura ripetuta dei pesanti);
+  la sua novità va verificata nella letteratura;
 - ricerca bibliografica da completare: tesi di Zhou (KIT 2017), lavori MST su GPU 2024-2026 (vedi il report in questa cartella).
