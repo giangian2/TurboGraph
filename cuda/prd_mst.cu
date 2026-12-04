@@ -892,6 +892,21 @@ int main(int argc, char **argv) {
            runs, best.prune_ms, best.ms - best.prune_ms, h2d);
 
     int ok = 0;
+    if (check && keep_csr) {  // the edge list built on the GPU must equal the host one, edge by edge
+        const int gb = grid_for(h_len, sms), nw = gb * TPB / 32;
+        k_csr2coo<false><<<gb, TPB>>>(d_idx, d_adj, d_wt, g.n, h_len, d_wcnt, dA);
+        k_scan_excl<<<1, 1024>>>(d_wcnt, nw);
+        k_csr2coo<true><<<gb, TPB>>>(d_idx, d_adj, d_wt, g.n, h_len, d_wcnt, dA);
+        int4 *h = (int4 *)malloc(g.m * sizeof(int4));
+        CK(cudaMemcpy(h, dA, g.m * sizeof(int4), cudaMemcpyDeviceToHost));
+        size_t bad = 0;
+        for (size_t i = 0; i < g.m; i++)
+            bad += h[i].x != g.edges[i].x || h[i].y != g.edges[i].y || h[i].z != g.edges[i].z || h[i].w != g.edges[i].w;
+        printf("  CSR -> edge list on the GPU: %zu of %zu edges differ from the host build -> %s\n", bad, g.m,
+               bad ? "MISMATCH" : "IDENTICAL");
+        if (bad) ok = 1;
+        free(h);
+    }
     if (check) {
         unsigned long long kw;
         int kc;
