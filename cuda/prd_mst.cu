@@ -25,7 +25,7 @@
  * the result.
  *
  *   prd_mst [graph.egr] [-q quantile] [-c light_per_vertex] [-t min_prune_fraction] [-r runs] [-nocheck] [-v]
- *           [-plainhook]
+ *           [-plainhook] [-R max_rounds] [-trace file.csv] [-tag name]
  *
  *   -q  pivot percentile, default 0.75
  *   -c  adaptive pivot instead: the percentile that leaves about c * n light edges
@@ -38,6 +38,12 @@
  *       default 0.05 (0 = only when a round removes nothing,
  *       above 1 = no pruning at all: the finisher alone, for the ablation)
  *   -plainhook  unite each light edge in the lane that read it, without the warp queue (ablation)
+ *   -R  at most this many pruning rounds (0 = finisher only), default unlimited
+ *   -trace file.csv  profiling: one extra run (not counted in the best time) that times every
+ *       phase of every round and finisher iteration with CUDA events, counts the light edges and
+ *       the light components of every round, and appends one CSV row per round / iteration
+ *       (header written if the file is empty); see tools/prd_profile_rounds.sh
+ *   -tag name  graph name written in the trace rows (default: the input path)
  *
  * Build (see cuda/build_prd.bat): nvcc -O3 -arch=sm_52 cuda/prd_mst.cu -o bin/prd_mst
  */
@@ -326,6 +332,21 @@ __global__ void k_roots(const int *__restrict__ parent, int n, int *out, int *no
     }
 }
 
+// profiling only (-trace): light edges and light components of a round
+__global__ void k_count_light(const int4 *__restrict__ E, int na, const int *pivot, int *cnt) {
+    const int p = *pivot;
+    int c = 0;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < na; i += gridDim.x * blockDim.x) c += E[i].z <= p;
+    for (int o = 16; o > 0; o >>= 1) c += __shfl_down_sync(0xffffffffu, c, o);
+    if ((threadIdx.x & 31) == 0 && c) atomicAdd(cnt, c);
+}
+__global__ void k_count_roots(const int *__restrict__ parent, int n, int *cnt) {
+    int c = 0;
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) c += parent[i] == i;
+    for (int o = 16; o > 0; o >>= 1) c += __shfl_down_sync(0xffffffffu, c, o);
+    if ((threadIdx.x & 31) == 0 && c) atomicAdd(cnt, c);
+}
+
 // heavy edges: relabel to the current roots (full chase: roots dropped early by the
 // Borůvka keep a pointer that may be one hook old), drop the internal ones
 __global__ void k_filter(const int4 *__restrict__ E, int na, const int *__restrict__ parent, unsigned char *state,
@@ -433,6 +454,33 @@ struct Result {
 };
 
 static bool hook_plain = false;  // -plainhook: light edges united by the lane that read them
+static int max_rounds = 1 << 30;  // -R
+
+// ---- profiling (-trace): per-phase CUDA events, one CSV row per round / finisher iteration
+static FILE *g_trace = NULL;      // non-NULL only during the trace run
+static char g_cfg[256];           // graph,mode,c,g,t,R columns
+static cudaEvent_t g_ev[6];
+static void ev(int i) { if (g_trace) CK(cudaEventRecord(g_ev[i])); }
+static float ev_ms(int a, int b) {
+    float m;
+    CK(cudaEventSynchronize(g_ev[b]));
+    CK(cudaEventElapsedTime(&m, g_ev[a], g_ev[b]));
+    return m;
+}
+// kind: round | msf_round | light_fin | fin | total; ms_a..ms_d are kind-specific phases
+//   round:     a = pivot + init, b = hook light, c = compress, d = prune + compaction
+//   msf_round: a = pivot + split + roots, b = Borůvka of the light edges (see light_fin rows), c = filter
+//   fin / light_fin: a = min, b = hook, c = jump, d = compact
+static void trace_row(const char *kind, int round, int idx, long long pivot, double qr, long long na_in,
+                      long long n_light, long long comps, long long na_out, long long nr_in, long long nr_out,
+                      float a, float b, float c, float d) {
+    if (!g_trace) return;
+    fprintf(g_trace, "%s,%s,%d,%d,%lld,%.4f,%lld,%lld,%lld,%lld,%lld,%lld,%.4f,%.4f,%.4f,%.4f,%.4f\n", g_cfg, kind, round,
+            idx, pivot, qr, na_in, n_light, comps, na_out, nr_in, nr_out, a, b, c, d, a + b + c + d);
+}
+static const char *TRACE_HEADER =
+    "graph,n,m,mode,c,g,t,R,kind,round,idx,pivot,qr,na_in,n_light,light_comps,na_out,nr_in,nr_out,"
+    "ms_a,ms_b,ms_c,ms_d,ms_sum\n";
 
 static int grid_for(size_t work, int sms) {
     size_t b = (work + TPB - 1) / TPB;
@@ -445,16 +493,24 @@ static int grid_for(size_t work, int sms) {
 // dCnt[0], dCnt[1] must be 0 on entry and are 0 on exit; dCnt[2] counts the MST edges.
 static int boruvka(int4 **cur, int4 **nxt, int na, int **rcur, int **rnxt, int nr, int *dParent,
                    unsigned long long *dBest, unsigned char *dState, int *dCnt, unsigned long long *dW, int sms,
-                   bool verbose, const char *tag) {
+                   bool verbose, const char *tag, int round = -1) {
     int iters = 0;
     while (na > 0) {
+        ev(0);
         k_fin_min<<<grid_for(na, sms), TPB>>>(*cur, na, dBest);
+        ev(1);
         k_fin_hook<<<grid_for(nr, sms), TPB>>>(*cur, *rcur, nr, dBest, dParent, dState, dW, dCnt + 2);
+        ev(2);
         k_fin_jump<<<grid_for(nr, sms), TPB>>>(*rcur, nr, dParent, dBest, *rnxt, dCnt + 1);
+        ev(3);
         k_fin_compact<<<grid_for(na, sms), TPB>>>(*cur, na, dParent, *nxt, dCnt);
+        ev(4);
         int c2[2];
         CK(cudaMemcpy(c2, dCnt, 2 * sizeof(int), cudaMemcpyDeviceToHost));
         CK(cudaMemsetAsync(dCnt, 0, 2 * sizeof(int)));
+        if (g_trace)
+            trace_row(round < 0 ? "fin" : "light_fin", round, iters, -1, 0, na, -1, -1, c2[0], nr, c2[1], ev_ms(0, 1),
+                      ev_ms(1, 2), ev_ms(2, 3), ev_ms(3, 4));
         iters++;
         if (verbose) printf("  %s %d: active %d -> %d, roots %d -> %d\n", tag, iters, na, c2[0], nr, c2[1]);
         int4 *t = *cur; *cur = *nxt; *nxt = t;
@@ -487,13 +543,14 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         CK(cudaMemsetAsync(dW, 0, sizeof(unsigned long long)));
         CK(cudaMemsetAsync(dCnt, 0, 5 * sizeof(int)));
     }
-    for (int round = 0; msf && tmin <= 1.0f && na > 0 && na >= n; round++) {
+    for (int round = 0; msf && round < max_rounds && tmin <= 1.0f && na > 0 && na >= n; round++) {
         float qr = q;
         if (cfac > 0) {
             qr = cfac * (float)n / (float)na;
             if (qr > 0.9f) qr = 0.9f;
             if (qr < 0.05f) qr = 0.05f;
         }
+        ev(0);
         k_pivot<<<1, SAMPLE>>>(cur, na, 0x1234u + round, qr, dPivot);
         k_split<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dL, dCnt + 3, nxt, dCnt + 4);
         k_roots<<<gn, TPB>>>(dParent, n, rcur, dCnt + 1);
@@ -503,10 +560,28 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         CK(cudaMemsetAsync(dCnt + 3, 0, 2 * sizeof(int)));
         int nl = c5[3], nh = c5[4], nr0 = c5[1];
         int4 *lc = dL, *ln = dL2;
-        R.fin_iters += boruvka(&lc, &ln, nl, &rcur, &rnxt, nr0, dParent, dBest, dState, dCnt, dW, sms, verbose, "light msf");
+        float ms_split = 0;
+        ev(5);
+        if (g_trace) ms_split = ev_ms(0, 5);
+        FILE *tr = g_trace;
+        cudaEvent_t eb0, eb1;  // the Borůvka records its own rows with g_ev, so bracket it separately
+        if (tr) { CK(cudaEventCreate(&eb0)); CK(cudaEventCreate(&eb1)); CK(cudaEventRecord(eb0)); }
+        R.fin_iters += boruvka(&lc, &ln, nl, &rcur, &rnxt, nr0, dParent, dBest, dState, dCnt, dW, sms, verbose,
+                               "light msf", round);
+        if (tr) CK(cudaEventRecord(eb1));
+        ev(0);
         k_filter<<<grid_for(nh, sms), TPB>>>(nxt, nh, dParent, dState, cur, dCnt);
+        ev(1);
         int ns;
         CK(cudaMemcpy(&ns, dCnt, sizeof(int), cudaMemcpyDeviceToHost));
+        if (tr) {
+            float mb;
+            CK(cudaEventElapsedTime(&mb, eb0, eb1));
+            int p;
+            CK(cudaMemcpy(&p, dPivot, sizeof(int), cudaMemcpyDeviceToHost));
+            trace_row("msf_round", round, 0, p, qr, na, nl, -1, ns, nr0, -1, ms_split, mb, ev_ms(0, 1), 0);
+            CK(cudaEventDestroy(eb0)); CK(cudaEventDestroy(eb1));
+        }
         CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
         R.rounds++;
         if (verbose) printf("  round %d (msf): light %d resolved, heavy %d -> %d\n", round, nl, nh, ns);
@@ -515,7 +590,7 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
         if (removed == 0 || removed < tmin * (na + removed)) break;
     }
     // pruning rounds
-    for (int round = 0; !msf && tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
+    for (int round = 0; !msf && round < max_rounds && tmin <= 1.0f && na > 0 && na >= n; round++) {  // fewer than n edges: already a forest or close
         // fixed percentile q, or (cfac > 0) the one that leaves about cfac * n light edges
         float qr = q;
         if (cfac > 0) {
@@ -523,15 +598,31 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
             if (qr > 0.9f) qr = 0.9f;
             if (qr < 0.05f) qr = 0.05f;
         }
+        ev(0);
         k_pivot<<<1, SAMPLE>>>(cur, na, 0x1234u + round, qr, dPivot);
         k_init<<<gn, TPB>>>(dParent, n);
+        ev(1);
         if (hook_plain) k_hook_light_plain<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
         else k_hook_light<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent);
+        ev(2);
         k_compress<<<gn, TPB>>>(dParent, n);
+        ev(3);
         CK(cudaMemsetAsync(dCnt, 0, sizeof(int)));
         k_prune<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dParent, dState, nxt, dCnt);
+        ev(4);
         int nb;
         CK(cudaMemcpy(&nb, dCnt, sizeof(int), cudaMemcpyDeviceToHost));
+        if (g_trace) {  // counts after the timed phases; the trace run is not a timed run
+            int c[2] = {0, 0}, p;
+            CK(cudaMemsetAsync(dCnt + 3, 0, 2 * sizeof(int)));
+            k_count_light<<<grid_for(na, sms), TPB>>>(cur, na, dPivot, dCnt + 3);
+            k_count_roots<<<gn, TPB>>>(dParent, n, dCnt + 4);
+            CK(cudaMemcpy(c, dCnt + 3, 2 * sizeof(int), cudaMemcpyDeviceToHost));
+            CK(cudaMemsetAsync(dCnt + 3, 0, 2 * sizeof(int)));
+            CK(cudaMemcpy(&p, dPivot, sizeof(int), cudaMemcpyDeviceToHost));
+            trace_row("round", round, 0, p, qr, na, c[0], c[1], nb, -1, -1, ev_ms(0, 1), ev_ms(1, 2), ev_ms(2, 3),
+                      ev_ms(3, 4));
+        }
         R.rounds++;
         if (verbose) {
             int p;
@@ -568,6 +659,13 @@ static Result run(const Graph &g, int4 *dE0, int4 *dA, int4 *dB, int *dParent, i
     R.ms = ms;
     CK(cudaEventElapsedTime(&ms, t0, tp));
     R.prune_ms = ms;
+    if (g_trace) {
+        int cnt;
+        CK(cudaMemcpy(&cnt, dCnt + 2, sizeof(int), cudaMemcpyDeviceToHost));
+        // total: na_in = m, na_out = active after pruning, nr_out = MST edges, a = pruning ms, b = finisher ms
+        trace_row("total", R.rounds, R.fin_iters, -1, 0, (long long)g.m, -1, -1, (long long)R.after_prune, n, cnt,
+                  (float)R.prune_ms, (float)(R.ms - R.prune_ms), 0, 0);
+    }
     CK(cudaMemcpy(&R.w, dW, sizeof(R.w), cudaMemcpyDeviceToHost));
     CK(cudaMemcpy(&R.cnt, dCnt + 2, sizeof(int), cudaMemcpyDeviceToHost));
     CK(cudaEventDestroy(t0)); CK(cudaEventDestroy(t1)); CK(cudaEventDestroy(tp));
@@ -579,6 +677,7 @@ int main(int argc, char **argv) {
     float q = 0.75f, cfac = 0.0f, growth = 1.0f, tmin = 0.05f;
     int runs = 5;
     bool check = true, verbose = false, msf = false;
+    const char *trace_path = NULL, *tag = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-q") && i + 1 < argc) q = (float)atof(argv[++i]);
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) cfac = (float)atof(argv[++i]);
@@ -589,6 +688,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-m") && i + 1 < argc) msf = !strcmp(argv[++i], "msf");
         else if (!strcmp(argv[i], "-v")) verbose = true;
         else if (!strcmp(argv[i], "-plainhook")) hook_plain = true;
+        else if (!strcmp(argv[i], "-R") && i + 1 < argc) max_rounds = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-trace") && i + 1 < argc) trace_path = argv[++i];
+        else if (!strcmp(argv[i], "-tag") && i + 1 < argc) tag = argv[++i];
         else path = argv[i];
     }
 
@@ -633,6 +735,22 @@ int main(int argc, char **argv) {
     CK(cudaEventSynchronize(c1));
     float h2d;
     CK(cudaEventElapsedTime(&h2d, c0, c1));
+
+    if (trace_path) {  // one extra, untimed run with per-phase events
+        FILE *tf = fopen(trace_path, "a");
+        if (!tf) { perror(trace_path); return 1; }
+        fseek(tf, 0, SEEK_END);
+        if (ftell(tf) == 0) fputs(TRACE_HEADER, tf);
+        snprintf(g_cfg, sizeof g_cfg, "%s,%d,%zu,%s,%.3f,%.3f,%.3f,%d", tag ? tag : (path ? path : "mesh"), g.n, g.m,
+                 msf ? "msf" : "cc", cfac > 0 ? cfac : -q, growth, tmin, max_rounds >= (1 << 30) ? -1 : max_rounds);
+        for (int i = 0; i < 6; i++) CK(cudaEventCreate(&g_ev[i]));
+        g_trace = tf;
+        run(g, dE0, dA, dB, dParent, dRoots, dBest, dState, dCnt, dPivot, dW, q, cfac, growth, tmin, sms, false, msf,
+            dL, dL2);
+        g_trace = NULL;
+        fclose(tf);
+        for (int i = 0; i < 6; i++) CK(cudaEventDestroy(g_ev[i]));
+    }
 
     Result best = {};
     best.ms = 1e30;
