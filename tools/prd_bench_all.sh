@@ -24,6 +24,7 @@
 #   raw.csv      gpu,graph,n,m,config,rep,ms,check,rounds,after_prune
 #   trace-A.csv  one prd_mst -A -trace run per graph: the rounds the adaptive budget chose
 #   summary.md   tools/prd_bench_summary.py: mean and spread, speedups over ecl-rep, wins
+#   plots/       tools/prd_plots.py: PNG charts (speedup, summary, input-format control)
 set -euo pipefail
 
 REPS=${REPS:-3}
@@ -112,6 +113,8 @@ echo "total $(( ($(date +%s) - t_start) / 60 )) min"
 
 if command -v python3 >/dev/null; then
     python3 tools/prd_bench_summary.py "$OUT" >"$OUT/summary.md" && cat "$OUT/summary.md"
+    python3 -c 'import matplotlib' 2>/dev/null || python3 -m pip install -q matplotlib >/dev/null 2>&1 || true
+    python3 tools/prd_plots.py --bench "$OUT" --out "$OUT/plots" || echo "(charts not made: tools/prd_plots.py needs matplotlib)"
 else
     echo "python3 missing: run tools/prd_bench_summary.py $OUT elsewhere"
 fi
