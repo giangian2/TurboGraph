@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207 undirected (avg degree 28.41), loaded in 321 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 2, active after pruning 1372601 (5.4% of m, 0.77 n), finisher iterations 14
+  MST edges 1791488, weight 1708993072892369
+  device time 5.115 ms (best of 5): pruning 4.799 ms, finisher 0.315 ms; H2D 30.943 ms
+RESULT prd_ms=5.115
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-f52d.qdstrm'
+[1/1] [0%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [0%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [1%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [2%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [5%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [6%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [9%                          ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [==19%                       ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [==20%                       ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [====================83%     ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [====================85%     ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [=======================96%  ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [========================98% ] prd-msf-real-wiki-topcats.nsys-rep[1/1] [========================100%] prd-msf-real-wiki-topcats.nsys-rep[1/1] [========================100%] prd-msf-real-wiki-topcats.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-real-wiki-topcats.nsys-rep

@@ -1,0 +1,15 @@
+ECL-MST v1.0
+
+input: res/mst/egr/grid2d-2k.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev-:  0.006656000 s
+Dev-:  0.006442000 s
+Dev-:  0.006458000 s
+Dev-:  0.006422000 s
+Dev-:  0.006415000 s
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-bcb8.qdstrm'
+[1/1] [0%                          ] ecl-grid2d-2k.nsys-rep[1/1] [0%                          ] ecl-grid2d-2k.nsys-rep[1/1] [1%                          ] ecl-grid2d-2k.nsys-rep[1/1] [2%                          ] ecl-grid2d-2k.nsys-rep[1/1] [5%                          ] ecl-grid2d-2k.nsys-rep[1/1] [6%                          ] ecl-grid2d-2k.nsys-rep[1/1] [11%                         ] ecl-grid2d-2k.nsys-rep[1/1] [==19%                       ] ecl-grid2d-2k.nsys-rep[1/1] [==20%                       ] ecl-grid2d-2k.nsys-rep[1/1] [==================78%       ] ecl-grid2d-2k.nsys-rep[1/1] [===================81%      ] ecl-grid2d-2k.nsys-rep[1/1] [=======================96%  ] ecl-grid2d-2k.nsys-rep[1/1] [========================98% ] ecl-grid2d-2k.nsys-rep[1/1] [========================100%] ecl-grid2d-2k.nsys-rep[1/1] [========================100%] ecl-grid2d-2k.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/ecl-grid2d-2k.nsys-rep

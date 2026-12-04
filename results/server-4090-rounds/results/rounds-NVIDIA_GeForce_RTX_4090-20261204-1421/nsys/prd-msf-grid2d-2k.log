@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/grid2d-2k.egr: n 4000000, m 7996000 undirected (avg degree 4.00), loaded in 101 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 1, active after pruning 44948 (0.6% of m, 0.01 n), finisher iterations 13
+  MST edges 3999999, weight 1148239144907694
+  device time 4.125 ms (best of 5): pruning 4.045 ms, finisher 0.080 ms; H2D 9.762 ms
+RESULT prd_ms=4.125
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-18e0.qdstrm'
+[1/1] [0%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [0%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [1%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [2%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [5%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [6%                          ] prd-msf-grid2d-2k.nsys-rep[1/1] [10%                         ] prd-msf-grid2d-2k.nsys-rep[1/1] [==19%                       ] prd-msf-grid2d-2k.nsys-rep[1/1] [==20%                       ] prd-msf-grid2d-2k.nsys-rep[1/1] [===================82%      ] prd-msf-grid2d-2k.nsys-rep[1/1] [====================84%     ] prd-msf-grid2d-2k.nsys-rep[1/1] [=======================96%  ] prd-msf-grid2d-2k.nsys-rep[1/1] [========================98% ] prd-msf-grid2d-2k.nsys-rep[1/1] [========================100%] prd-msf-grid2d-2k.nsys-rep[1/1] [========================100%] prd-msf-grid2d-2k.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-grid2d-2k.nsys-rep

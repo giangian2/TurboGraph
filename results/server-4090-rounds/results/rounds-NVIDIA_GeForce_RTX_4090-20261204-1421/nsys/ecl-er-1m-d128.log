@@ -1,0 +1,15 @@
+ECL-MST v1.0
+
+input: res/mst/egr/er-1m-d128.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev+:  0.047007000 s
+Dev+:  0.046124000 s
+Dev+:  0.045962000 s
+Dev+:  0.046254000 s
+Dev+:  0.046056000 s
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-55c2.qdstrm'
+[1/1] [0%                          ] ecl-er-1m-d128.nsys-rep[1/1] [0%                          ] ecl-er-1m-d128.nsys-rep[1/1] [1%                          ] ecl-er-1m-d128.nsys-rep[1/1] [2%                          ] ecl-er-1m-d128.nsys-rep[1/1] [5%                          ] ecl-er-1m-d128.nsys-rep[1/1] [6%                          ] ecl-er-1m-d128.nsys-rep[1/1] [11%                         ] ecl-er-1m-d128.nsys-rep[1/1] [==19%                       ] ecl-er-1m-d128.nsys-rep[1/1] [==20%                       ] ecl-er-1m-d128.nsys-rep[1/1] [===================79%      ] ecl-er-1m-d128.nsys-rep[1/1] [===================81%      ] ecl-er-1m-d128.nsys-rep[1/1] [=======================96%  ] ecl-er-1m-d128.nsys-rep[1/1] [========================98% ] ecl-er-1m-d128.nsys-rep[1/1] [========================100%] ecl-er-1m-d128.nsys-rep[1/1] [========================100%] ecl-er-1m-d128.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/ecl-er-1m-d128.nsys-rep

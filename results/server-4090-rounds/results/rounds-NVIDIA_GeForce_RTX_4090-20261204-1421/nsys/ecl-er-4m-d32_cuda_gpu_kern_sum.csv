@@ -1,0 +1,7 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+45.0,28038076,5,5607615.2,5665462.0,5417895,5714169,117507.4,"void initWL<(bool)0>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long *, const int *, int)"
+23.6,14719448,65,226453.0,141896.0,1248,821330,206225.7,"kernel1(const int4 *, int, int4 *, int *, const int *, volatile unsigned long long *)"
+13.9,8648715,5,1729743.0,1729609.0,1726600,1733257,2359.9,"void initWL<(bool)1>(int4 *, int *, int, const int *, const int *, const int *, unsigned long long *, const int *, int)"
+9.2,5728311,55,104151.1,71909.0,1984,299922,89442.3,"kernel3(const int4 *, int, volatile unsigned long long *)"
+8.1,5053012,55,91872.9,32770.0,1984,397752,133722.5,"kernel2(const int4 *, int, int *, unsigned long long *, bool *)"
+0.2,99590,5,19918.0,19905.0,19841,20066,86.9,"initPM(int, int *, unsigned long long *)"

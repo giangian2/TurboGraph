@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/er-4m-d32.egr: n 4000000, m 63999582 undirected (avg degree 32.00), loaded in 763 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 2, active after pruning 0 (0.0% of m, 0.00 n), finisher iterations 11
+  MST edges 3999999, weight 161432660922011
+  device time 12.258 ms (best of 5): pruning 12.218 ms, finisher 0.039 ms; H2D 77.707 ms
+RESULT prd_ms=12.258
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-0c76.qdstrm'
+[1/1] [0%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [0%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [1%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [2%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [5%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [6%                          ] prd-msf-er-4m-d32.nsys-rep[1/1] [10%                         ] prd-msf-er-4m-d32.nsys-rep[1/1] [==19%                       ] prd-msf-er-4m-d32.nsys-rep[1/1] [==20%                       ] prd-msf-er-4m-d32.nsys-rep[1/1] [===================82%      ] prd-msf-er-4m-d32.nsys-rep[1/1] [====================84%     ] prd-msf-er-4m-d32.nsys-rep[1/1] [=======================96%  ] prd-msf-er-4m-d32.nsys-rep[1/1] [========================98% ] prd-msf-er-4m-d32.nsys-rep[1/1] [========================100%] prd-msf-er-4m-d32.nsys-rep[1/1] [========================100%] prd-msf-er-4m-d32.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-er-4m-d32.nsys-rep

@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-orkut.egr: n 3072441, m 117185083 undirected (avg degree 76.28), loaded in 1403 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 4, active after pruning 404403 (0.3% of m, 0.13 n), finisher iterations 23
+  MST edges 3072440, weight 2779298563548270
+  device time 23.657 ms (best of 5): pruning 23.423 ms, finisher 0.234 ms; H2D 142.226 ms
+RESULT prd_ms=23.657
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-e394.qdstrm'
+[1/1] [0%                          ] prd-msf-real-orkut.nsys-rep[1/1] [0%                          ] prd-msf-real-orkut.nsys-rep[1/1] [1%                          ] prd-msf-real-orkut.nsys-rep[1/1] [2%                          ] prd-msf-real-orkut.nsys-rep[1/1] [5%                          ] prd-msf-real-orkut.nsys-rep[1/1] [8%                          ] prd-msf-real-orkut.nsys-rep[1/1] [==19%                       ] prd-msf-real-orkut.nsys-rep[1/1] [==20%                       ] prd-msf-real-orkut.nsys-rep[1/1] [=====================87%    ] prd-msf-real-orkut.nsys-rep[1/1] [=====================88%    ] prd-msf-real-orkut.nsys-rep[1/1] [=======================96%  ] prd-msf-real-orkut.nsys-rep[1/1] [========================98% ] prd-msf-real-orkut.nsys-rep[1/1] [========================100%] prd-msf-real-orkut.nsys-rep[1/1] [========================100%] prd-msf-real-orkut.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-real-orkut.nsys-rep

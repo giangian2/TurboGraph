@@ -1,0 +1,11 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+46.3,10054723,55,182813.1,3072.0,1312,1393013,406361.1,"k_fin_hook(const int4 *, const int *, int, const unsigned long long *, int *, unsigned char *, unsigned long long *, int *)"
+13.4,2900080,10,290008.0,288145.0,285201,301714,5205.0,"k_hook_light(const int4 *, int, const int *, int *)"
+12.9,2798286,55,50877.9,11521.0,3392,219406,74496.5,"k_fin_min(const int4 *, int, unsigned long long *)"
+11.0,2392338,10,239233.8,239422.5,217485,260528,22360.1,"k_prune(const int4 *, int, const int *, const int *, unsigned char *, int4 *, int *)"
+8.4,1819953,55,33090.1,9152.0,1248,174475,49774.1,"k_fin_compact(const int4 *, int, const int *, int4 *, int *)"
+5.0,1094920,55,19907.6,2433.0,1600,102342,32403.5,"k_fin_jump(const int *, int, int *, unsigned long long *, int *, int *)"
+1.4,293456,5,58691.2,58531.0,58372,59203,336.1,"k_fin_init(int *, int *, unsigned long long *, int)"
+0.9,187819,10,18781.9,18817.0,18017,19234,334.2,"k_compress(int *, int)"
+0.6,136778,10,13677.8,13584.5,8737,18690,4983.2,"k_init(int *, int)"
+0.2,36961,10,3696.1,3616.5,3392,4224,227.8,"k_pivot(const int4 *, int, unsigned int, float, int *)"

@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207 undirected (avg degree 28.41), loaded in 309 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 3, active after pruning 7457503 (29.3% of m, 4.16 n), finisher iterations 8
+  MST edges 1791488, weight 1708993072892369
+  device time 5.486 ms (best of 5): pruning 2.625 ms, finisher 2.861 ms; H2D 30.933 ms
+RESULT prd_ms=5.486
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-53c2.qdstrm'
+[1/1] [0%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [0%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [1%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [2%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [5%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [6%                          ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [11%                         ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [==19%                       ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [==20%                       ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [===================79%      ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [===================82%      ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [=======================96%  ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [========================98% ] prd-cc-real-wiki-topcats.nsys-rep[1/1] [========================100%] prd-cc-real-wiki-topcats.nsys-rep[1/1] [========================100%] prd-cc-real-wiki-topcats.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-cc-real-wiki-topcats.nsys-rep

@@ -1,0 +1,586 @@
+date: 2026-12-04T14:21:20+00:00
+name, memory.total [MiB], driver_version, compute_cap, clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA GeForce RTX 4090, 24564 MiB, 615.71.09, 8.9, 3135 MHz, 10501 MHz
+Cuda compilation tools, release 13.4, V13.4.92
+Build cuda_13.4.r13.4/compiler.38855100_0
+TurboGraph: 76eff78 
+RUNS=5 RMAX=6 TRACE_RMAX=12
+graphs: real-wiki-topcats real-pokec real-orkut real-lj real-hollywood real-gplus er-1m-d128 er-4m-d32 rmat-s22 rgg-4m-d32 rgg-16m-d8 grid2d-2k
+== real-wiki-topcats (1791489,25444207)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0      8.502 ms (prune 0.024, fin 8.479, rounds 0, left 25444207) ok
+  cc  c=1.5  g=1   t=0   R=1      7.051 ms (prune 1.339, fin 5.712, rounds 1, left 16155170) -
+  cc  c=1.5  g=1   t=0   R=2      5.291 ms (prune 2.153, fin 3.138, rounds 2, left 8413873) -
+  cc  c=1.5  g=1   t=0   R=3      6.090 ms (prune 2.698, fin 3.392, rounds 3, left 9093459) -
+  cc  c=1.5  g=1   t=0   R=4      5.808 ms (prune 3.435, fin 2.373, rounds 4, left 5952273) -
+  cc  c=1.5  g=1   t=0   R=5      5.891 ms (prune 3.768, fin 2.124, rounds 5, left 5075877) -
+  cc  c=1.5  g=1   t=0   R=6      6.219 ms (prune 4.174, fin 2.045, rounds 6, left 4598369) -
+  msf c=1.5  g=1   t=0   R=0      8.537 ms (prune 0.058, fin 8.479, rounds 0, left 25444207) -
+  msf c=1.5  g=1   t=0   R=1      4.665 ms (prune 3.151, fin 1.514, rounds 1, left 13735533) -
+  msf c=1.5  g=1   t=0   R=2      5.024 ms (prune 4.715, fin 0.308, rounds 2, left 1518398) -
+  msf c=1.5  g=1   t=0   R=3      5.022 ms (prune 4.705, fin 0.316, rounds 2, left 1568416) -
+  msf c=1.5  g=1   t=0   R=4      5.030 ms (prune 4.723, fin 0.307, rounds 2, left 1439622) -
+  msf c=1.5  g=1   t=0   R=5      5.034 ms (prune 4.728, fin 0.306, rounds 2, left 1442703) -
+  msf c=1.5  g=1   t=0   R=6      5.037 ms (prune 4.711, fin 0.326, rounds 2, left 1719873) -
+  cc  c=1.5  g=1.5 t=0   R=1      7.045 ms (prune 1.330, fin 5.715, rounds 1, left 16155170) -
+  cc  c=1.5  g=1.5 t=0   R=2      4.585 ms (prune 2.167, fin 2.418, rounds 2, left 6297043) -
+  cc  c=1.5  g=1.5 t=0   R=3      5.091 ms (prune 2.636, fin 2.455, rounds 3, left 6368735) -
+  cc  c=1.5  g=1.5 t=0   R=4      5.108 ms (prune 2.653, fin 2.454, rounds 3, left 6324774) -
+  cc  c=1.5  g=1.5 t=0   R=5      5.112 ms (prune 2.694, fin 2.418, rounds 3, left 6297358) -
+  cc  c=1.5  g=1.5 t=0   R=6      5.077 ms (prune 2.630, fin 2.447, rounds 3, left 6388641) -
+  cc  c=1.5  g=2   t=0   R=1      7.060 ms (prune 1.337, fin 5.723, rounds 1, left 16155170) -
+  cc  c=1.5  g=2   t=0   R=2      4.643 ms (prune 2.187, fin 2.456, rounds 2, left 6467644) -
+  cc  c=1.5  g=2   t=0   R=3      5.087 ms (prune 2.698, fin 2.389, rounds 3, left 6183145) -
+  cc  c=1.5  g=2   t=0   R=4      5.272 ms (prune 2.733, fin 2.538, rounds 3, left 6727842) -
+  cc  c=1.5  g=2   t=0   R=5      5.292 ms (prune 2.736, fin 2.556, rounds 3, left 6773102) -
+  cc  c=1.5  g=2   t=0   R=6      6.573 ms (prune 4.176, fin 2.397, rounds 6, left 6071516) -
+  cc  c=1.5  g=1   t=0.2 R=-1     5.133 ms (prune 2.647, fin 2.486, rounds 3, left 6379389) -
+  msf c=1.5  g=1   t=0.2 R=-1     5.035 ms (prune 4.726, fin 0.309, rounds 2, left 1501374) -
+  cc  c=1.5  g=1   t=0.1 R=-1     5.466 ms (prune 3.100, fin 2.366, rounds 4, left 5982168) -
+  msf c=1.5  g=1   t=0.1 R=-1     5.063 ms (prune 4.719, fin 0.344, rounds 2, left 1568416) -
+  cc  c=1.5  g=1   t=0.05 R=-1     5.600 ms (prune 2.643, fin 2.957, rounds 3, left 7907977) -
+  msf c=1.5  g=1   t=0.05 R=-1     5.038 ms (prune 4.737, fin 0.301, rounds 2, left 1405234) -
+  cc  c=0.5  g=1   t=0.2 R=-1     9.703 ms (prune 1.448, fin 8.255, rounds 1, left 24387331) -
+  cc  c=0.75 g=1   t=0.2 R=-1     9.585 ms (prune 1.443, fin 8.141, rounds 1, left 24344935) -
+  cc  c=1    g=1   t=0.2 R=-1     9.029 ms (prune 1.413, fin 7.615, rounds 1, left 22404273) -
+  cc  c=2    g=1   t=0.2 R=-1     4.613 ms (prune 2.393, fin 2.220, rounds 3, left 6210198) -
+  cc  c=3    g=1   t=0.2 R=-1     4.523 ms (prune 2.388, fin 2.135, rounds 3, left 6114865) -
+  cc  c=4    g=1   t=0.2 R=-1     4.350 ms (prune 1.878, fin 2.472, rounds 2, left 7614457) -
+  nsys done
+== real-pokec (1632803,22301964)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0      7.182 ms (prune 0.023, fin 7.159, rounds 0, left 22301964) ok
+  cc  c=1.5  g=1   t=0   R=1      6.304 ms (prune 1.182, fin 5.122, rounds 1, left 14405152) -
+  cc  c=1.5  g=1   t=0   R=2      5.250 ms (prune 1.893, fin 3.356, rounds 2, left 9366344) -
+  cc  c=1.5  g=1   t=0   R=3      5.932 ms (prune 2.536, fin 3.396, rounds 3, left 9338244) -
+  cc  c=1.5  g=1   t=0   R=4      6.158 ms (prune 2.957, fin 3.201, rounds 4, left 8828595) -
+  cc  c=1.5  g=1   t=0   R=5      6.779 ms (prune 3.751, fin 3.028, rounds 5, left 7844234) -
+  cc  c=1.5  g=1   t=0   R=6      6.797 ms (prune 3.918, fin 2.879, rounds 6, left 7805449) -
+  msf c=1.5  g=1   t=0   R=0      7.154 ms (prune 0.053, fin 7.100, rounds 0, left 22301964) -
+  msf c=1.5  g=1   t=0   R=1      4.239 ms (prune 2.681, fin 1.559, rounds 1, left 12156825) -
+  msf c=1.5  g=1   t=0   R=2      4.726 ms (prune 4.035, fin 0.691, rounds 2, left 3841354) -
+  msf c=1.5  g=1   t=0   R=3      4.864 ms (prune 4.849, fin 0.015, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=4      4.854 ms (prune 4.838, fin 0.015, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=5      4.867 ms (prune 4.852, fin 0.015, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=6      4.866 ms (prune 4.851, fin 0.015, rounds 3, left 0) -
+  cc  c=1.5  g=1.5 t=0   R=1      6.098 ms (prune 1.151, fin 4.947, rounds 1, left 14405152) -
+  cc  c=1.5  g=1.5 t=0   R=2      4.857 ms (prune 1.877, fin 2.980, rounds 2, left 8466558) -
+  cc  c=1.5  g=1.5 t=0   R=3      5.577 ms (prune 2.453, fin 3.124, rounds 3, left 8423460) -
+  cc  c=1.5  g=1.5 t=0   R=4      5.646 ms (prune 2.450, fin 3.197, rounds 3, left 8532637) -
+  cc  c=1.5  g=1.5 t=0   R=5      5.449 ms (prune 2.391, fin 3.057, rounds 3, left 8601081) -
+  cc  c=1.5  g=1.5 t=0   R=6      5.368 ms (prune 2.393, fin 2.975, rounds 3, left 8443742) -
+  cc  c=1.5  g=2   t=0   R=1      6.120 ms (prune 1.151, fin 4.970, rounds 1, left 14405152) -
+  cc  c=1.5  g=2   t=0   R=2      5.025 ms (prune 1.937, fin 3.087, rounds 2, left 8470857) -
+  cc  c=1.5  g=2   t=0   R=3      5.310 ms (prune 2.386, fin 2.925, rounds 3, left 8429115) -
+  cc  c=1.5  g=2   t=0   R=4      5.347 ms (prune 2.397, fin 2.950, rounds 3, left 8428611) -
+  cc  c=1.5  g=2   t=0   R=5      5.343 ms (prune 2.398, fin 2.945, rounds 3, left 8433507) -
+  cc  c=1.5  g=2   t=0   R=6      5.347 ms (prune 2.397, fin 2.950, rounds 3, left 8420258) -
+  cc  c=1.5  g=1   t=0.2 R=-1     5.992 ms (prune 2.725, fin 3.267, rounds 3, left 9005191) -
+  msf c=1.5  g=1   t=0.2 R=-1     4.854 ms (prune 4.837, fin 0.016, rounds 3, left 0) -
+  cc  c=1.5  g=1   t=0.1 R=-1     6.034 ms (prune 2.495, fin 3.540, rounds 3, left 9327174) -
+  msf c=1.5  g=1   t=0.1 R=-1     4.853 ms (prune 4.838, fin 0.015, rounds 3, left 0) -
+  cc  c=1.5  g=1   t=0.05 R=-1     6.260 ms (prune 3.087, fin 3.173, rounds 4, left 8730096) -
+  msf c=1.5  g=1   t=0.05 R=-1     4.853 ms (prune 4.837, fin 0.015, rounds 3, left 0) -
+  cc  c=0.5  g=1   t=0.2 R=-1     7.545 ms (prune 1.219, fin 6.326, rounds 1, left 18116026) -
+  cc  c=0.75 g=1   t=0.2 R=-1     7.910 ms (prune 2.125, fin 5.785, rounds 2, left 16569554) -
+  cc  c=1    g=1   t=0.2 R=-1     6.688 ms (prune 2.037, fin 4.650, rounds 2, left 13141072) -
+  cc  c=2    g=1   t=0.2 R=-1     5.463 ms (prune 2.856, fin 2.607, rounds 4, left 7340340) -
+  cc  c=3    g=1   t=0.2 R=-1     4.725 ms (prune 2.306, fin 2.418, rounds 3, left 7434589) -
+  cc  c=4    g=1   t=0.2 R=-1     4.991 ms (prune 2.309, fin 2.682, rounds 3, left 8513473) -
+  nsys done
+== real-orkut (3072441,117185083)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     32.646 ms (prune 0.124, fin 32.522, rounds 0, left 117185083) ok
+  cc  c=1.5  g=1   t=0   R=1     34.236 ms (prune 6.244, fin 27.992, rounds 1, left 96673027) -
+  cc  c=1.5  g=1   t=0   R=2     38.581 ms (prune 11.515, fin 27.066, rounds 2, left 92995424) -
+  cc  c=1.5  g=1   t=0   R=3     35.380 ms (prune 14.988, fin 20.393, rounds 3, left 67239744) -
+  cc  c=1.5  g=1   t=0   R=4     40.168 ms (prune 20.100, fin 20.068, rounds 4, left 65671568) -
+  cc  c=1.5  g=1   t=0   R=5     43.762 ms (prune 24.980, fin 18.783, rounds 5, left 60091242) -
+  cc  c=1.5  g=1   t=0   R=6     45.029 ms (prune 29.266, fin 15.763, rounds 6, left 49377573) -
+  msf c=1.5  g=1   t=0   R=0     32.725 ms (prune 0.182, fin 32.543, rounds 0, left 117185083) -
+  msf c=1.5  g=1   t=0   R=1     21.850 ms (prune 10.077, fin 11.773, rounds 1, left 89735086) -
+  msf c=1.5  g=1   t=0   R=2     20.956 ms (prune 17.784, fin 3.172, rounds 2, left 42120615) -
+  msf c=1.5  g=1   t=0   R=3     23.011 ms (prune 22.195, fin 0.816, rounds 3, left 9012532) -
+  msf c=1.5  g=1   t=0   R=4     24.200 ms (prune 23.976, fin 0.224, rounds 4, left 411001) -
+  msf c=1.5  g=1   t=0   R=5     23.472 ms (prune 23.457, fin 0.015, rounds 4, left 0) -
+  msf c=1.5  g=1   t=0   R=6     24.049 ms (prune 23.824, fin 0.224, rounds 4, left 417247) -
+  cc  c=1.5  g=1.5 t=0   R=1     34.272 ms (prune 6.246, fin 28.027, rounds 1, left 96673027) -
+  cc  c=1.5  g=1.5 t=0   R=2     35.261 ms (prune 11.373, fin 23.888, rounds 2, left 80907504) -
+  cc  c=1.5  g=1.5 t=0   R=3     34.294 ms (prune 16.501, fin 17.792, rounds 3, left 58766255) -
+  cc  c=1.5  g=1.5 t=0   R=4     23.950 ms (prune 18.079, fin 5.871, rounds 4, left 20395035) -
+  cc  c=1.5  g=1.5 t=0   R=5     26.547 ms (prune 19.801, fin 6.746, rounds 5, left 22664709) -
+  cc  c=1.5  g=1.5 t=0   R=6     25.183 ms (prune 19.183, fin 6.000, rounds 5, left 20432910) -
+  cc  c=1.5  g=2   t=0   R=1     34.287 ms (prune 6.260, fin 28.028, rounds 1, left 96673027) -
+  cc  c=1.5  g=2   t=0   R=2     30.487 ms (prune 11.334, fin 19.153, rounds 2, left 64226266) -
+  cc  c=1.5  g=2   t=0   R=3     21.977 ms (prune 14.478, fin 7.499, rounds 3, left 27329974) -
+  cc  c=1.5  g=2   t=0   R=4     24.210 ms (prune 16.357, fin 7.854, rounds 4, left 27761463) -
+  cc  c=1.5  g=2   t=0   R=5     24.191 ms (prune 16.201, fin 7.990, rounds 4, left 28113893) -
+  cc  c=1.5  g=2   t=0   R=6     23.812 ms (prune 16.150, fin 7.662, rounds 4, left 27152899) -
+  cc  c=1.5  g=1   t=0.2 R=-1    34.266 ms (prune 6.250, fin 28.016, rounds 1, left 96673027) -
+  msf c=1.5  g=1   t=0.2 R=-1    23.784 ms (prune 23.768, fin 0.016, rounds 4, left 0) -
+  cc  c=1.5  g=1   t=0.1 R=-1    39.286 ms (prune 11.516, fin 27.769, rounds 2, left 94089890) -
+  msf c=1.5  g=1   t=0.1 R=-1    23.226 ms (prune 23.203, fin 0.024, rounds 4, left 0) -
+  cc  c=1.5  g=1   t=0.05 R=-1    37.970 ms (prune 15.498, fin 22.472, rounds 3, left 74655310) -
+  msf c=1.5  g=1   t=0.05 R=-1    22.776 ms (prune 22.759, fin 0.016, rounds 4, left 0) -
+  cc  c=0.5  g=1   t=0.2 R=-1    34.265 ms (prune 6.232, fin 28.033, rounds 1, left 96673027) -
+  cc  c=0.75 g=1   t=0.2 R=-1    34.260 ms (prune 6.231, fin 28.029, rounds 1, left 96673027) -
+  cc  c=1    g=1   t=0.2 R=-1    34.262 ms (prune 6.252, fin 28.010, rounds 1, left 96673027) -
+  cc  c=2    g=1   t=0.2 R=-1    33.763 ms (prune 6.224, fin 27.540, rounds 1, left 95067180) -
+  cc  c=3    g=1   t=0.2 R=-1    32.643 ms (prune 10.921, fin 21.722, rounds 2, left 74169745) -
+  cc  c=4    g=1   t=0.2 R=-1    29.540 ms (prune 16.634, fin 12.906, rounds 4, left 43982757) -
+  nsys done
+== real-lj (3997962,34681189)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     10.015 ms (prune 0.035, fin 9.980, rounds 0, left 34681189) ok
+  cc  c=1.5  g=1   t=0   R=1     11.526 ms (prune 2.035, fin 9.491, rounds 1, left 30660108) -
+  cc  c=1.5  g=1   t=0   R=2     11.468 ms (prune 3.696, fin 7.772, rounds 2, left 24050235) -
+  cc  c=1.5  g=1   t=0   R=3     12.021 ms (prune 5.138, fin 6.883, rounds 3, left 20690768) -
+  cc  c=1.5  g=1   t=0   R=4     13.560 ms (prune 6.849, fin 6.711, rounds 4, left 19834170) -
+  cc  c=1.5  g=1   t=0   R=5     13.273 ms (prune 7.354, fin 5.918, rounds 5, left 17303456) -
+  cc  c=1.5  g=1   t=0   R=6     14.073 ms (prune 5.326, fin 8.747, rounds 3, left 27836786) -
+  msf c=1.5  g=1   t=0   R=0     10.112 ms (prune 0.109, fin 10.002, rounds 0, left 34681189) -
+  msf c=1.5  g=1   t=0   R=1      8.926 ms (prune 4.052, fin 4.874, rounds 1, left 25336401) -
+  msf c=1.5  g=1   t=0   R=2      8.803 ms (prune 7.428, fin 1.375, rounds 2, left 6164824) -
+  msf c=1.5  g=1   t=0   R=3      9.075 ms (prune 9.051, fin 0.024, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=4      9.061 ms (prune 9.046, fin 0.015, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=5      9.074 ms (prune 9.057, fin 0.016, rounds 3, left 0) -
+  msf c=1.5  g=1   t=0   R=6      9.055 ms (prune 9.038, fin 0.016, rounds 3, left 0) -
+  cc  c=1.5  g=1.5 t=0   R=1     11.358 ms (prune 2.025, fin 9.333, rounds 1, left 30660108) -
+  cc  c=1.5  g=1.5 t=0   R=2      9.619 ms (prune 3.593, fin 6.027, rounds 2, left 18983024) -
+  cc  c=1.5  g=1.5 t=0   R=3      9.454 ms (prune 4.745, fin 4.708, rounds 3, left 15051392) -
+  cc  c=1.5  g=1.5 t=0   R=4     10.196 ms (prune 5.621, fin 4.575, rounds 4, left 14449012) -
+  cc  c=1.5  g=1.5 t=0   R=5     10.046 ms (prune 5.549, fin 4.497, rounds 4, left 14411257) -
+  cc  c=1.5  g=1.5 t=0   R=6     10.014 ms (prune 5.550, fin 4.464, rounds 4, left 14251594) -
+  cc  c=1.5  g=2   t=0   R=1     11.364 ms (prune 2.025, fin 9.340, rounds 1, left 30660108) -
+  cc  c=1.5  g=2   t=0   R=2      9.085 ms (prune 3.583, fin 5.502, rounds 2, left 18174977) -
+  cc  c=1.5  g=2   t=0   R=3     10.102 ms (prune 4.616, fin 5.485, rounds 3, left 18277196) -
+  cc  c=1.5  g=2   t=0   R=4     10.334 ms (prune 4.639, fin 5.695, rounds 3, left 18332110) -
+  cc  c=1.5  g=2   t=0   R=5     10.199 ms (prune 4.636, fin 5.563, rounds 3, left 18185550) -
+  cc  c=1.5  g=2   t=0   R=6     10.140 ms (prune 4.624, fin 5.516, rounds 3, left 18174977) -
+  cc  c=1.5  g=1   t=0.2 R=-1    11.358 ms (prune 2.021, fin 9.337, rounds 1, left 30660108) -
+  msf c=1.5  g=1   t=0.2 R=-1     9.059 ms (prune 9.044, fin 0.015, rounds 3, left 0) -
+  cc  c=1.5  g=1   t=0.1 R=-1    12.372 ms (prune 4.992, fin 7.380, rounds 3, left 22472204) -
+  msf c=1.5  g=1   t=0.1 R=-1     9.048 ms (prune 9.032, fin 0.016, rounds 3, left 0) -
+  cc  c=1.5  g=1   t=0.05 R=-1    13.069 ms (prune 3.775, fin 9.294, rounds 2, left 30220123) -
+  msf c=1.5  g=1   t=0.05 R=-1     9.068 ms (prune 9.052, fin 0.015, rounds 3, left 0) -
+  cc  c=0.5  g=1   t=0.2 R=-1    11.766 ms (prune 2.023, fin 9.743, rounds 1, left 34010430) -
+  cc  c=0.75 g=1   t=0.2 R=-1    11.752 ms (prune 2.036, fin 9.716, rounds 1, left 33521699) -
+  cc  c=1    g=1   t=0.2 R=-1    11.682 ms (prune 2.043, fin 9.639, rounds 1, left 32643397) -
+  cc  c=2    g=1   t=0.2 R=-1    10.745 ms (prune 1.986, fin 8.759, rounds 1, left 28525020) -
+  cc  c=3    g=1   t=0.2 R=-1     8.660 ms (prune 4.199, fin 4.461, rounds 3, left 15455555) -
+  cc  c=4    g=1   t=0.2 R=-1     7.984 ms (prune 3.137, fin 4.847, rounds 2, left 17962784) -
+  nsys done
+== real-hollywood (1139905,56375711)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     12.895 ms (prune 0.058, fin 12.837, rounds 0, left 56375711) ok
+  cc  c=1.5  g=1   t=0   R=1     16.249 ms (prune 3.045, fin 13.204, rounds 1, left 56341822) -
+  cc  c=1.5  g=1   t=0   R=2     19.504 ms (prune 6.041, fin 13.463, rounds 2, left 56237512) -
+  cc  c=1.5  g=1   t=0   R=3     22.368 ms (prune 9.029, fin 13.339, rounds 3, left 56112053) -
+  cc  c=1.5  g=1   t=0   R=4     25.537 ms (prune 11.990, fin 13.546, rounds 4, left 56207856) -
+  cc  c=1.5  g=1   t=0   R=5     28.576 ms (prune 14.926, fin 13.650, rounds 5, left 55756505) -
+  cc  c=1.5  g=1   t=0   R=6     32.454 ms (prune 17.925, fin 14.529, rounds 6, left 56145596) -
+  msf c=1.5  g=1   t=0   R=0     12.911 ms (prune 0.078, fin 12.833, rounds 0, left 56375711) -
+  msf c=1.5  g=1   t=0   R=1     17.205 ms (prune 4.193, fin 13.012, rounds 1, left 54946711) -
+  msf c=1.5  g=1   t=0   R=2     20.474 ms (prune 8.455, fin 12.019, rounds 2, left 49288597) -
+  msf c=1.5  g=1   t=0   R=3     23.732 ms (prune 12.232, fin 11.501, rounds 3, left 46452691) -
+  msf c=1.5  g=1   t=0   R=4     23.685 ms (prune 16.010, fin 7.675, rounds 4, left 41661089) -
+  msf c=1.5  g=1   t=0   R=5     21.874 ms (prune 19.627, fin 2.247, rounds 5, left 30128142) -
+  msf c=1.5  g=1   t=0   R=6     22.016 ms (prune 21.415, fin 0.601, rounds 6, left 8364524) -
+  cc  c=1.5  g=1.5 t=0   R=1     16.240 ms (prune 3.052, fin 13.188, rounds 1, left 56341822) -
+  cc  c=1.5  g=1.5 t=0   R=2     19.299 ms (prune 6.035, fin 13.265, rounds 2, left 56163409) -
+  cc  c=1.5  g=1.5 t=0   R=3     22.267 ms (prune 9.029, fin 13.238, rounds 3, left 54650740) -
+  cc  c=1.5  g=1.5 t=0   R=4     25.417 ms (prune 12.019, fin 13.399, rounds 4, left 55406619) -
+  cc  c=1.5  g=1.5 t=0   R=5     29.071 ms (prune 15.242, fin 13.829, rounds 5, left 51647587) -
+  cc  c=1.5  g=1.5 t=0   R=6     28.038 ms (prune 18.202, fin 9.836, rounds 6, left 38348652) -
+  cc  c=1.5  g=2   t=0   R=1     16.250 ms (prune 3.050, fin 13.200, rounds 1, left 56341822) -
+  cc  c=1.5  g=2   t=0   R=2     19.456 ms (prune 6.044, fin 13.412, rounds 2, left 56183077) -
+  cc  c=1.5  g=2   t=0   R=3     22.298 ms (prune 9.042, fin 13.255, rounds 3, left 54717339) -
+  cc  c=1.5  g=2   t=0   R=4     21.420 ms (prune 11.898, fin 9.522, rounds 4, left 39896032) -
+  cc  c=1.5  g=2   t=0   R=5     19.557 ms (prune 14.420, fin 5.137, rounds 5, left 26252388) -
+  cc  c=1.5  g=2   t=0   R=6     19.895 ms (prune 15.699, fin 4.196, rounds 6, left 22941240) -
+  cc  c=1.5  g=1   t=0.2 R=-1    16.255 ms (prune 3.047, fin 13.208, rounds 1, left 56341822) -
+  msf c=1.5  g=1   t=0.2 R=-1    17.208 ms (prune 4.196, fin 13.012, rounds 1, left 54946711) -
+  cc  c=1.5  g=1   t=0.1 R=-1    16.269 ms (prune 3.048, fin 13.221, rounds 1, left 56341822) -
+  msf c=1.5  g=1   t=0.1 R=-1    17.206 ms (prune 4.197, fin 13.009, rounds 1, left 54946711) -
+  cc  c=1.5  g=1   t=0.05 R=-1    16.206 ms (prune 3.048, fin 13.158, rounds 1, left 56341822) -
+  msf c=1.5  g=1   t=0.05 R=-1    17.185 ms (prune 4.196, fin 12.988, rounds 1, left 54946711) -
+  cc  c=0.5  g=1   t=0.2 R=-1    16.240 ms (prune 3.041, fin 13.199, rounds 1, left 56341822) -
+  cc  c=0.75 g=1   t=0.2 R=-1    16.410 ms (prune 3.045, fin 13.365, rounds 1, left 56341822) -
+  cc  c=1    g=1   t=0.2 R=-1    16.250 ms (prune 3.052, fin 13.198, rounds 1, left 56341822) -
+  cc  c=2    g=1   t=0.2 R=-1    16.292 ms (prune 3.052, fin 13.240, rounds 1, left 56341822) -
+  cc  c=3    g=1   t=0.2 R=-1    16.243 ms (prune 3.054, fin 13.190, rounds 1, left 56302691) -
+  cc  c=4    g=1   t=0.2 R=-1    16.240 ms (prune 3.061, fin 13.179, rounds 1, left 56171779) -
+  nsys done
+== real-gplus (107614,12238285)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0      2.753 ms (prune 0.010, fin 2.743, rounds 0, left 12238285) ok
+  cc  c=1.5  g=1   t=0   R=1      2.491 ms (prune 0.643, fin 1.848, rounds 1, left 7944860) -
+  cc  c=1.5  g=1   t=0   R=2      2.290 ms (prune 1.077, fin 1.213, rounds 2, left 5237739) -
+  cc  c=1.5  g=1   t=0   R=3      2.259 ms (prune 1.512, fin 0.747, rounds 3, left 3035257) -
+  cc  c=1.5  g=1   t=0   R=4      2.202 ms (prune 1.431, fin 0.770, rounds 4, left 3210830) -
+  cc  c=1.5  g=1   t=0   R=5      2.593 ms (prune 1.822, fin 0.770, rounds 5, left 3052702) -
+  cc  c=1.5  g=1   t=0   R=6      2.682 ms (prune 2.031, fin 0.650, rounds 6, left 2365511) -
+  msf c=1.5  g=1   t=0   R=0      2.753 ms (prune 0.014, fin 2.739, rounds 0, left 12238285) -
+  msf c=1.5  g=1   t=0   R=1      1.833 ms (prune 1.085, fin 0.748, rounds 1, left 7500572) -
+  msf c=1.5  g=1   t=0   R=2      1.998 ms (prune 1.769, fin 0.228, rounds 2, left 1514646) -
+  msf c=1.5  g=1   t=0   R=3      2.173 ms (prune 2.012, fin 0.161, rounds 3, left 471607) -
+  msf c=1.5  g=1   t=0   R=4      2.247 ms (prune 2.170, fin 0.077, rounds 4, left 66957) -
+  msf c=1.5  g=1   t=0   R=5      2.238 ms (prune 2.175, fin 0.063, rounds 4, left 31019) -
+  msf c=1.5  g=1   t=0   R=6      2.244 ms (prune 2.167, fin 0.077, rounds 4, left 53228) -
+  cc  c=1.5  g=1.5 t=0   R=1      2.491 ms (prune 0.646, fin 1.845, rounds 1, left 7944860) -
+  cc  c=1.5  g=1.5 t=0   R=2      2.008 ms (prune 1.088, fin 0.920, rounds 2, left 4004995) -
+  cc  c=1.5  g=1.5 t=0   R=3      2.012 ms (prune 1.289, fin 0.723, rounds 3, left 2992886) -
+  cc  c=1.5  g=1.5 t=0   R=4      2.088 ms (prune 1.545, fin 0.543, rounds 4, left 1808174) -
+  cc  c=1.5  g=1.5 t=0   R=5      2.063 ms (prune 1.684, fin 0.380, rounds 5, left 940696) -
+  cc  c=1.5  g=1.5 t=0   R=6      2.333 ms (prune 1.964, fin 0.369, rounds 6, left 947119) -
+  cc  c=1.5  g=2   t=0   R=1      2.497 ms (prune 0.644, fin 1.853, rounds 1, left 7944860) -
+  cc  c=1.5  g=2   t=0   R=2      2.014 ms (prune 1.076, fin 0.938, rounds 2, left 4086088) -
+  cc  c=1.5  g=2   t=0   R=3      1.898 ms (prune 1.348, fin 0.551, rounds 3, left 1916875) -
+  cc  c=1.5  g=2   t=0   R=4      2.234 ms (prune 1.750, fin 0.484, rounds 4, left 1454190) -
+  cc  c=1.5  g=2   t=0   R=5      2.458 ms (prune 1.946, fin 0.511, rounds 5, left 1703950) -
+  cc  c=1.5  g=2   t=0   R=6      2.746 ms (prune 2.278, fin 0.468, rounds 6, left 1370906) -
+  cc  c=1.5  g=1   t=0.2 R=-1     2.341 ms (prune 1.328, fin 1.013, rounds 3, left 4325314) -
+  msf c=1.5  g=1   t=0.2 R=-1     2.247 ms (prune 2.170, fin 0.078, rounds 4, left 62789) -
+  cc  c=1.5  g=1   t=0.1 R=-1     2.410 ms (prune 1.338, fin 1.072, rounds 3, left 4606424) -
+  msf c=1.5  g=1   t=0.1 R=-1     2.249 ms (prune 2.172, fin 0.077, rounds 4, left 57014) -
+  cc  c=1.5  g=1   t=0.05 R=-1     2.426 ms (prune 1.509, fin 0.917, rounds 4, left 3935242) -
+  msf c=1.5  g=1   t=0.05 R=-1     2.224 ms (prune 2.164, fin 0.060, rounds 4, left 23994) -
+  cc  c=0.5  g=1   t=0.2 R=-1     2.173 ms (prune 1.301, fin 0.872, rounds 3, left 3747487) -
+  cc  c=0.75 g=1   t=0.2 R=-1     2.185 ms (prune 1.289, fin 0.897, rounds 3, left 3785280) -
+  cc  c=1    g=1   t=0.2 R=-1     2.505 ms (prune 1.360, fin 1.145, rounds 3, left 4890079) -
+  cc  c=2    g=1   t=0.2 R=-1     2.013 ms (prune 1.264, fin 0.749, rounds 3, left 3062068) -
+  cc  c=3    g=1   t=0.2 R=-1     2.180 ms (prune 1.313, fin 0.867, rounds 3, left 3725803) -
+  cc  c=4    g=1   t=0.2 R=-1     2.142 ms (prune 1.291, fin 0.851, rounds 3, left 3717230) -
+  nsys done
+== er-1m-d128 (1000000,63995819)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     24.724 ms (prune 0.065, fin 24.660, rounds 0, left 63995819) ok
+  cc  c=1.5  g=1   t=0   R=1      4.787 ms (prune 2.998, fin 1.789, rounds 1, left 3300450) -
+  cc  c=1.5  g=1   t=0   R=2      4.481 ms (prune 3.170, fin 1.311, rounds 2, left 2226513) -
+  cc  c=1.5  g=1   t=0   R=3      4.635 ms (prune 3.342, fin 1.292, rounds 3, left 2167777) -
+  cc  c=1.5  g=1   t=0   R=4      4.609 ms (prune 3.529, fin 1.080, rounds 4, left 1526887) -
+  cc  c=1.5  g=1   t=0   R=5      4.813 ms (prune 3.731, fin 1.081, rounds 5, left 1504751) -
+  cc  c=1.5  g=1   t=0   R=6      5.006 ms (prune 3.943, fin 1.063, rounds 6, left 1482167) -
+  msf c=1.5  g=1   t=0   R=0     24.747 ms (prune 0.085, fin 24.662, rounds 0, left 63995819) -
+  msf c=1.5  g=1   t=0   R=1      7.468 ms (prune 7.358, fin 0.110, rounds 1, left 684359) -
+  msf c=1.5  g=1   t=0   R=2      7.451 ms (prune 7.341, fin 0.111, rounds 1, left 684359) -
+  msf c=1.5  g=1   t=0   R=3      7.469 ms (prune 7.358, fin 0.111, rounds 1, left 684359) -
+  msf c=1.5  g=1   t=0   R=4      7.455 ms (prune 7.344, fin 0.111, rounds 1, left 684359) -
+  msf c=1.5  g=1   t=0   R=5      7.456 ms (prune 7.344, fin 0.112, rounds 1, left 684359) -
+  msf c=1.5  g=1   t=0   R=6      7.457 ms (prune 7.346, fin 0.111, rounds 1, left 684359) -
+  cc  c=1.5  g=1.5 t=0   R=1      4.576 ms (prune 2.889, fin 1.687, rounds 1, left 3300450) -
+  cc  c=1.5  g=1.5 t=0   R=2      4.725 ms (prune 3.183, fin 1.542, rounds 2, left 2854148) -
+  cc  c=1.5  g=1.5 t=0   R=3      4.908 ms (prune 3.457, fin 1.451, rounds 3, left 2539785) -
+  cc  c=1.5  g=1.5 t=0   R=4      5.041 ms (prune 3.697, fin 1.343, rounds 4, left 2260653) -
+  cc  c=1.5  g=1.5 t=0   R=5      5.207 ms (prune 3.947, fin 1.260, rounds 5, left 2053405) -
+  cc  c=1.5  g=1.5 t=0   R=6      5.431 ms (prune 4.153, fin 1.278, rounds 6, left 2062787) -
+  cc  c=1.5  g=2   t=0   R=1      4.581 ms (prune 2.894, fin 1.687, rounds 1, left 3300450) -
+  cc  c=1.5  g=2   t=0   R=2      4.726 ms (prune 3.149, fin 1.577, rounds 2, left 2975433) -
+  cc  c=1.5  g=2   t=0   R=3      4.988 ms (prune 3.446, fin 1.542, rounds 3, left 2841360) -
+  cc  c=1.5  g=2   t=0   R=4      5.076 ms (prune 3.658, fin 1.418, rounds 4, left 2447809) -
+  cc  c=1.5  g=2   t=0   R=5      5.285 ms (prune 3.965, fin 1.320, rounds 5, left 2208072) -
+  cc  c=1.5  g=2   t=0   R=6      5.551 ms (prune 4.172, fin 1.379, rounds 6, left 2369162) -
+  cc  c=1.5  g=1   t=0.2 R=-1     4.681 ms (prune 3.369, fin 1.312, rounds 3, left 2212460) -
+  msf c=1.5  g=1   t=0.2 R=-1     7.458 ms (prune 7.347, fin 0.111, rounds 1, left 684359) -
+  cc  c=1.5  g=1   t=0.1 R=-1     4.667 ms (prune 3.358, fin 1.309, rounds 3, left 2226290) -
+  msf c=1.5  g=1   t=0.1 R=-1     7.462 ms (prune 7.351, fin 0.111, rounds 1, left 684359) -
+  cc  c=1.5  g=1   t=0.05 R=-1     4.687 ms (prune 3.359, fin 1.328, rounds 3, left 2280709) -
+  msf c=1.5  g=1   t=0.05 R=-1     7.466 ms (prune 7.356, fin 0.110, rounds 1, left 684359) -
+  cc  c=0.5  g=1   t=0.2 R=-1     4.782 ms (prune 3.095, fin 1.687, rounds 2, left 3300431) -
+  cc  c=0.75 g=1   t=0.2 R=-1     4.593 ms (prune 3.129, fin 1.463, rounds 2, left 2642875) -
+  cc  c=1    g=1   t=0.2 R=-1     4.607 ms (prune 3.371, fin 1.236, rounds 3, left 2037778) -
+  cc  c=2    g=1   t=0.2 R=-1     4.657 ms (prune 3.196, fin 1.461, rounds 2, left 2647058) -
+  cc  c=3    g=1   t=0.2 R=-1     4.731 ms (prune 3.155, fin 1.576, rounds 2, left 2961363) -
+  cc  c=4    g=1   t=0.2 R=-1     4.809 ms (prune 3.207, fin 1.602, rounds 2, left 3004811) -
+  nsys done
+== er-4m-d32 (4000000,63999582)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     26.307 ms (prune 0.067, fin 26.240, rounds 0, left 63999582) ok
+  cc  c=1.5  g=1   t=0   R=1     10.175 ms (prune 3.299, fin 6.876, rounds 1, left 12606452) -
+  cc  c=1.5  g=1   t=0   R=2      9.846 ms (prune 4.034, fin 5.811, rounds 2, left 10847751) -
+  cc  c=1.5  g=1   t=0   R=3      8.801 ms (prune 4.587, fin 4.215, rounds 3, left 7008997) -
+  cc  c=1.5  g=1   t=0   R=4      9.392 ms (prune 5.391, fin 4.001, rounds 4, left 6386626) -
+  cc  c=1.5  g=1   t=0   R=5      9.830 ms (prune 5.962, fin 3.868, rounds 5, left 6059394) -
+  cc  c=1.5  g=1   t=0   R=6     10.701 ms (prune 6.358, fin 4.342, rounds 6, left 7276629) -
+  msf c=1.5  g=1   t=0   R=0     26.375 ms (prune 0.144, fin 26.231, rounds 0, left 63999582) -
+  msf c=1.5  g=1   t=0   R=1     11.506 ms (prune 10.885, fin 0.621, rounds 1, left 6570356) -
+  msf c=1.5  g=1   t=0   R=2     11.839 ms (prune 11.815, fin 0.025, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=3     11.804 ms (prune 11.771, fin 0.033, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=4     11.821 ms (prune 11.789, fin 0.032, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=5     11.818 ms (prune 11.785, fin 0.033, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=6     11.805 ms (prune 11.779, fin 0.026, rounds 2, left 0) -
+  cc  c=1.5  g=1.5 t=0   R=1      9.763 ms (prune 3.175, fin 6.588, rounds 1, left 12606452) -
+  cc  c=1.5  g=1.5 t=0   R=2      8.748 ms (prune 4.019, fin 4.729, rounds 2, left 8221190) -
+  cc  c=1.5  g=1.5 t=0   R=3      9.308 ms (prune 4.755, fin 4.553, rounds 3, left 7740557) -
+  cc  c=1.5  g=1.5 t=0   R=4      9.610 ms (prune 5.441, fin 4.169, rounds 4, left 6812022) -
+  cc  c=1.5  g=1.5 t=0   R=5     10.145 ms (prune 6.088, fin 4.058, rounds 5, left 6553786) -
+  cc  c=1.5  g=1.5 t=0   R=6     10.484 ms (prune 6.550, fin 3.934, rounds 6, left 6212466) -
+  cc  c=1.5  g=2   t=0   R=1      9.751 ms (prune 3.181, fin 6.571, rounds 1, left 12606452) -
+  cc  c=1.5  g=2   t=0   R=2     10.106 ms (prune 4.089, fin 6.018, rounds 2, left 11237877) -
+  cc  c=1.5  g=2   t=0   R=3     10.254 ms (prune 4.904, fin 5.350, rounds 3, left 9671750) -
+  cc  c=1.5  g=2   t=0   R=4     10.536 ms (prune 5.789, fin 4.747, rounds 4, left 8206087) -
+  cc  c=1.5  g=2   t=0   R=5     10.873 ms (prune 6.453, fin 4.420, rounds 5, left 7442126) -
+  cc  c=1.5  g=2   t=0   R=6     11.345 ms (prune 7.127, fin 4.218, rounds 6, left 6924255) -
+  cc  c=1.5  g=1   t=0.2 R=-1     8.722 ms (prune 4.579, fin 4.143, rounds 3, left 6807382) -
+  msf c=1.5  g=1   t=0.2 R=-1    11.832 ms (prune 11.801, fin 0.032, rounds 2, left 0) -
+  cc  c=1.5  g=1   t=0.1 R=-1     8.875 ms (prune 4.608, fin 4.267, rounds 3, left 7124837) -
+  msf c=1.5  g=1   t=0.1 R=-1    11.813 ms (prune 11.786, fin 0.027, rounds 2, left 0) -
+  cc  c=1.5  g=1   t=0.05 R=-1     8.960 ms (prune 4.568, fin 4.392, rounds 3, left 7431202) -
+  msf c=1.5  g=1   t=0.05 R=-1    11.835 ms (prune 11.810, fin 0.026, rounds 2, left 0) -
+  cc  c=0.5  g=1   t=0.2 R=-1    29.491 ms (prune 3.706, fin 25.785, rounds 1, left 63169641) -
+  cc  c=0.75 g=1   t=0.2 R=-1    29.479 ms (prune 3.706, fin 25.773, rounds 1, left 63169641) -
+  cc  c=1    g=1   t=0.2 R=-1    11.834 ms (prune 6.329, fin 5.505, rounds 4, left 10096614) -
+  cc  c=2    g=1   t=0.2 R=-1     8.622 ms (prune 3.882, fin 4.740, rounds 2, left 8253133) -
+  cc  c=3    g=1   t=0.2 R=-1     9.967 ms (prune 4.029, fin 5.938, rounds 2, left 11041111) -
+  cc  c=4    g=1   t=0.2 R=-1    11.836 ms (prune 4.225, fin 7.611, rounds 2, left 15052918) -
+  nsys done
+== rmat-s22 (4194304,64154088)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     20.738 ms (prune 0.068, fin 20.670, rounds 0, left 64154088) ok
+  cc  c=1.5  g=1   t=0   R=1      7.555 ms (prune 3.328, fin 4.227, rounds 1, left 10307843) -
+  cc  c=1.5  g=1   t=0   R=2      7.195 ms (prune 3.873, fin 3.322, rounds 2, left 7865591) -
+  cc  c=1.5  g=1   t=0   R=3      7.519 ms (prune 4.433, fin 3.087, rounds 3, left 7264002) -
+  cc  c=1.5  g=1   t=0   R=4      8.041 ms (prune 4.963, fin 3.078, rounds 4, left 7234862) -
+  cc  c=1.5  g=1   t=0   R=5      8.527 ms (prune 5.510, fin 3.017, rounds 5, left 7008322) -
+  cc  c=1.5  g=1   t=0   R=6      9.116 ms (prune 5.995, fin 3.121, rounds 6, left 7309566) -
+  msf c=1.5  g=1   t=0   R=0     20.832 ms (prune 0.146, fin 20.686, rounds 0, left 64154088) -
+  msf c=1.5  g=1   t=0   R=1      8.594 ms (prune 7.332, fin 1.263, rounds 1, left 5043457) -
+  msf c=1.5  g=1   t=0   R=2      8.979 ms (prune 8.774, fin 0.205, rounds 2, left 52613) -
+  msf c=1.5  g=1   t=0   R=3      8.995 ms (prune 8.788, fin 0.207, rounds 2, left 58761) -
+  msf c=1.5  g=1   t=0   R=4      8.989 ms (prune 8.794, fin 0.195, rounds 2, left 40828) -
+  msf c=1.5  g=1   t=0   R=5      8.983 ms (prune 8.772, fin 0.211, rounds 2, left 62599) -
+  msf c=1.5  g=1   t=0   R=6      8.984 ms (prune 8.780, fin 0.204, rounds 2, left 52093) -
+  cc  c=1.5  g=1.5 t=0   R=1      7.289 ms (prune 3.190, fin 4.099, rounds 1, left 10307843) -
+  cc  c=1.5  g=1.5 t=0   R=2      7.757 ms (prune 3.938, fin 3.819, rounds 2, left 9384770) -
+  cc  c=1.5  g=1.5 t=0   R=3      8.103 ms (prune 4.655, fin 3.447, rounds 3, left 8276608) -
+  cc  c=1.5  g=1.5 t=0   R=4      8.665 ms (prune 5.270, fin 3.395, rounds 4, left 8108659) -
+  cc  c=1.5  g=1.5 t=0   R=5      9.097 ms (prune 5.769, fin 3.328, rounds 5, left 7901253) -
+  cc  c=1.5  g=1.5 t=0   R=6      9.605 ms (prune 6.370, fin 3.236, rounds 6, left 7629333) -
+  cc  c=1.5  g=2   t=0   R=1      7.280 ms (prune 3.199, fin 4.080, rounds 1, left 10307843) -
+  cc  c=1.5  g=2   t=0   R=2      7.661 ms (prune 3.908, fin 3.753, rounds 2, left 9204803) -
+  cc  c=1.5  g=2   t=0   R=3      8.011 ms (prune 4.571, fin 3.439, rounds 3, left 8302335) -
+  cc  c=1.5  g=2   t=0   R=4      8.614 ms (prune 5.267, fin 3.347, rounds 4, left 8000931) -
+  cc  c=1.5  g=2   t=0   R=5      9.049 ms (prune 5.806, fin 3.243, rounds 5, left 7672213) -
+  cc  c=1.5  g=2   t=0   R=6      9.523 ms (prune 6.385, fin 3.138, rounds 6, left 7338765) -
+  cc  c=1.5  g=1   t=0.2 R=-1     7.609 ms (prune 4.384, fin 3.225, rounds 3, left 7637371) -
+  msf c=1.5  g=1   t=0.2 R=-1     8.992 ms (prune 8.782, fin 0.210, rounds 2, left 65282) -
+  cc  c=1.5  g=1   t=0.1 R=-1     7.612 ms (prune 4.421, fin 3.191, rounds 3, left 7603318) -
+  msf c=1.5  g=1   t=0.1 R=-1     8.977 ms (prune 8.787, fin 0.190, rounds 2, left 37808) -
+  cc  c=1.5  g=1   t=0.05 R=-1     7.610 ms (prune 4.438, fin 3.172, rounds 3, left 7486593) -
+  msf c=1.5  g=1   t=0.05 R=-1     8.987 ms (prune 8.783, fin 0.204, rounds 2, left 46124) -
+  cc  c=0.5  g=1   t=0.2 R=-1     7.974 ms (prune 3.900, fin 4.073, rounds 2, left 10222515) -
+  cc  c=0.75 g=1   t=0.2 R=-1     7.213 ms (prune 4.342, fin 2.871, rounds 3, left 6621425) -
+  cc  c=1    g=1   t=0.2 R=-1     7.237 ms (prune 4.385, fin 2.852, rounds 3, left 6579762) -
+  cc  c=2    g=1   t=0.2 R=-1     8.170 ms (prune 3.970, fin 4.200, rounds 2, left 10558447) -
+  cc  c=3    g=1   t=0.2 R=-1     9.250 ms (prune 4.084, fin 5.166, rounds 2, left 13452458) -
+  cc  c=4    g=1   t=0.2 R=-1    10.793 ms (prune 4.266, fin 6.527, rounds 2, left 17846779) -
+  nsys done
+== rgg-4m-d32 (4000000,63899221)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     14.108 ms (prune 0.067, fin 14.041, rounds 0, left 63899221) ok
+  cc  c=1.5  g=1   t=0   R=1      7.972 ms (prune 2.811, fin 5.161, rounds 1, left 13211440) -
+  cc  c=1.5  g=1   t=0   R=2      7.665 ms (prune 3.743, fin 3.922, rounds 2, left 8406363) -
+  cc  c=1.5  g=1   t=0   R=3      7.958 ms (prune 4.475, fin 3.483, rounds 3, left 6633836) -
+  cc  c=1.5  g=1   t=0   R=4      8.762 ms (prune 5.255, fin 3.508, rounds 4, left 6830870) -
+  cc  c=1.5  g=1   t=0   R=5      9.300 ms (prune 5.933, fin 3.367, rounds 5, left 6145018) -
+  cc  c=1.5  g=1   t=0   R=6      9.866 ms (prune 6.413, fin 3.453, rounds 6, left 6506917) -
+  msf c=1.5  g=1   t=0   R=0     14.208 ms (prune 0.141, fin 14.067, rounds 0, left 63899221) -
+  msf c=1.5  g=1   t=0   R=1      8.132 ms (prune 7.463, fin 0.669, rounds 1, left 7316855) -
+  msf c=1.5  g=1   t=0   R=2      8.475 ms (prune 8.444, fin 0.032, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=3      8.490 ms (prune 8.458, fin 0.032, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=4      8.479 ms (prune 8.451, fin 0.028, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=5      8.479 ms (prune 8.446, fin 0.033, rounds 2, left 0) -
+  msf c=1.5  g=1   t=0   R=6      8.470 ms (prune 8.439, fin 0.032, rounds 2, left 0) -
+  cc  c=1.5  g=1.5 t=0   R=1      7.771 ms (prune 2.801, fin 4.970, rounds 1, left 13211440) -
+  cc  c=1.5  g=1.5 t=0   R=2      7.873 ms (prune 3.853, fin 4.019, rounds 2, left 8746132) -
+  cc  c=1.5  g=1.5 t=0   R=3      8.334 ms (prune 4.718, fin 3.617, rounds 3, left 7274398) -
+  cc  c=1.5  g=1.5 t=0   R=4      9.052 ms (prune 5.521, fin 3.532, rounds 4, left 6886659) -
+  cc  c=1.5  g=1.5 t=0   R=5      9.565 ms (prune 6.130, fin 3.435, rounds 5, left 6476685) -
+  cc  c=1.5  g=1.5 t=0   R=6     10.124 ms (prune 6.702, fin 3.421, rounds 6, left 6400701) -
+  cc  c=1.5  g=2   t=0   R=1      7.776 ms (prune 2.797, fin 4.979, rounds 1, left 13211440) -
+  cc  c=1.5  g=2   t=0   R=2      8.429 ms (prune 3.928, fin 4.501, rounds 2, left 11439559) -
+  cc  c=1.5  g=2   t=0   R=3      9.278 ms (prune 5.005, fin 4.274, rounds 3, left 10604470) -
+  cc  c=1.5  g=2   t=0   R=4     10.067 ms (prune 5.987, fin 4.080, rounds 4, left 9757300) -
+  cc  c=1.5  g=2   t=0   R=5     10.691 ms (prune 6.805, fin 3.886, rounds 5, left 8604327) -
+  cc  c=1.5  g=2   t=0   R=6     11.003 ms (prune 7.409, fin 3.594, rounds 6, left 7102470) -
+  cc  c=1.5  g=1   t=0.2 R=-1     8.236 ms (prune 3.771, fin 4.465, rounds 2, left 11187928) -
+  msf c=1.5  g=1   t=0.2 R=-1     8.471 ms (prune 8.439, fin 0.033, rounds 2, left 0) -
+  cc  c=1.5  g=1   t=0.1 R=-1     8.185 ms (prune 4.493, fin 3.691, rounds 3, left 7752321) -
+  msf c=1.5  g=1   t=0.1 R=-1     8.474 ms (prune 8.441, fin 0.033, rounds 2, left 0) -
+  cc  c=1.5  g=1   t=0.05 R=-1     8.368 ms (prune 4.483, fin 3.885, rounds 3, left 8692490) -
+  msf c=1.5  g=1   t=0.05 R=-1     8.471 ms (prune 8.438, fin 0.033, rounds 2, left 0) -
+  cc  c=0.5  g=1   t=0.2 R=-1    15.798 ms (prune 5.482, fin 10.317, rounds 2, left 39603677) -
+  cc  c=0.75 g=1   t=0.2 R=-1    11.524 ms (prune 6.170, fin 5.354, rounds 3, left 15939476) -
+  cc  c=1    g=1   t=0.2 R=-1     8.651 ms (prune 5.008, fin 3.643, rounds 3, left 7388804) -
+  cc  c=2    g=1   t=0.2 R=-1     7.687 ms (prune 3.732, fin 3.955, rounds 2, left 8587568) -
+  cc  c=3    g=1   t=0.2 R=-1     8.226 ms (prune 3.867, fin 4.358, rounds 2, left 10776551) -
+  cc  c=4    g=1   t=0.2 R=-1     9.182 ms (prune 4.257, fin 4.925, rounds 2, left 13756896) -
+  nsys done
+== rgg-16m-d8 (16000000,63979125)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0     18.315 ms (prune 0.066, fin 18.250, rounds 0, left 63979125) ok
+  cc  c=1.5  g=1   t=0   R=1     18.361 ms (prune 3.625, fin 14.736, rounds 1, left 30719516) -
+  cc  c=1.5  g=1   t=0   R=2     21.374 ms (prune 6.349, fin 15.025, rounds 2, left 27192100) -
+  cc  c=1.5  g=1   t=0   R=3     24.971 ms (prune 9.095, fin 15.876, rounds 3, left 26411782) -
+  cc  c=1.5  g=1   t=0   R=4     28.595 ms (prune 12.069, fin 16.526, rounds 4, left 26945121) -
+  cc  c=1.5  g=1   t=0   R=5     32.045 ms (prune 15.468, fin 16.577, rounds 5, left 25242397) -
+  cc  c=1.5  g=1   t=0   R=6     34.796 ms (prune 18.143, fin 16.653, rounds 6, left 24222816) -
+  msf c=1.5  g=1   t=0   R=0     18.869 ms (prune 0.365, fin 18.504, rounds 0, left 63979125) -
+  msf c=1.5  g=1   t=0   R=1     18.854 ms (prune 17.766, fin 1.087, rounds 1, left 3166918) -
+  msf c=1.5  g=1   t=0   R=2     18.854 ms (prune 17.761, fin 1.093, rounds 1, left 3166918) -
+  msf c=1.5  g=1   t=0   R=3     18.849 ms (prune 17.758, fin 1.091, rounds 1, left 3166918) -
+  msf c=1.5  g=1   t=0   R=4     18.876 ms (prune 17.790, fin 1.086, rounds 1, left 3166918) -
+  msf c=1.5  g=1   t=0   R=5     18.854 ms (prune 17.766, fin 1.087, rounds 1, left 3166918) -
+  msf c=1.5  g=1   t=0   R=6     18.830 ms (prune 17.741, fin 1.090, rounds 1, left 3166918) -
+  cc  c=1.5  g=1.5 t=0   R=1     18.270 ms (prune 3.626, fin 14.644, rounds 1, left 30719516) -
+  cc  c=1.5  g=1.5 t=0   R=2     22.175 ms (prune 6.382, fin 15.793, rounds 2, left 29231050) -
+  cc  c=1.5  g=1.5 t=0   R=3     25.619 ms (prune 9.425, fin 16.194, rounds 3, left 27869510) -
+  cc  c=1.5  g=1.5 t=0   R=4     29.388 ms (prune 12.968, fin 16.420, rounds 4, left 26452802) -
+  cc  c=1.5  g=1.5 t=0   R=5     32.965 ms (prune 16.199, fin 16.767, rounds 5, left 26071340) -
+  cc  c=1.5  g=1.5 t=0   R=6     36.431 ms (prune 19.320, fin 17.111, rounds 6, left 25985416) -
+  cc  c=1.5  g=2   t=0   R=1     18.377 ms (prune 3.634, fin 14.742, rounds 1, left 30719516) -
+  cc  c=1.5  g=2   t=0   R=2     22.049 ms (prune 6.333, fin 15.716, rounds 2, left 29277081) -
+  cc  c=1.5  g=2   t=0   R=3     26.004 ms (prune 9.458, fin 16.546, rounds 3, left 29002591) -
+  cc  c=1.5  g=2   t=0   R=4     29.377 ms (prune 12.779, fin 16.599, rounds 4, left 27267316) -
+  cc  c=1.5  g=2   t=0   R=5     32.524 ms (prune 16.066, fin 16.458, rounds 5, left 24796583) -
+  cc  c=1.5  g=2   t=0   R=6     36.028 ms (prune 19.277, fin 16.751, rounds 6, left 24573563) -
+  cc  c=1.5  g=1   t=0.2 R=-1    21.450 ms (prune 6.372, fin 15.078, rounds 2, left 27591710) -
+  msf c=1.5  g=1   t=0.2 R=-1    18.817 ms (prune 17.731, fin 1.086, rounds 1, left 3166918) -
+  cc  c=1.5  g=1   t=0.1 R=-1    21.476 ms (prune 6.378, fin 15.098, rounds 2, left 27651907) -
+  msf c=1.5  g=1   t=0.1 R=-1    18.855 ms (prune 17.767, fin 1.087, rounds 1, left 3166918) -
+  cc  c=1.5  g=1   t=0.05 R=-1    25.302 ms (prune 9.163, fin 16.139, rounds 3, left 27788278) -
+  msf c=1.5  g=1   t=0.05 R=-1    18.879 ms (prune 17.786, fin 1.094, rounds 1, left 3166918) -
+  cc  c=0.5  g=1   t=0.2 R=-1    22.473 ms (prune 3.833, fin 18.640, rounds 1, left 52719163) -
+  cc  c=0.75 g=1   t=0.2 R=-1    24.578 ms (prune 6.551, fin 18.027, rounds 2, left 38769228) -
+  cc  c=1    g=1   t=0.2 R=-1    22.331 ms (prune 6.123, fin 16.208, rounds 2, left 29486015) -
+  cc  c=2    g=1   t=0.2 R=-1    22.986 ms (prune 6.972, fin 16.014, rounds 2, left 32282591) -
+  cc  c=3    g=1   t=0.2 R=-1    26.618 ms (prune 8.243, fin 18.375, rounds 2, left 44695030) -
+  cc  c=4    g=1   t=0.2 R=-1    23.978 ms (prune 4.378, fin 19.600, rounds 1, left 60142563) -
+  nsys done
+== grid2d-2k (4000000,7996000)
+  trace done
+  cc  c=1.5  g=1   t=0   R=0      3.755 ms (prune 0.007, fin 3.748, rounds 0, left 7996000) ok
+  cc  c=1.5  g=1   t=0   R=1      4.027 ms (prune 0.604, fin 3.423, rounds 1, left 6263229) -
+  cc  c=1.5  g=1   t=0   R=2      4.473 ms (prune 1.162, fin 3.311, rounds 2, left 5653483) -
+  cc  c=1.5  g=1   t=0   R=3      4.835 ms (prune 1.658, fin 3.177, rounds 3, left 5119308) -
+  cc  c=1.5  g=1   t=0   R=4      5.268 ms (prune 2.142, fin 3.126, rounds 4, left 4871409) -
+  cc  c=1.5  g=1   t=0   R=5      5.718 ms (prune 2.636, fin 3.082, rounds 5, left 4757337) -
+  cc  c=1.5  g=1   t=0   R=6      6.132 ms (prune 3.072, fin 3.060, rounds 6, left 4605395) -
+  msf c=1.5  g=1   t=0   R=0      3.835 ms (prune 0.085, fin 3.750, rounds 0, left 7996000) -
+  msf c=1.5  g=1   t=0   R=1      4.072 ms (prune 3.999, fin 0.074, rounds 1, left 44948) -
+  msf c=1.5  g=1   t=0   R=2      4.074 ms (prune 4.005, fin 0.070, rounds 1, left 44948) -
+  msf c=1.5  g=1   t=0   R=3      4.064 ms (prune 3.994, fin 0.070, rounds 1, left 44948) -
+  msf c=1.5  g=1   t=0   R=4      4.084 ms (prune 4.014, fin 0.070, rounds 1, left 44948) -
+  msf c=1.5  g=1   t=0   R=5      4.084 ms (prune 4.014, fin 0.070, rounds 1, left 44948) -
+  msf c=1.5  g=1   t=0   R=6      4.070 ms (prune 3.999, fin 0.072, rounds 1, left 44948) -
+  cc  c=1.5  g=1.5 t=0   R=1      4.031 ms (prune 0.615, fin 3.416, rounds 1, left 6263229) -
+  cc  c=1.5  g=1.5 t=0   R=2      4.461 ms (prune 1.157, fin 3.303, rounds 2, left 5574138) -
+  cc  c=1.5  g=1.5 t=0   R=3      4.826 ms (prune 1.663, fin 3.163, rounds 3, left 5015660) -
+  cc  c=1.5  g=1.5 t=0   R=4      5.236 ms (prune 2.156, fin 3.081, rounds 4, left 4751849) -
+  cc  c=1.5  g=1.5 t=0   R=5      5.749 ms (prune 2.668, fin 3.081, rounds 5, left 4720690) -
+  cc  c=1.5  g=1.5 t=0   R=6      6.181 ms (prune 3.105, fin 3.076, rounds 6, left 4630310) -
+  cc  c=1.5  g=2   t=0   R=1      4.039 ms (prune 0.608, fin 3.430, rounds 1, left 6263229) -
+  cc  c=1.5  g=2   t=0   R=2      4.478 ms (prune 1.158, fin 3.319, rounds 2, left 5698653) -
+  cc  c=1.5  g=2   t=0   R=3      4.823 ms (prune 1.662, fin 3.161, rounds 3, left 5000944) -
+  cc  c=1.5  g=2   t=0   R=4      5.251 ms (prune 2.161, fin 3.090, rounds 4, left 4834718) -
+  cc  c=1.5  g=2   t=0   R=5      5.688 ms (prune 2.613, fin 3.075, rounds 5, left 4735056) -
+  cc  c=1.5  g=2   t=0   R=6      6.138 ms (prune 3.076, fin 3.061, rounds 6, left 4631991) -
+  cc  c=1.5  g=1   t=0.2 R=-1     4.474 ms (prune 1.150, fin 3.324, rounds 2, left 5699411) -
+  msf c=1.5  g=1   t=0.2 R=-1     4.064 ms (prune 3.995, fin 0.070, rounds 1, left 44948) -
+  cc  c=1.5  g=1   t=0.1 R=-1     4.465 ms (prune 1.151, fin 3.313, rounds 2, left 5670087) -
+  msf c=1.5  g=1   t=0.1 R=-1     4.065 ms (prune 3.995, fin 0.070, rounds 1, left 44948) -
+  cc  c=1.5  g=1   t=0.05 R=-1     5.304 ms (prune 2.182, fin 3.122, rounds 4, left 4905711) -
+  msf c=1.5  g=1   t=0.05 R=-1     4.085 ms (prune 4.014, fin 0.071, rounds 1, left 44948) -
+  cc  c=0.5  g=1   t=0.2 R=-1     4.288 ms (prune 0.543, fin 3.745, rounds 1, left 7729290) -
+  cc  c=0.75 g=1   t=0.2 R=-1     4.234 ms (prune 0.549, fin 3.685, rounds 1, left 7219527) -
+  cc  c=1    g=1   t=0.2 R=-1     4.280 ms (prune 1.029, fin 3.251, rounds 2, left 5226864) -
+  cc  c=2    g=1   t=0.2 R=-1     4.229 ms (prune 0.629, fin 3.600, rounds 1, left 7238206) -
+  cc  c=3    g=1   t=0.2 R=-1     4.235 ms (prune 0.628, fin 3.607, rounds 1, left 7238206) -
+  cc  c=4    g=1   t=0.2 R=-1     4.237 ms (prune 0.637, fin 3.601, rounds 1, left 7238206) -
+  nsys done
+# Profilazione dei round di PRD-MST — `rounds-NVIDIA_GeForce_RTX_4090-20261204-1421`
+
+```
+date: 2026-12-04T14:21:20+00:00
+name, memory.total [MiB], driver_version, compute_cap, clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA GeForce RTX 4090, 24564 MiB, 615.71.09, 8.9, 3135 MHz, 10501 MHz
+Cuda compilation tools, release 13.4, V13.4.92
+Build cuda_13.4.r13.4/compiler.38855100_0
+TurboGraph: 76eff78 
+RUNS=5 RMAX=6 TRACE_RMAX=12
+graphs: real-wiki-topcats real-pokec real-orkut real-lj real-hollywood real-gplus er-1m-d128 er-4m-d32 rmat-s22 rgg-4m-d32 rgg-16m-d8 grid2d-2k
+```
+
+## 1. Tempo in funzione del numero di round
+
+Ogni cella: tempo totale in ms (migliore di RUNS) con esattamente R round (`-t 0 -R R`), R = 0 è il solo finisher. **oracolo** = il migliore R; **t=0.2** = la regola attuale (`-c 1.5 -t 0.2`), tra parentesi i round che fa.
+
+| grafo | config | R=0 | R=1 | R=2 | R=3 | R=4 | R=5 | R=6 | oracolo | t=0.2 (round) | t=0.2 / oracolo |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| real-wiki-topcats | cc g=1 | 8.50 | 7.05 | **5.29** | 6.09 | 5.81 | 5.89 | 6.22 | R=2 | 5.13 (3) | 0.97x |
+| real-wiki-topcats | msf g=1 | 8.54 | **4.67** | 5.02 | 5.02 | 5.03 | 5.03 | 5.04 | R=1 | 5.04 (2) | 1.08x |
+| real-wiki-topcats | cc g=1.5 | 8.50 | 7.04 | **4.58** | 5.09 | 5.11 | 5.11 | 5.08 | R=2 | - | - |
+| real-wiki-topcats | cc g=2 | 8.50 | 7.06 | **4.64** | 5.09 | 5.27 | 5.29 | 6.57 | R=2 | - | - |
+| real-pokec | cc g=1 | 7.18 | 6.30 | **5.25** | 5.93 | 6.16 | 6.78 | 6.80 | R=2 | 5.99 (3) | 1.14x |
+| real-pokec | msf g=1 | 7.15 | **4.24** | 4.73 | 4.86 | 4.85 | 4.87 | 4.87 | R=1 | 4.85 (3) | 1.15x |
+| real-pokec | cc g=1.5 | 7.18 | 6.10 | **4.86** | 5.58 | 5.65 | 5.45 | 5.37 | R=2 | - | - |
+| real-pokec | cc g=2 | 7.18 | 6.12 | **5.03** | 5.31 | 5.35 | 5.34 | 5.35 | R=2 | - | - |
+| real-orkut | cc g=1 | **32.65** | 34.24 | 38.58 | 35.38 | 40.17 | 43.76 | 45.03 | R=0 | 34.27 (1) | 1.05x |
+| real-orkut | msf g=1 | 32.73 | 21.85 | **20.96** | 23.01 | 24.20 | 23.47 | 24.05 | R=2 | 23.78 (4) | 1.13x |
+| real-orkut | cc g=1.5 | 32.65 | 34.27 | 35.26 | 34.29 | **23.95** | 26.55 | 25.18 | R=4 | - | - |
+| real-orkut | cc g=2 | 32.65 | 34.29 | 30.49 | **21.98** | 24.21 | 24.19 | 23.81 | R=3 | - | - |
+| real-lj | cc g=1 | **10.02** | 11.53 | 11.47 | 12.02 | 13.56 | 13.27 | 14.07 | R=0 | 11.36 (1) | 1.13x |
+| real-lj | msf g=1 | 10.11 | 8.93 | **8.80** | 9.07 | 9.06 | 9.07 | 9.05 | R=2 | 9.06 (3) | 1.03x |
+| real-lj | cc g=1.5 | 10.02 | 11.36 | 9.62 | **9.45** | 10.20 | 10.05 | 10.01 | R=3 | - | - |
+| real-lj | cc g=2 | 10.02 | 11.36 | **9.09** | 10.10 | 10.33 | 10.20 | 10.14 | R=2 | - | - |
+| real-hollywood | cc g=1 | **12.89** | 16.25 | 19.50 | 22.37 | 25.54 | 28.58 | 32.45 | R=0 | 16.25 (1) | 1.26x |
+| real-hollywood | msf g=1 | **12.91** | 17.20 | 20.47 | 23.73 | 23.68 | 21.87 | 22.02 | R=0 | 17.21 (1) | 1.33x |
+| real-hollywood | cc g=1.5 | **12.89** | 16.24 | 19.30 | 22.27 | 25.42 | 29.07 | 28.04 | R=0 | - | - |
+| real-hollywood | cc g=2 | **12.89** | 16.25 | 19.46 | 22.30 | 21.42 | 19.56 | 19.89 | R=0 | - | - |
+| real-gplus | cc g=1 | 2.75 | 2.49 | 2.29 | 2.26 | **2.20** | 2.59 | 2.68 | R=4 | 2.34 (3) | 1.06x |
+| real-gplus | msf g=1 | 2.75 | **1.83** | 2.00 | 2.17 | 2.25 | 2.24 | 2.24 | R=1 | 2.25 (4) | 1.23x |
+| real-gplus | cc g=1.5 | 2.75 | 2.49 | **2.01** | 2.01 | 2.09 | 2.06 | 2.33 | R=2 | - | - |
+| real-gplus | cc g=2 | 2.75 | 2.50 | 2.01 | **1.90** | 2.23 | 2.46 | 2.75 | R=3 | - | - |
+| er-1m-d128 | cc g=1 | 24.72 | 4.79 | **4.48** | 4.63 | 4.61 | 4.81 | 5.01 | R=2 | 4.68 (3) | 1.04x |
+| er-1m-d128 | msf g=1 | 24.75 | 7.47 | **7.45** | 7.47 | 7.46 | 7.46 | 7.46 | R=2 | 7.46 (1) | 1.00x |
+| er-1m-d128 | cc g=1.5 | 24.72 | **4.58** | 4.72 | 4.91 | 5.04 | 5.21 | 5.43 | R=1 | - | - |
+| er-1m-d128 | cc g=2 | 24.72 | **4.58** | 4.73 | 4.99 | 5.08 | 5.29 | 5.55 | R=1 | - | - |
+| er-4m-d32 | cc g=1 | 26.31 | 10.18 | 9.85 | **8.80** | 9.39 | 9.83 | 10.70 | R=3 | 8.72 (3) | 0.99x |
+| er-4m-d32 | msf g=1 | 26.38 | **11.51** | 11.84 | 11.80 | 11.82 | 11.82 | 11.80 | R=1 | 11.83 (2) | 1.03x |
+| er-4m-d32 | cc g=1.5 | 26.31 | 9.76 | **8.75** | 9.31 | 9.61 | 10.14 | 10.48 | R=2 | - | - |
+| er-4m-d32 | cc g=2 | 26.31 | **9.75** | 10.11 | 10.25 | 10.54 | 10.87 | 11.35 | R=1 | - | - |
+| rmat-s22 | cc g=1 | 20.74 | 7.55 | **7.20** | 7.52 | 8.04 | 8.53 | 9.12 | R=2 | 7.61 (3) | 1.06x |
+| rmat-s22 | msf g=1 | 20.83 | **8.59** | 8.98 | 8.99 | 8.99 | 8.98 | 8.98 | R=1 | 8.99 (2) | 1.05x |
+| rmat-s22 | cc g=1.5 | 20.74 | **7.29** | 7.76 | 8.10 | 8.66 | 9.10 | 9.61 | R=1 | - | - |
+| rmat-s22 | cc g=2 | 20.74 | **7.28** | 7.66 | 8.01 | 8.61 | 9.05 | 9.52 | R=1 | - | - |
+| rgg-4m-d32 | cc g=1 | 14.11 | 7.97 | **7.67** | 7.96 | 8.76 | 9.30 | 9.87 | R=2 | 8.24 (2) | 1.07x |
+| rgg-4m-d32 | msf g=1 | 14.21 | **8.13** | 8.47 | 8.49 | 8.48 | 8.48 | 8.47 | R=1 | 8.47 (2) | 1.04x |
+| rgg-4m-d32 | cc g=1.5 | 14.11 | **7.77** | 7.87 | 8.33 | 9.05 | 9.56 | 10.12 | R=1 | - | - |
+| rgg-4m-d32 | cc g=2 | 14.11 | **7.78** | 8.43 | 9.28 | 10.07 | 10.69 | 11.00 | R=1 | - | - |
+| rgg-16m-d8 | cc g=1 | **18.32** | 18.36 | 21.37 | 24.97 | 28.59 | 32.05 | 34.80 | R=0 | 21.45 (2) | 1.17x |
+| rgg-16m-d8 | msf g=1 | 18.87 | 18.85 | 18.85 | 18.85 | 18.88 | 18.85 | **18.83** | R=6 | 18.82 (1) | 1.00x |
+| rgg-16m-d8 | cc g=1.5 | 18.32 | **18.27** | 22.18 | 25.62 | 29.39 | 32.97 | 36.43 | R=1 | - | - |
+| rgg-16m-d8 | cc g=2 | **18.32** | 18.38 | 22.05 | 26.00 | 29.38 | 32.52 | 36.03 | R=0 | - | - |
+| grid2d-2k | cc g=1 | **3.75** | 4.03 | 4.47 | 4.83 | 5.27 | 5.72 | 6.13 | R=0 | 4.47 (2) | 1.19x |
+| grid2d-2k | msf g=1 | **3.83** | 4.07 | 4.07 | 4.06 | 4.08 | 4.08 | 4.07 | R=0 | 4.06 (1) | 1.06x |
+| grid2d-2k | cc g=1.5 | **3.75** | 4.03 | 4.46 | 4.83 | 5.24 | 5.75 | 6.18 | R=0 | - | - |
+| grid2d-2k | cc g=2 | **3.75** | 4.04 | 4.48 | 4.82 | 5.25 | 5.69 | 6.14 | R=0 | - | - |
+
+Riassunto (cc e msf con g=1): quanto si perde con la regola t=0.2 rispetto al miglior numero di round, e se la potatura conviene affatto (oracolo contro solo finisher).
+
+| grafo | modo | R oracolo / R t=0.2 | ms oracolo | ms t=0.2 | perdita t=0.2 | ms solo finisher | guadagno potatura |
+|---|---|---|---|---|---|---|---|
+| real-wiki-topcats | cc | 2 / 3 | 5.29 | 5.13 | -3.0% | 8.50 | 1.61x |
+| real-wiki-topcats | msf | 1 / 2 | 4.67 | 5.04 | 7.9% | 8.54 | 1.83x |
+| real-pokec | cc | 2 / 3 | 5.25 | 5.99 | 14.1% | 7.18 | 1.37x |
+| real-pokec | msf | 1 / 3 | 4.24 | 4.85 | 14.5% | 7.15 | 1.69x |
+| real-orkut | cc | 0 / 1 | 32.65 | 34.27 | 5.0% | 32.65 | 1.00x |
+| real-orkut | msf | 2 / 4 | 20.96 | 23.78 | 13.5% | 32.73 | 1.56x |
+| real-lj | cc | 0 / 1 | 10.02 | 11.36 | 13.4% | 10.02 | 1.00x |
+| real-lj | msf | 2 / 3 | 8.80 | 9.06 | 2.9% | 10.11 | 1.15x |
+Traceback (most recent call last):
+  File "/workspace/TurboGraph/tools/prd_analyze_rounds.py", line 413, in <module>
+    main()
+  File "/workspace/TurboGraph/tools/prd_analyze_rounds.py", line 193, in main
+    p(table(["r", "q", "leggeri/attivi", "comp/n", "tolti %att", "cum % rimovibili", "attivi dopo /n",
+BrokenPipeError: [Errno 32] Broken pipe

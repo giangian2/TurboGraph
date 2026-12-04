@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-lj.egr: n 3997962, m 34681189 undirected (avg degree 17.35), loaded in 426 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 1, active after pruning 30660108 (88.4% of m, 7.67 n), finisher iterations 8
+  MST edges 3997961, weight 3648118351012182
+  device time 11.577 ms (best of 5): pruning 2.038 ms, finisher 9.539 ms; H2D 42.235 ms
+RESULT prd_ms=11.577
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-8154.qdstrm'
+[1/1] [0%                          ] prd-cc-real-lj.nsys-rep[1/1] [0%                          ] prd-cc-real-lj.nsys-rep[1/1] [1%                          ] prd-cc-real-lj.nsys-rep[1/1] [2%                          ] prd-cc-real-lj.nsys-rep[1/1] [5%                          ] prd-cc-real-lj.nsys-rep[1/1] [6%                          ] prd-cc-real-lj.nsys-rep[1/1] [11%                         ] prd-cc-real-lj.nsys-rep[1/1] [==19%                       ] prd-cc-real-lj.nsys-rep[1/1] [==20%                       ] prd-cc-real-lj.nsys-rep[1/1] [==================78%       ] prd-cc-real-lj.nsys-rep[1/1] [===================81%      ] prd-cc-real-lj.nsys-rep[1/1] [=======================96%  ] prd-cc-real-lj.nsys-rep[1/1] [========================98% ] prd-cc-real-lj.nsys-rep[1/1] [========================100%] prd-cc-real-lj.nsys-rep[1/1] [========================100%] prd-cc-real-lj.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-cc-real-lj.nsys-rep

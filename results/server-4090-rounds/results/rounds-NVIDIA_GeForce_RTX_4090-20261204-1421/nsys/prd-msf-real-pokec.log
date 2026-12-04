@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-pokec.egr: n 1632803, m 22301964 undirected (avg degree 27.32), loaded in 267 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 3, active after pruning 0 (0.0% of m, 0.00 n), finisher iterations 15
+  MST edges 1632802, weight 1612142699601472
+  device time 5.180 ms (best of 5): pruning 5.160 ms, finisher 0.020 ms; H2D 27.118 ms
+RESULT prd_ms=5.180
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-3dc6.qdstrm'
+[1/1] [0%                          ] prd-msf-real-pokec.nsys-rep[1/1] [0%                          ] prd-msf-real-pokec.nsys-rep[1/1] [1%                          ] prd-msf-real-pokec.nsys-rep[1/1] [2%                          ] prd-msf-real-pokec.nsys-rep[1/1] [5%                          ] prd-msf-real-pokec.nsys-rep[1/1] [6%                          ] prd-msf-real-pokec.nsys-rep[1/1] [9%                          ] prd-msf-real-pokec.nsys-rep[1/1] [==19%                       ] prd-msf-real-pokec.nsys-rep[1/1] [==20%                       ] prd-msf-real-pokec.nsys-rep[1/1] [====================84%     ] prd-msf-real-pokec.nsys-rep[1/1] [=====================86%    ] prd-msf-real-pokec.nsys-rep[1/1] [=======================96%  ] prd-msf-real-pokec.nsys-rep[1/1] [========================98% ] prd-msf-real-pokec.nsys-rep[1/1] [========================100%] prd-msf-real-pokec.nsys-rep[1/1] [========================100%] prd-msf-real-pokec.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-real-pokec.nsys-rep

@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/real-hollywood.egr: n 1139905, m 56375711 undirected (avg degree 98.91), loaded in 714 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 1, active after pruning 54946711 (97.5% of m, 48.20 n), finisher iterations 10
+  MST edges 1095397, weight 479196123365092
+  device time 17.209 ms (best of 5): pruning 4.228 ms, finisher 12.981 ms; H2D 68.453 ms
+RESULT prd_ms=17.209
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-bf7d.qdstrm'
+[1/1] [0%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [0%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [1%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [2%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [5%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [6%                          ] prd-msf-real-hollywood.nsys-rep[1/1] [10%                         ] prd-msf-real-hollywood.nsys-rep[1/1] [==19%                       ] prd-msf-real-hollywood.nsys-rep[1/1] [==20%                       ] prd-msf-real-hollywood.nsys-rep[1/1] [===================80%      ] prd-msf-real-hollywood.nsys-rep[1/1] [===================82%      ] prd-msf-real-hollywood.nsys-rep[1/1] [=======================96%  ] prd-msf-real-hollywood.nsys-rep[1/1] [========================98% ] prd-msf-real-hollywood.nsys-rep[1/1] [========================100%] prd-msf-real-hollywood.nsys-rep[1/1] [========================100%] prd-msf-real-hollywood.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-real-hollywood.nsys-rep

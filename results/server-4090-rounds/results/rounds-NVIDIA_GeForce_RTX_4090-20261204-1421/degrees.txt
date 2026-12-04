@@ -1,0 +1,12 @@
+res/mst/egr/real-wiki-topcats.egr: n 1791489, m 25444207, avg degree 28.41, max 238342, p99 257, p50 11, top 1% of vertices hold 28.4% of the edge ends, deg > 1024: 2403, deg > 32768: 21, isolated: 0
+res/mst/egr/real-pokec.egr: n 1632803, m 22301964, avg degree 27.32, max 14854, p99 177, p50 13, top 1% of vertices hold 9.2% of the edge ends, deg > 1024: 32, deg > 32768: 0, isolated: 0
+res/mst/egr/real-orkut.egr: n 3072441, m 117185083, avg degree 76.28, max 33313, p99 537, p50 45, top 1% of vertices hold 11.9% of the edge ends, deg > 1024: 4093, deg > 32768: 1, isolated: 0
+res/mst/egr/real-lj.egr: n 3997962, m 34681189, avg degree 17.35, max 14815, p99 159, p50 6, top 1% of vertices hold 16.9% of the edge ends, deg > 1024: 459, deg > 32768: 0, isolated: 0
+res/mst/egr/real-hollywood.egr: n 1139905, m 56375711, avg degree 98.91, max 11467, p99 1388, p50 28, top 1% of vertices hold 22.0% of the edge ends, deg > 1024: 19171, deg > 32768: 0, isolated: 32662
+res/mst/egr/real-gplus.egr: n 107614, m 12238285, avg degree 227.45, max 20127, p99 2844, p50 42, top 1% of vertices hold 18.9% of the edge ends, deg > 1024: 5816, deg > 32768: 0, isolated: 0
+res/mst/egr/er-1m-d128.egr: n 1000000, m 63995819, avg degree 127.99, max 187, p99 155, p50 128, top 1% of vertices hold 1.2% of the edge ends, deg > 1024: 0, deg > 32768: 0, isolated: 0
+res/mst/egr/er-4m-d32.egr: n 4000000, m 63999582, avg degree 32.00, max 64, p99 46, p50 32, top 1% of vertices hold 1.5% of the edge ends, deg > 1024: 0, deg > 32768: 0, isolated: 0
+res/mst/egr/rmat-s22.egr: n 4194304, m 64154088, avg degree 30.59, max 162593, p99 339, p50 1, top 1% of vertices hold 56.0% of the edge ends, deg > 1024: 12070, deg > 32768: 23, isolated: 1798338
+res/mst/egr/rgg-4m-d32.egr: n 4000000, m 63899221, avg degree 31.95, max 62, p99 46, p50 32, top 1% of vertices hold 1.5% of the edge ends, deg > 1024: 0, deg > 32768: 0, isolated: 0
+res/mst/egr/rgg-16m-d8.egr: n 16000000, m 63979125, avg degree 8.00, max 25, p99 15, p50 8, top 1% of vertices hold 2.1% of the edge ends, deg > 1024: 0, deg > 32768: 0, isolated: 5379
+res/mst/egr/grid2d-2k.egr: n 4000000, m 7996000, avg degree 4.00, max 4, p99 4, p50 4, top 1% of vertices hold 1.0% of the edge ends, deg > 1024: 0, deg > 32768: 0, isolated: 0

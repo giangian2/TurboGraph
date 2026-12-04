@@ -1,0 +1,15 @@
+ECL-MST v1.0
+
+input: res/mst/egr/rmat-s22.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev+:  0.023282000 s
+Dev+:  0.022956000 s
+Dev+:  0.022944000 s
+Dev+:  0.023265000 s
+Dev+:  0.022932000 s
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-a623.qdstrm'
+[1/1] [0%                          ] ecl-rmat-s22.nsys-rep[1/1] [0%                          ] ecl-rmat-s22.nsys-rep[1/1] [1%                          ] ecl-rmat-s22.nsys-rep[1/1] [2%                          ] ecl-rmat-s22.nsys-rep[1/1] [5%                          ] ecl-rmat-s22.nsys-rep[1/1] [6%                          ] ecl-rmat-s22.nsys-rep[1/1] [11%                         ] ecl-rmat-s22.nsys-rep[1/1] [==19%                       ] ecl-rmat-s22.nsys-rep[1/1] [==20%                       ] ecl-rmat-s22.nsys-rep[1/1] [==================77%       ] ecl-rmat-s22.nsys-rep[1/1] [===================80%      ] ecl-rmat-s22.nsys-rep[1/1] [=======================96%  ] ecl-rmat-s22.nsys-rep[1/1] [========================98% ] ecl-rmat-s22.nsys-rep[1/1] [========================100%] ecl-rmat-s22.nsys-rep[1/1] [========================100%] ecl-rmat-s22.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/ecl-rmat-s22.nsys-rep

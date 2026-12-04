@@ -1,0 +1,15 @@
+ECL-MST v1.0
+
+input: res/mst/egr/real-lj.egr
+GPU: NVIDIA GeForce RTX 4090 with 128 SMs and 1536 mTpSM (0.0 MHz and 0.0 MHz)
+
+Dev+:  0.015554000 s
+Dev+:  0.015263000 s
+Dev+:  0.015281000 s
+Dev+:  0.015250000 s
+Dev+:  0.015243000 s
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-dbc4.qdstrm'
+[1/1] [0%                          ] ecl-real-lj.nsys-rep[1/1] [0%                          ] ecl-real-lj.nsys-rep[1/1] [1%                          ] ecl-real-lj.nsys-rep[1/1] [2%                          ] ecl-real-lj.nsys-rep[1/1] [5%                          ] ecl-real-lj.nsys-rep[1/1] [6%                          ] ecl-real-lj.nsys-rep[1/1] [10%                         ] ecl-real-lj.nsys-rep[1/1] [==19%                       ] ecl-real-lj.nsys-rep[1/1] [==20%                       ] ecl-real-lj.nsys-rep[1/1] [===================80%      ] ecl-real-lj.nsys-rep[1/1] [===================82%      ] ecl-real-lj.nsys-rep[1/1] [=======================96%  ] ecl-real-lj.nsys-rep[1/1] [========================98% ] ecl-real-lj.nsys-rep[1/1] [========================100%] ecl-real-lj.nsys-rep[1/1] [========================100%] ecl-real-lj.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/ecl-real-lj.nsys-rep

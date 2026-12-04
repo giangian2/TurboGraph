@@ -1,0 +1,12 @@
+PRD-MST  input res/mst/egr/rmat-s22.egr: n 4194304, m 64154088 undirected (avg degree 30.59), loaded in 854 ms
+  adaptive pivot: about 1.50 n light edges per round, finisher below 20.0% removed per round, light part: MSF (ablation)
+  GPU NVIDIA GeForce RTX 4090, 128 SMs
+  rounds 2, active after pruning 49750 (0.1% of m, 0.01 n), finisher iterations 11
+  MST edges 2395196, weight 570408177453214
+  device time 9.453 ms (best of 5): pruning 9.228 ms, finisher 0.224 ms; H2D 77.901 ms
+RESULT prd_ms=9.453
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-06bb.qdstrm'
+[1/1] [0%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [0%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [1%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [2%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [5%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [6%                          ] prd-msf-rmat-s22.nsys-rep[1/1] [10%                         ] prd-msf-rmat-s22.nsys-rep[1/1] [==19%                       ] prd-msf-rmat-s22.nsys-rep[1/1] [==20%                       ] prd-msf-rmat-s22.nsys-rep[1/1] [===================82%      ] prd-msf-rmat-s22.nsys-rep[1/1] [====================84%     ] prd-msf-rmat-s22.nsys-rep[1/1] [=======================96%  ] prd-msf-rmat-s22.nsys-rep[1/1] [========================98% ] prd-msf-rmat-s22.nsys-rep[1/1] [========================100%] prd-msf-rmat-s22.nsys-rep[1/1] [========================100%] prd-msf-rmat-s22.nsys-rep
+Generated:
+	/workspace/TurboGraph/results/rounds-NVIDIA_GeForce_RTX_4090-20261204-1421/nsys/prd-msf-rmat-s22.nsys-rep
