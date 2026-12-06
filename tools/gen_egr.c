@@ -24,6 +24,12 @@
  *                                            e.g. the 9th DIMACS challenge road networks; - = stdin
  *   gen_egr out.egr pairs FILE [seed]        plain `u v` lines (SNAP, headerless MatrixMarket), random
  *                                            uniform weights, ids kept (n = max id + 1); - = stdin
+ *   gen_egr out.egr egr IN.egr [keep|random] [seed]
+ *                                            rewrites an ECLgraph .egr (e.g. the ECL-MST inputs from
+ *                                            cs.txstate.edu/~burtscher/research/ECLgraph): its weights are
+ *                                            kept (clamped to [1, 2^30)) when it has them and "random" is
+ *                                            not given, otherwise random uniform; self loops and duplicates
+ *                                            dropped, back edges added (the input of ECL-MST and PRD-MST alike)
  *   gen_egr FILE.egr stats                   degree statistics of an existing .egr
  *
  * Build: gcc -O2 -o bin/gen_egr tools/gen_egr.c -lm
@@ -265,6 +271,42 @@ static int gen_pairs(const char *path) {
     return (int)(maxid + 1);
 }
 
+// an ECLgraph .egr, with or without its weight array (told apart by the file size)
+static int gen_from_egr(const char *path, int force_random) {
+    FILE *f = fopen(path, "rb");
+    if (!f) { perror(path); exit(1); }
+    int n, dm;
+    if (fread(&n, 4, 1, f) != 1 || fread(&dm, 4, 1, f) != 1 || n < 0 || dm < 0) { fprintf(stderr, "%s: bad header\n", path); exit(1); }
+    fseek(f, 0, SEEK_END);
+    long long size = ftell(f), base = 8 + 4ll * ((long long)n + 1) + 4ll * dm;
+    fseek(f, 8, SEEK_SET);
+    if (size < base) { fprintf(stderr, "%s: truncated\n", path); exit(1); }
+    int has_w = size >= base + 4ll * dm;
+    int *idx = malloc(((size_t)n + 1) * sizeof *idx), *lst = malloc((size_t)dm * sizeof *lst);
+    int *wt = has_w ? malloc((size_t)dm * sizeof *wt) : NULL;
+    if (fread(idx, 4, (size_t)n + 1, f) != (size_t)n + 1 || fread(lst, 4, (size_t)dm, f) != (size_t)dm ||
+        (has_w && fread(wt, 4, (size_t)dm, f) != (size_t)dm)) { fprintf(stderr, "%s: truncated\n", path); exit(1); }
+    fclose(f);
+    int keep = has_w && !force_random;
+    fprintf(stderr, "%s: n %d, %d directed edges, weights %s\n", path, n, dm,
+            keep ? "kept" : has_w ? "replaced by random ones" : "absent, random ones drawn");
+    // every direction is added: write_egr drops the duplicates (first weight wins) and writes both
+    // directions, so an input that is not symmetric comes out symmetric
+    for (int u = 0; u < n; u++)
+        for (int j = idx[u]; j < idx[u + 1]; j++) {
+            int v = lst[j];
+            if (v < 0 || v >= n) continue;
+            int w;
+            if (keep) {
+                long long x = wt[j];
+                w = (int)(x < 1 ? 1 : x >= (1ll << 30) ? (1ll << 30) - 1 : x);
+            } else w = rand_w();
+            add(u, v, w);
+        }
+    free(idx); free(lst); free(wt);
+    return n;
+}
+
 static int cmp_int_desc(const void *a, const void *b) {
     int x = *(const int *)a, y = *(const int *)b;
     return (x < y) - (x > y);
@@ -320,7 +362,7 @@ static int gen_dot(const char *path) {
 int main(int argc, char **argv) {
     if (argc < 3) {
         fprintf(stderr, "usage: %s out.egr grid2d W H | grid3d X Y Z | rgg N DEG | road W H KEEP | er N DEG | "
-                        "rmat SCALE EF | bin FILE | dimacs FILE | dot FILE [seed];  %s FILE.egr stats\n",
+                        "rmat SCALE EF | bin FILE | dimacs FILE | dot FILE | egr IN.egr [keep|random] [seed];  %s FILE.egr stats\n",
                 argv[0], argv[0]);
         return 1;
     }
@@ -333,6 +375,10 @@ int main(int argc, char **argv) {
     if (!strcmp(kind, "rmat") && argc >= 5) {
         if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
         n = gen_rmat(atoi(argv[3]), atof(argv[4]));
+    } else if (!strcmp(kind, "egr") && argc >= 4) {
+        int force_random = argc > 4 && !strcmp(argv[4], "random");
+        if (argc > 5) rng ^= strtoull(argv[5], 0, 10) * 0x9E3779B97F4A7C15ull;
+        n = gen_from_egr(argv[3], force_random);
     } else if (!strcmp(kind, "dimacs") && argc >= 4) {
         n = gen_dimacs(argv[3]);
     } else if (!strcmp(kind, "pairs") && argc >= 4) {
