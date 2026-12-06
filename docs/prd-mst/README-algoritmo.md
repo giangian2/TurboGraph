@@ -378,17 +378,32 @@ er, rgg densi e R-MAT, PRD-MSF su Pokec, Wikipedia, Orkut e LiveJournal (`risult
    questo punto è PRD-CC contro PRD-MSF, che hanno stesso codice, stesso pivot e stesso finisher.
 2. **Un filtro contro più round.** ECL-MST filtra una volta sola ("we perform only a single
    filtering step" [V]). PRD-MST ripete il round finché toglie almeno la frazione t degli archi
-   attivi, con un budget leggero che può crescere (`-g`). Con g = 1 il secondo round è quasi solo
-   verifica (4.3, punto 2).
+   attivi. Con budget costante il secondo round è quasi solo verifica (4.3, punto 2), perché gli
+   archi leggeri restano attivi e il pivot torna quasi uguale; per questo il budget cresce a ogni
+   round, a schema fisso (`-g 2`) o dagli archi leggeri contati nel round prima (`-A`). Sulla
+   RTX PRO 4000 -A vale da 0.81x a 1.38x rispetto al budget costante: guadagna sui grafi reali
+   (orkut 1.38x) e perde sugli sparsi.
 3. **Soglia più precisa.** ECL-MST usa 20 campioni, PRD-MST 256. L'effetto è isolabile con
    `ecl-fix` (ECL-MST con 256 campioni): sui grafi er densi la soglia corretta spiega gran parte del
-   divario (er-1m-d128: 45,8 → 15,2 ms, PRD-CC 4,65 ms), sui grafi reali quasi niente.
-4. **Edge-centric su COO invece di vertex-centric su CSR.** `initWL` di ECL-MST assegna un vertice a
+   divario (er-1m-d128: 45,8 → 15,2 ms, PRD-CC 4,65 ms), sui grafi reali quasi niente. Sui 21 grafi
+   della RTX PRO 4000 la media di PRD-CC scende da 1.58x (contro ecl-rep) a 1.33x (contro ecl-fix).
+4. **Lista di archi invece di CSR, e conversione bilanciata.** ECL-MST riceve un CSR (il formato
+   ECLgraph, comune a tutti i codici del suo gruppo, pensato per un grafo già sulla GPU dentro una
+   pipeline). I suoi kernel di Borůvka lavorano però su una lista di archi, quindi `initWL` converte:
+   scorre il CSR, tiene ogni arco una volta (v < n) e solo se rispetta la soglia, e al secondo
+   passaggio aggiunge i pesanti che uniscono componenti diverse. Per ECL-MST la conversione è anche il
+   filtro, e il suo paper la stima al 40% del tempo. PRD-MST riceve direttamente la lista di archi
+   (la star edge list, gli stessi dati) e non paga questa conversione: è una differenza di formato,
+   non di algoritmo, e va misurata a parte (`-csr`, sotto). Il costo nascosto sta in come `initWL`
+   la fa: assegna un vertice a
    un thread o un warp. Su un vertice di grado Δ il warp fa Δ/32 iterazioni in sequenza (≈ 7 450
    su wiki-topcats), e il kernel non finisce prima. Il profilo nsys della run 2 mostra 19 ms su
    25,6 in `initWL<true>` su Wikipedia, contro 2,2 ms su Pokec, che ha dimensioni simili. PRD-MST
    assegna un arco a un lane, quindi Δ non conta (4,9 ms contro 5,0 ms). La misura per SM con ncu
-   manca ancora.
+   manca ancora. Con `-csr` PRD-MST riceve lo stesso CSR e costruisce la lista di archi nel tempo
+   misurato, un thread per ogni elemento delle liste di adiacenza: lo speedup medio di PRD-CC su ECL
+   scende da 1.58x a 1.19x, ma su wiki-topcats resta 3.8x. Quindi il formato in sé pesa in media, la
+   conversione per vertice pesa sui grafi con hub.
 5. **Niente contatore globale per arco.** In `initWL` ogni arco accettato fa un `atomicAdd` sullo
    stesso contatore. PRD-MST fa un `atomicAdd` per warp (`warp_append`).
 6. **Hooking dei leggeri raggruppato per warp.** In `k_hook_light` i lane che hanno letto un arco
@@ -399,11 +414,26 @@ er, rgg densi e R-MAT, PRD-MSF su Pokec, Wikipedia, Orkut e LiveJournal (`risult
    O(archi attivi + radici vive), non O(n). ECL-MST usa `find` a ogni passata, con compressione
    implicita. Su griglie e rgg sparsi, dove la potatura non serve, il vantaggio di PRD (fin-only,
    1,2–1,7×) viene solo da qui: è un guadagno di implementazione, non dell'idea.
+8. **Configurazione scelta da m/n.** Nessuna configurazione fissa è la migliore ovunque: sotto
+   m/n ≈ 4 la potatura costa più di quello che toglie (come per ECL-MST, che filtra solo con
+   m/n ≥ 2), sopra conviene. La regola fissata a priori "fin-only se m/n ≤ 5, altrimenti PRD-CC-A"
+   dà 1.69x su ECL-MST (18/21 grafi), contro 1.58x della miglior configurazione fissa e 1.79x della
+   scelta a posteriori, che non si può riportare. CC contro MSF invece non si decide con m/n (MSF
+   vince sui grafi reali con pesi Jaccard), quindi MSF resta un'ablazione. La regola è stata
+   fissata prima di misurare i grafi del paper ECL-MST, che fanno da test indipendente.
 
 Riassunto onesto: (1) e (2) sono il contributo algoritmico; (3), (5), (6) e (7) sono di
-implementazione; (4) è un fattore di rappresentazione che pesa molto sui grafi con hub. Per il
-paper vanno separati con le ablation già nel codice: `-m msf` per (1), `-R`/`-g`/`-t` per (2),
-`ecl-fix` per (3), `-plainhook` per (6) e fin-only per (7).
+implementazione; (4) è in parte formato di input e in parte bilanciamento sugli hub; (8) è la
+scelta della configurazione. Per il paper vanno separati con le ablation già nel codice: `-m msf` per (1), `-R`/`-g`/`-A`/`-t` per (2),
+`ecl-fix` per (3), `-csr` per (4), `-plainhook` per (6) e fin-only per (7).
+
+Misurato sui 21 grafi della RTX PRO 4000 (`risultati.md`, "Come leggere lo speedup"), media
+geometrica di PRD-CC su ECL-MST: 1.58x con la lista di archi contro ECL pubblicato; 1.19x con lo
+stesso CSR; 1.33x contro ecl-fix; **1.00x con lo stesso CSR e contro ecl-fix**. A quest'ultimo
+livello, il più prudente, PRD vince dove ci sono hub o grafi densi con pesi casuali (wiki-topcats
+3.97x, rmat 1.4–1.7x, er-1m-d128 1.68x, gplus 1.56x, orkut 1.36x) e perde sui geometrici densi
+(0.58–0.69x), su usa-road (0.55x) e su pokec (0.77x). Il risultato principale resta quello con la
+lista di archi, ma va sempre riportato con questi controlli accanto.
 
 ---
 
@@ -420,7 +450,13 @@ l'union-find di ECL-CC; l'argomento della componente gigante per campioni linear
 - (a) un MSF esatto pratico che sul lato leggero calcola solo le CC e lo lascia attivo;
 - (b) più round ricampionati con budget crescente su GPU;
 - (c) l'uso della percolazione per fissare c e per prevedere la potatura (tabella 4.3);
-- (d) l'implementazione edge-centric su COO, senza CSR né contrazione, insensibile al grado massimo.
+- (d) l'implementazione edge-centric sulla lista di archi, senza CSR né contrazione, insensibile al
+  grado massimo; se l'input è un CSR, la conversione bilanciata sugli archi conserva il vantaggio
+  sui grafi con hub (wiki-topcats 3.97x contro ecl-fix con lo stesso CSR).
+
+Da non rivendicare: che PRD-MST sia più veloce di ECL-MST "in generale". Con lo stesso input e la
+soglia di ECL corretta la media sui 21 grafi è pari; il vantaggio è concentrato su hub e grafi
+densi con pesi casuali, e la regola su m/n serve per non perdere sui grafi sparsi.
 
 **Formulazione proposta**: "un adattamento pratico su GPU della riduzione MST → connettività dei
 prefissi per peso (Hegeman et al.; Nowicki), usata come filtro multi-round alla Filter-Kruskal/GBBS

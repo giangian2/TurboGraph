@@ -79,6 +79,20 @@ MST among the survivors. A sequential Kruskal checks the weight.
 Options: `-q` fixed pivot percentile (default 0.75), `-c` adaptive pivot that
 leaves about `c * n` light edges, `-t` minimum fraction a round must remove to
 go on pruning (default 0.05; 0 = only stop when nothing is removed).
+Later options: `-A` light budget that doubles every round from the light edges
+counted in the previous one (`-g G` the same with a fixed schedule `c * G^r * n`);
+`-m msf` ablation that solves the light part with its full MSF, as GBBS and
+ECL-MST do; `-csr` the CSR of ECL-MST as input, with the edge list built inside
+the timed region (the control for the input format). Full list at the top of
+`prd_mst.cu`.
+
+The tables below are the first runs on a GTX 750. The current results (RTX 4090,
+RTX PRO 4000, 21-38 graphs, the input-format and threshold controls, and the
+configuration rule chosen from m/n) are in `docs/prd-mst/risultati.md`. In short:
+against ECL-MST as published, PRD-CC with its edge list is 1.58x faster in
+geometric mean over 21 graphs (1.69x with the m/n rule); with the same CSR as input
+1.19x; with the same CSR and ECL-MST's threshold fixed (256 samples), even on average, ahead on hub graphs and dense
+graphs with random weights, behind on dense geometric graphs and road networks.
 
 Device time on a GTX 750 (4 SMs, sm_52), best of 5, all results equal to
 Kruskal. ECL-MST is v1.0 (`bin/ecl-mst.exe`, its `Dev` time):
