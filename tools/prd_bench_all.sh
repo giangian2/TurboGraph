@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# The full PRD-MST against ECL-MST benchmark: every graph prepared by prd_graphs_base.sh and
-# prd_graphs_more.sh, every configuration of the CONFIGS list below, REPS interleaved repetitions.
+# The full PRD-MST against ECL-MST benchmark: every graph prepared by prd_graphs_base.sh,
+# prd_graphs_more.sh and prd_graphs_ecl.sh, every configuration of the CONFIGS list below, REPS interleaved repetitions.
 # Run from the project root after tools/prd_build.sh (and the two graph scripts).
 #
 #   tools/prd_bench_all.sh                        every graph of the list present in res/mst/egr
 #   tools/prd_bench_all.sh real-orkut rmat-s22    only these
+#   tools/prd_bench_all.sh $(ONLY=ecl tools/prd_graphs_ecl.sh | sed '1,/^--- graphs ready/d')
+#                                                 only the ECL-MST paper set
 #   REPS=5 tools/prd_bench_all.sh
 #
 # Background, from the web console (one line):
@@ -48,12 +50,17 @@ DEFAULT=(grid2d-2k rgg-4m-d8 rgg-1m-d32 rgg-250k-d128 er-1m-d32 er-250k-d128
          real-pokec real-wiki-topcats real-gplus real-orkut
          grid2d-8k rgg-16m-d8 rgg-4m-d32 rgg-1m-d128 er-4m-d32 er-1m-d128 rmat-s22 rmat-s23
          real-lj real-hollywood real-usa-road-rw
-         real-europe-osm-rw real-indochina-rw real-uk-2002-rw)
+         real-europe-osm-rw real-indochina-rw real-uk-2002-rw
+         ecl-2d-2e20 ecl-amazon0601 ecl-as-skitter ecl-citationCiteseer ecl-cit-Patents
+         ecl-coPapersDBLP ecl-delaunay_n24 ecl-europe_osm ecl-in-2004 ecl-internet
+         ecl-kron_g500-logn21 ecl-r4-2e23 ecl-rmat16 ecl-rmat22 ecl-soc-LiveJournal1
+         ecl-USA-road-d.NY ecl-USA-road-d.USA
+         hub-mawi-rw hub-wiki-talk-rw hub-eu-2005-rw hub-wb-edu-rw hub-coPapersCiteseer-rw)
 if (($#)); then GRAPHS=("$@"); else
     GRAPHS=(); for g in "${DEFAULT[@]}"; do [[ -s "$D/$g.egr" ]] && GRAPHS+=("$g"); done
 fi
 for g in "${GRAPHS[@]}"; do [[ -s "$D/$g.egr" ]] || { echo "$D/$g.egr missing"; exit 1; }; done
-((${#GRAPHS[@]})) || { echo "no graph in $D (from $(pwd)): run tools/prd_graphs_base.sh and tools/prd_graphs_more.sh"; exit 1; }
+((${#GRAPHS[@]})) || { echo "no graph in $D (from $(pwd)): run tools/prd_graphs_base.sh, tools/prd_graphs_more.sh, tools/prd_graphs_ecl.sh"; exit 1; }
 for b in prd_mst ecl-rep ecl-fix gen_egr; do [[ -x bin/$b ]] || { echo "bin/$b missing: run tools/prd_build.sh"; exit 1; }; done
 grep -q -- '"-csr"' cuda/prd_mst.cu || { echo "cuda/prd_mst.cu without -csr: git pull"; exit 1; }
 [[ bin/prd_mst -nt cuda/prd_mst.cu ]] || { echo "bin/prd_mst older than cuda/prd_mst.cu: run tools/prd_build.sh"; exit 1; }
