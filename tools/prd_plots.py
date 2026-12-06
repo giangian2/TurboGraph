@@ -6,10 +6,16 @@
 
 --bench  output of tools/prd_bench_all.sh (raw.csv):
   speedup_lista_archi.png   speedup over ecl-rep of every PRD configuration with its natural input
-                            (edge list), one row per graph, log scale, ECL-MST = 1
-  riepilogo_geomedia.png    geometric mean of those speedups and graphs won, per configuration
+                            (edge list, no CSR build), one row per graph, log scale, ECL-MST = 1
+  riepilogo_geomedia.png    geometric mean of those speedups and graphs won, edge-list configurations only
   controllo_formato.png     PRD-CC with the edge list against the same CSR as ECL-MST (conversion
                             inside the timed region): how much of the speedup the input format explains
+  ablazione_cc_msf.png      same pivot, rounds and finisher: light part as components (CC, CC-A) against
+                            its full MSF, and pruning against the finisher alone
+  controllo_ecl_fix.png     prd-auto against ECL-MST as published (ecl-rep) and with our threshold fix
+                            (ecl-fix): how much of the speedup a better ECL threshold would take back
+prd-auto is not a run: the configuration picked per graph by a rule fixed in advance from m/n alone
+(AUTO_* below, the same in tools/prd_bench_summary.py).
 --rounds output of tools/prd_profile_rounds.sh (sweep.csv, trace.csv, nsys/):
   round_tempo_vs_R.png      total time against the exact number of pruning rounds, per graph
   fasi_kernel.png           kernel time by phase, ECL-MST against PRD-CC (nsys)
@@ -41,10 +47,14 @@ STYLE = {"font.size": 9, "axes.edgecolor": "#bdbdbd", "axes.labelcolor": TEXT, "
          "legend.frameon": False}
 
 # PRD configurations with the edge list (headline) and with the CSR (control), in color order
-EDGE = ["prd-cc", "prd-cc-A", "prd-cc-g2", "prd-msf", "fin-only"]
-LABEL = {"prd-cc": "PRD-CC (c=1.5, t=0.2)", "prd-cc-A": "PRD-CC budget adattivo (-A)",
-         "prd-cc-g2": "PRD-CC budget x2 (-g 2 -t 0.15)", "prd-msf": "PRD-MSF (ablazione)",
-         "fin-only": "solo finisher (nessuna potatura)"}
+EDGE = ["prd-auto", "prd-cc", "prd-cc-A", "prd-cc-g2", "prd-msf", "fin-only"]
+LABEL = {"prd-auto": "PRD, regola a priori (m/n)", "prd-cc": "PRD-CC (c=1.5, t=0.2)",
+         "prd-cc-A": "PRD-CC budget adattivo (-A)", "prd-cc-g2": "PRD-CC budget x2 (-g 2 -t 0.15)",
+         "prd-msf": "PRD-MSF (ablazione)", "fin-only": "solo finisher (nessuna potatura)"}
+
+# a-priori rule (fixed 2026-12-06 on the 21 graphs of the PRO 4000 run of 2026-12-04, before the
+# ECL-MST and hub sets were measured); the same in tools/prd_bench_summary.py
+AUTO_MAX_MN, AUTO_SPARSE, AUTO_DENSE = 5.0, "fin-only", "prd-cc-A"
 
 
 def gm(xs):
@@ -76,6 +86,10 @@ def read_bench(d):
         if r["check"] != "FAIL" and v > 0:
             ms[(r["graph"], r["config"])].append(v)
     mean = {k: statistics.mean(v) for k, v in ms.items()}
+    for g in graphs:  # the a-priori rule, as one more configuration
+        k = (g, AUTO_SPARSE if mn[g] <= AUTO_MAX_MN else AUTO_DENSE)
+        if k in mean:
+            mean[(g, "prd-auto")] = mean[k]
     return gpu, graphs, mn, mean
 
 
@@ -95,7 +109,7 @@ def plot_bench(d, out_root, note_text=""):
     cfgs = [c for c in EDGE if any((g, c) in mean for g in graphs)]
     sp = {(g, c): mean[(g, "ecl-rep")] / mean[(g, c)] for g in graphs for c in cfgs
           if (g, c) in mean and (g, "ecl-rep") in mean}
-    order = sorted([g for g in graphs if (g, "prd-cc") in sp], key=lambda g: sp[(g, "prd-cc")])
+    order = sorted([g for g in graphs if (g, "prd-auto") in sp], key=lambda g: sp[(g, "prd-auto")])
 
     # 1. speedup with the edge list, dot plot
     fig, ax = plt.subplots(figsize=(8.2, 0.32 * len(order) + 1.6))
@@ -103,12 +117,17 @@ def plot_bench(d, out_root, note_text=""):
         pass
     ax.axvline(1.0, color=REF, lw=1.2, zorder=1)
     ax.text(1.0, -0.65, " ECL-MST = 1", color=TEXT2, va="bottom", ha="left", fontsize=8)
-    for i, c in enumerate(cfgs):
-        xs = [sp.get((g, c)) for g in order]
-        ys = [j + (i - (len(cfgs) - 1) / 2) * 0.13 for j in range(len(order))]
-        pts = [(x, y) for x, y in zip(xs, ys) if x]
+    runs = [c for c in cfgs if c != "prd-auto"]
+    off = {c: (i - (len(runs) - 1) / 2) * 0.13 for i, c in enumerate(runs)}
+    for i, c in enumerate(runs):
+        pts = [(sp[(g, c)], j + off[c]) for j, g in enumerate(order) if (g, c) in sp]
         ax.scatter([p[0] for p in pts], [p[1] for p in pts], s=26, marker=MARKERS[i], color=SERIES[i],
                    edgecolor="white", linewidth=0.8, label=LABEL[c], zorder=3)
+    # the headline: a ring around the run the a-priori rule picks on each graph
+    pick = [(g, AUTO_SPARSE if mn[g] <= AUTO_MAX_MN else AUTO_DENSE) for g in order]
+    pts = [(sp[(g, c)], j + off[c]) for j, (g, c) in enumerate(pick) if (g, c) in sp and c in off]
+    ax.scatter([p[0] for p in pts], [p[1] for p in pts], s=90, marker="o", facecolor="none", edgecolor=TEXT,
+               linewidth=1.1, label=LABEL["prd-auto"], zorder=4)
     ax.set_xscale("log")
     ax.xaxis.set_major_locator(LogLocator(base=10, subs=(0.25, 0.5, 1, 2, 4, 8)))
     ax.xaxis.set_major_formatter(FuncFormatter(times_fmt))
@@ -123,8 +142,8 @@ def plot_bench(d, out_root, note_text=""):
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09 - 0.25 / max(len(order), 1)), ncol=2, fontsize=8)
     save(fig, out, "speedup_lista_archi.png")
 
-    # 2. geometric mean and wins per configuration
-    allc = [c for c in EDGE + [c + "-csr" for c in EDGE] if any((g, c) in mean for g in graphs)]
+    # 2. geometric mean and wins per configuration: edge list only (the CSR runs are a control, chart 3)
+    allc = [c for c in EDGE if any((g, c) in mean for g in graphs)]
     rows = []
     for c in allc:
         xs = [mean[(g, "ecl-rep")] / mean[(g, c)] for g in graphs if (g, c) in mean and (g, "ecl-rep") in mean]
@@ -133,11 +152,10 @@ def plot_bench(d, out_root, note_text=""):
     ax.axvline(1.0, color=REF, lw=1.2, zorder=1)
     ys = list(range(len(rows)))[::-1]
     for y, (c, v, w, n) in zip(ys, rows):
-        csr = c.endswith("-csr")
-        ax.barh(y, v, height=0.55, color=SERIES[1] if csr else SERIES[0], zorder=2)
+        ax.barh(y, v, height=0.55, color=TEXT if c == "prd-auto" else SERIES[0], zorder=2)
         ax.text(v + 0.03, y, f"{v:.2f}x   vince su {w}/{n}", va="center", fontsize=8, color=TEXT)
     ax.set_yticks(ys)
-    ax.set_yticklabels([c + ("  (input CSR, controllo)" if c.endswith("-csr") else "") for c, *_ in rows])
+    ax.set_yticklabels([LABEL[c] for c, *_ in rows])
     ax.set_xlim(0, max(r[1] for r in rows) * 1.45)
     ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
     ax.set_xlabel("media geometrica dello speedup su ECL-MST (1 = pari)")
@@ -175,6 +193,63 @@ def plot_bench(d, out_root, note_text=""):
         note(ax, note_text)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1 - 0.25 / max(len(fmt_order), 1)), ncol=1, fontsize=8)
         save(fig, out, "controllo_formato.png")
+
+    # 4. ablation, same code: CC against MSF of the light part, and pruning against the finisher alone
+    ab = [g for g in graphs if all((g, c) in mean for c in ("prd-cc", "prd-cc-A", "prd-msf", "fin-only"))]
+    if ab:
+        ser = [("PRD-MSF / PRD-CC", lambda g: mean[(g, "prd-msf")] / mean[(g, "prd-cc")]),
+               ("PRD-MSF / PRD-CC-A", lambda g: mean[(g, "prd-msf")] / mean[(g, "prd-cc-A")]),
+               ("solo finisher / miglior PRD con potatura",
+                lambda g: mean[(g, "fin-only")] / min(mean[(g, c)] for c in ("prd-cc", "prd-cc-A", "prd-msf")))]
+        ab.sort(key=lambda g: mn[g])
+        fig, ax = plt.subplots(figsize=(8.2, 0.32 * len(ab) + 1.6))
+        ax.axvline(1.0, color=REF, lw=1.2, zorder=1)
+        for i, (lab, f) in enumerate(ser):
+            ys = [j + (i - 1) * 0.18 for j in range(len(ab))]
+            ax.scatter([f(g) for g in ab], ys, s=26, marker=MARKERS[i], color=SERIES[i], edgecolor="white",
+                       linewidth=0.8, label=lab, zorder=3)
+        ax.set_xscale("log")
+        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(0.25, 0.5, 1, 2, 4, 8)))
+        ax.xaxis.set_major_formatter(FuncFormatter(times_fmt))
+        ax.xaxis.set_minor_formatter(FuncFormatter(lambda x, _: ""))
+        ax.set_yticks(range(len(ab)))
+        ax.set_yticklabels([f"{short(g)}  (m/n {mn[g]:.0f})" for g in ab])
+        ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
+        ax.set_ylim(-0.7, len(ab) - 0.3)
+        ax.set_xlabel("rapporto dei tempi (scala log; > 1 = vince la variante al denominatore)")
+        ax.set_title(f"Ablazione a parità di codice, grafi per m/n crescente — {gpu_label}", loc="left", pad=14)
+        note(ax, note_text)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09 - 0.25 / max(len(ab), 1)), ncol=2, fontsize=8)
+        save(fig, out, "ablazione_cc_msf.png")
+
+    # 5. ECL-MST as published against ECL-MST with our threshold fix
+    fx = [g for g in graphs if all((g, c) in mean for c in ("prd-auto", "ecl-rep", "ecl-fix"))]
+    if fx:
+        fx.sort(key=lambda g: mean[(g, "ecl-rep")] / mean[(g, "prd-auto")])
+        fig, ax = plt.subplots(figsize=(8.2, 0.32 * len(fx) + 1.6))
+        ax.axvline(1.0, color=REF, lw=1.2, zorder=1)
+        a = [mean[(g, "ecl-rep")] / mean[(g, "prd-auto")] for g in fx]
+        b = [mean[(g, "ecl-fix")] / mean[(g, "prd-auto")] for g in fx]
+        for j in range(len(fx)):
+            ax.plot([a[j], b[j]], [j, j], color="#c8c8c8", lw=2, zorder=2, solid_capstyle="round")
+        ax.scatter(a, range(len(fx)), s=30, marker=MARKERS[0], color=SERIES[0], edgecolor="white", linewidth=0.8,
+                   zorder=3, label="contro ECL-MST pubblicato (ecl-rep)")
+        ax.scatter(b, range(len(fx)), s=30, marker=MARKERS[1], color=SERIES[1], edgecolor="white", linewidth=0.8,
+                   zorder=3, label="contro ECL-MST con soglia corretta (ecl-fix, 256 campioni)")
+        ax.set_xscale("log")
+        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(0.25, 0.5, 1, 2, 4, 8)))
+        ax.xaxis.set_major_formatter(FuncFormatter(times_fmt))
+        ax.xaxis.set_minor_formatter(FuncFormatter(lambda x, _: ""))
+        ax.set_yticks(range(len(fx)))
+        ax.set_yticklabels([short(g) for g in fx])
+        ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
+        ax.set_ylim(-0.7, len(fx) - 0.3)
+        ax.set_xlabel(f"speedup di PRD (regola a priori) su ECL-MST (scala log); media geom. "
+                      f"{gm(a):.2f}x contro ecl-rep, {gm(b):.2f}x contro ecl-fix")
+        ax.set_title(f"Quanto dello speedup recupera ECL-MST con una soglia migliore — {gpu_label}", loc="left", pad=14)
+        note(ax, note_text)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1 - 0.25 / max(len(fx), 1)), ncol=1, fontsize=8)
+        save(fig, out, "controllo_ecl_fix.png")
 
 
 def plot_rounds(d, out_root):

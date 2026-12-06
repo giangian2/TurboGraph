@@ -6,6 +6,10 @@
 Tables: mean (and standard deviation) per graph and configuration; speedup over ecl-rep of
 every PRD configuration; best PRD with edge-list input and with CSR input; wins and geometric
 means; where the adaptive budget (-A) gains or loses against the fixed one.
+
+prd-auto is not a run: it is the configuration picked per graph by a rule fixed in advance,
+from m/n alone (AUTO_* below, the same in tools/prd_plots.py), so it can be reported as a result,
+unlike the "best a posteriori" rows.
 """
 import csv
 import math
@@ -13,6 +17,15 @@ import os
 import statistics
 import sys
 from collections import defaultdict
+
+# a-priori rule (fixed 2026-12-06 on the 21 graphs of the PRO 4000 run of 2026-12-04, before the
+# ECL-MST and hub sets were measured): the finisher alone on sparse graphs, PRD-CC with the
+# adaptive budget otherwise. No graph of that run has m/n between 4 and 8.7.
+AUTO_MAX_MN, AUTO_SPARSE, AUTO_DENSE = 5.0, "fin-only", "prd-cc-A"
+
+
+def auto_config(mn):
+    return AUTO_SPARSE if mn <= AUTO_MAX_MN else AUTO_DENSE
 
 
 def gm(xs):
@@ -84,6 +97,15 @@ def main():
         t.append(row)
     p(table(["grafo", "m/n"] + configs, t))
 
+    # the a-priori rule as one more edge-list configuration (after the time table: it is not a run)
+    if AUTO_SPARSE in edge and AUTO_DENSE in edge:
+        for g in graphs:
+            k = (g, auto_config(mn[g][1] / mn[g][0]))
+            if k in mean:
+                mean[(g, "prd-auto")] = mean[k]
+        prd.insert(len(edge), "prd-auto")
+        edge.append("prd-auto")
+
     p("\n## Speedup su ecl-rep (media / media; > 1 = PRD più veloce)\n")
     t = []
     sp = defaultdict(list)
@@ -109,16 +131,21 @@ def main():
     p(table(["grafo"] + prd + ["migliore lista di archi", "migliore CSR"], t))
 
     p("\n## Riassunto\n")
+    p(f"prd-auto: {AUTO_SPARSE} se m/n <= {AUTO_MAX_MN:g}, altrimenti {AUTO_DENSE} (regola fissata a priori).\n")
+    fix = {g: mean[(g, "ecl-fix")] for g in graphs if (g, "ecl-fix") in mean}
     t = []
     for c in prd + ["_best_edge", "_best_csr"]:
         xs = sp.get(c, [])
         if not xs:
             continue
         name = {"_best_edge": "migliore PRD, lista di archi (a posteriori)",
-                "_best_csr": "migliore PRD, CSR (a posteriori)"}.get(c, c)
-        t.append([name, f"{gm(xs):.2f}x", f"{min(xs):.2f}x", f"{max(xs):.2f}x",
-                  f"{sum(x > 1.0 for x in xs)}/{len(xs)}"])
-    p(table(["configurazione", "media geom. su ecl-rep", "min", "max", "grafi vinti"], t))
+                "_best_csr": "migliore PRD, CSR (a posteriori)", "prd-auto": "**prd-auto (regola a priori)**"}.get(c, c)
+        fx = [fix[g] / mean[(g, c)] for g in graphs if g in fix and (g, c) in mean] if not c.startswith("_") else []
+        t.append([name, "CSR (controllo)" if c.endswith("-csr") or c == "_best_csr" else "lista di archi",
+                  f"{gm(xs):.2f}x", f"{min(xs):.2f}x", f"{max(xs):.2f}x", f"{sum(x > 1.0 for x in xs)}/{len(xs)}",
+                  f"{gm(fx):.2f}x" if fx else "-"])
+    p(table(["configurazione", "input PRD", "media geom. su ecl-rep", "min", "max", "grafi vinti",
+             "media geom. su ecl-fix"], t))
     p("\nLe righe \"migliore\" scelgono la configurazione a posteriori per ogni grafo: sono un limite "
       "superiore, non un risultato da riportare come tale.\n")
 
