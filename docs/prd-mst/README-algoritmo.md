@@ -420,7 +420,9 @@ er, rgg densi e R-MAT, PRD-MSF su Pokec, Wikipedia, Orkut e LiveJournal (`risult
    dà 1.69x su ECL-MST (18/21 grafi), contro 1.58x della miglior configurazione fissa e 1.79x della
    scelta a posteriori, che non si può riportare. CC contro MSF invece non si decide con m/n (MSF
    vince sui grafi reali con pesi Jaccard), quindi MSF resta un'ablazione. La regola è stata
-   fissata prima di misurare i grafi del paper ECL-MST, che fanno da test indipendente.
+   fissata prima di misurare i grafi del paper ECL-MST, che fanno da test indipendente: su quei
+   16 grafi dà 1.79x e vince su 15 (run 4). Sbaglia di più su kron_g500-logn21, dove il solo
+   finisher è 1.81x meglio della potatura, e attorno a m/n ≈ 4, dove decide la topologia.
 
 Riassunto onesto: (1) e (2) sono il contributo algoritmico; (3), (5), (6) e (7) sono di
 implementazione; (4) è in parte formato di input e in parte bilanciamento sugli hub; (8) è la
@@ -434,6 +436,10 @@ livello, il più prudente, PRD vince dove ci sono hub o grafi densi con pesi cas
 3.97x, rmat 1.4–1.7x, er-1m-d128 1.68x, gplus 1.56x, orkut 1.36x) e perde sui geometrici densi
 (0.58–0.69x), su usa-road (0.55x) e su pokec (0.77x). Il risultato principale resta quello con la
 lista di archi, ma va sempre riportato con questi controlli accanto.
+
+Run 4 (37 grafi, compresi 16 del paper ECL-MST): 1.71x con la lista di archi, 1.30x con lo stesso
+CSR, **1.17x con lo stesso CSR e contro ecl-fix**. Sui grafi ECL quest'ultimo livello vale 1.33x:
+as-skitter 6.7x e in-2004 4.2x, cioè grafi con hub, come wiki-topcats.
 
 ---
 
@@ -455,8 +461,9 @@ l'union-find di ECL-CC; l'argomento della componente gigante per campioni linear
   sui grafi con hub (wiki-topcats 3.97x contro ecl-fix con lo stesso CSR).
 
 Da non rivendicare: che PRD-MST sia più veloce di ECL-MST "in generale". Con lo stesso input e la
-soglia di ECL corretta la media sui 21 grafi è pari; il vantaggio è concentrato su hub e grafi
-densi con pesi casuali, e la regola su m/n serve per non perdere sui grafi sparsi.
+soglia di ECL corretta la media è 1.00x sui 21 grafi della run 3 e 1.17x sui 37 della run 4; il
+vantaggio è concentrato su hub e grafi densi con pesi casuali, e la regola su m/n serve per non
+perdere sui grafi sparsi.
 
 **Formulazione proposta**: "un adattamento pratico su GPU della riduzione MST → connettività dei
 prefissi per peso (Hegeman et al.; Nowicki), usata come filtro multi-round alla Filter-Kruskal/GBBS

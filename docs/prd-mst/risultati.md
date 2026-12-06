@@ -94,14 +94,19 @@ Set aggiunti il 6 dicembre (`tools/prd_graphs_ecl.sh`):
 ## Come leggere lo speedup: tre livelli
 
 Lo speedup su ECL-MST mescola tre effetti distinti. Vanno riportati separati, dal più favorevole
-al più prudente (run 3, 21 grafi, media geometrica):
+al più prudente (media geometrica; run 3 su 21 grafi, run 4 su 37):
 
-| confronto | cosa include | PRD-CC | prd-auto |
-|---|---|---|---|
-| lista di archi contro ecl-rep | tutto: formato di input, soglia di ECL, algoritmo e implementazione | 1.58x (17/21) | **1.69x (18/21)** |
-| CSR contro ecl-rep | stesso input; resta la soglia di ECL a 20 campioni | 1.19x (9/21) | - |
-| lista di archi contro ecl-fix | soglia di ECL corretta da noi; resta il formato | 1.33x (16/21) | 1.42x |
-| CSR contro ecl-fix | stesso input e soglia corretta: solo algoritmo e implementazione | 1.00x (9/21) | - |
+| confronto | cosa include | PRD-CC, run 3 | PRD-CC, run 4 | prd-auto, run 4 |
+|---|---|---|---|---|
+| lista di archi contro ecl-rep | tutto: formato di input, soglia di ECL, algoritmo e implementazione | 1.58x (17/21) | 1.71x (34/37) | **1.84x (34/37)** |
+| CSR contro ecl-rep | stesso input; resta la soglia di ECL a 20 campioni | 1.19x (9/21) | 1.30x (22/37) | - |
+| lista di archi contro ecl-fix | soglia di ECL corretta da noi; resta il formato | 1.33x (16/21) | 1.53x (34/37) | 1.66x (33/37) |
+| CSR contro ecl-fix | stesso input e soglia corretta: solo algoritmo e implementazione | 1.00x (9/21) | 1.17x (21/37) | - |
+
+Il livello più prudente sale da 1.00x a 1.17x con i grafi del paper ECL-MST: su quei 16 grafi,
+che ECL-MST ha scelto per il proprio paper, PRD-CC con lo stesso CSR è 1.33x più veloce di
+ecl-fix e vince su 11. Sui 21 grafi della run 3, misurati di nuovo nella run 4, lo stesso
+confronto dà 1.06x.
 
 (prd-auto non ha una versione CSR perché fin-only non ce l'ha.)
 
@@ -126,7 +131,9 @@ Cosa dice:
 
 Formulazione per il paper: "per l'MST basta la lista di archi; se l'input è un CSR, la conversione
 va fatta bilanciata sugli archi e non per vertice". Il titolo resta il confronto con la lista di
-archi, ma accanto vanno sempre le righe CSR ed ecl-fix.
+archi, ma accanto vanno sempre le righe CSR ed ecl-fix. I numeri sopra sono quelli della run 3;
+la run 4 (sotto) li conferma e allarga i grafi dove PRD vince anche con lo stesso CSR
+(as-skitter 6.7x, in-2004 4.2x, amazon0601 2.0x).
 
 ## Scelta della configurazione: regola fissata a priori
 
@@ -182,12 +189,99 @@ Osservazioni:
   `riepilogo_geomedia.png` (solo lista di archi, cerchio sulla scelta della regola),
   `controllo_formato.png`, `controllo_ecl_fix.png` e `ablazione_cc_msf.png`.
 
-## Run 4: RTX PRO 4000 Blackwell, 6 dicembre 2026 (in corso)
+## Run 4: RTX PRO 4000 Blackwell, 6 dicembre 2026, 3 ripetizioni
 
-38 grafi: i 21 della run 3, i set ecl-\* (16, senza USA-road-d.USA) e hub-mawi-rw, con PRD-CC-g2
-in più. Commit `bdcb85a`. Mancano i set hub tranne mawi: i loro file non erano pronti all'avvio. Primi 12
-grafi in linea con la run 3; PRD-CC-g2 è pari a PRD-CC-A o un
-po' peggio (er-1m-d32 3.3 contro 2.9 ms, gplus 2.7–3.0 contro 2.5, orkut 41 contro 38.6).
+Stessa macchina della run 3, `tools/prd_bench_all.sh` al commit `bdcb85a`, REPS=3, RUNS=5.
+38 grafi: i 21 della run 3, 16 dei 17 grafi del paper ECL-MST (manca USA-road-d.USA, non ancora
+scaricato all'avvio) e hub-mawi-rw. Dieci configurazioni, PRD-CC-g2 compresa. Dati in
+`results/server-pro4000-run4/results/bench-NVIDIA_RTX_PRO_4000_Blackwell-20261206-1258/`
+(`raw.csv`, `summary.md`, `trace-A.csv`, `plots/`; riepilogo e grafici rigenerati con gli script
+del commit `7e87de4`).
+
+**hub-mawi-rw è fallito per tutte le configurazioni, ECL-MST compreso** (tempo -1 in tutte e
+tre le ripetizioni). Il log non è nell'archivio. Ipotesi: il file `.egr` era ancora in
+scrittura quando il benchmark l'ha letto, perché `prd_graphs_ecl.sh` girava insieme al
+benchmark (gli altri grafi hub infatti mancano). Va rimisurato. Tutte le altre 1110 righe sono
+valide e le verifiche della prima ripetizione sono riuscite.
+
+Speedup su ecl-rep, media geometrica sui 37 grafi validi:
+
+| configurazione | input PRD | media geom. | min | max | grafi vinti | contro ecl-fix |
+|---|---|---|---|---|---|---|
+| **prd-auto (regola a priori)** | lista di archi | **1.84x** | 0.93x | 9.11x | 34/37 | 1.66x |
+| PRD-CC | lista di archi | 1.71x | 0.71x | 9.52x | 34/37 | 1.53x |
+| PRD-CC-A | lista di archi | 1.72x | 0.71x | 9.11x | 33/37 | 1.55x |
+| PRD-CC-g2 | lista di archi | 1.71x | 0.71x | 9.13x | 33/37 | 1.54x |
+| PRD-MSF | lista di archi | 1.64x | 0.69x | 8.46x | 32/37 | 1.47x |
+| fin-only | lista di archi | 1.23x | 0.25x | 5.75x | 24/37 | 1.10x |
+| PRD-CC | CSR (controllo) | 1.30x | 0.58x | 6.73x | 22/37 | 1.17x |
+| PRD-CC-A | CSR (controllo) | 1.32x | 0.56x | 6.56x | 22/37 | 1.19x |
+| PRD-MSF | CSR (controllo) | 1.28x | 0.48x | 6.22x | 25/37 | 1.15x |
+| migliore a posteriori | lista di archi | 1.99x | 0.98x | 9.52x | 36/37 | - |
+
+### La regola a priori sui grafi che non aveva visto
+
+La regola (fin-only se m/n ≤ 5, altrimenti PRD-CC-A) era stata fissata sui 21 grafi della run 3.
+I 16 grafi ECL sono il test:
+
+| insieme | prd-auto su ecl-rep | su ecl-fix | min | vinti | distanza media dalla migliore a posteriori |
+|---|---|---|---|---|---|
+| 21 grafi della run 3 (rimisurati) | 1.88x | 1.58x | 0.93x | 19/21 | 1.05x |
+| **16 grafi del paper ECL-MST (test)** | **1.79x** | **1.77x** | 0.98x | 15/16 | 1.12x |
+
+La regola tiene sui grafi nuovi: 1.79x contro 1.88x sui grafi su cui era stata fissata, e l'unica
+sconfitta è europe_osm (0.98x, m/n 1.1). Su questi grafi ecl-fix non cambia quasi niente (1.77x
+contro 1.79x): la soglia a 20 campioni di ECL-MST sbaglia soprattutto sui grafi densi con pesi
+casuali, che nel suo set mancano.
+
+Dove la regola sceglie male (oltre 1.2x dalla configurazione migliore):
+- **kron_g500-logn21** (m/n 43): la regola sceglie PRD-CC-A (24.1 ms), ma fin-only fa 13.3 ms
+  (1.81x meglio). È l'unico grafo denso dove il solo finisher batte tutte le varianti con potatura
+  (PRD-CC 25.6, PRD-MSF 21.2). Secondo il paper ECL-MST ha 553 159 componenti connesse e un grado massimo di 213 904. Il
+  motivo va capito dalla traccia dei round (`trace-A.csv`).
+- **r4-2e23** (m/n 4.0) e **cit-Patents** (m/n 4.4): la regola sceglie fin-only, ma la potatura
+  rende 1.7x e 1.37x. Invece su rgg-4m-d8 e rgg-16m-d8 (m/n 4.0) vince fin-only: attorno a m/n ≈ 4
+  la topologia decide, non m/n.
+- **rmat16** (1.43x, grafo minuscolo, 0.3 ms), **lj** e **hollywood** (1.28x).
+
+Le sconfitte contro ECL-MST sono tre, tutte di poco: pokec 0.93x, rgg-1m-d128 0.97x,
+europe_osm 0.98x.
+
+### Grafi del paper ECL-MST
+
+Tempi medi in ms. "fix / CSR" è ecl-fix contro la miglior configurazione di PRD con lo stesso CSR.
+
+| grafo | m/n | ecl-rep | ecl-fix | prd-auto (scelta) | su ecl-rep | fix / CSR |
+|---|---|---|---|---|---|---|
+| as-skitter | 6.5 | 22.59 | 22.53 | 2.48 (CC-A) | **9.11x** | 6.71x |
+| in-2004 | 9.8 | 14.32 | 14.52 | 2.37 (CC-A) | **6.05x** | 4.21x |
+| amazon0601 | 6.1 | 1.66 | 1.64 | 0.63 (CC-A) | 2.61x | 1.95x |
+| 2d-2e20 | 2.0 | 1.74 | 1.74 | 0.86 (fin) | 2.03x | 1.43x |
+| kron_g500-logn21 | 43.4 | 40.67 | 40.62 | 24.07 (CC-A) | 1.69x | 1.42x |
+| soc-LiveJournal1 | 8.8 | 19.59 | 14.75 | 11.74 (CC-A) | 1.67x | 0.96x |
+| citationCiteseer | 4.3 | 0.66 | 0.67 | 0.40 (fin) | 1.63x | 1.15x |
+| internet | 1.6 | 0.20 | 0.20 | 0.13 (fin) | 1.56x | 0.96x |
+| USA-road-d.NY | 1.4 | 0.35 | 0.35 | 0.23 (fin) | 1.56x | 0.95x |
+| delaunay_n24 | 3.0 | 35.88 | 36.70 | 23.70 (fin) | 1.51x | 1.23x |
+| rmat22 | 7.8 | 14.70 | 14.00 | 9.97 (CC-A) | 1.47x | 1.10x |
+| coPapersDBLP | 28.2 | 2.77 | 2.83 | 2.05 (CC-A) | 1.35x | 0.85x |
+| rmat16 | 7.4 | 0.35 | 0.36 | 0.32 (CC-A) | 1.09x | 1.10x |
+| r4-2e23 | 4.0 | 35.77 | 35.21 | 33.35 (fin) | 1.07x | 1.55x |
+| cit-Patents | 4.4 | 8.43 | 8.64 | 8.29 (fin) | 1.02x | 1.16x |
+| europe_osm | 1.1 | 47.55 | 47.54 | 48.45 (fin) | 0.98x | 0.70x |
+
+- I due grafi con hub forti e m/n basso (as-skitter, grado massimo 35 455; in-2004, 21 869) sono le
+  vittorie più grandi di tutto il benchmark, e restano 6.7x e 4.2x anche con lo stesso CSR e
+  contro ecl-fix. È lo stesso meccanismo di wiki-topcats: `initWL` processa ogni hub con un warp.
+- Sulle reti stradali e sui grafi geometrici sparsi vince il nostro finisher (fin-only), non la
+  potatura: 1.5–2x su 2d-2e20, delaunay, USA-road-d.NY. Con lo stesso CSR il vantaggio scende a
+  circa 1x o sotto (europe_osm 0.70x): sui grafi sparsi la conversione pesa quanto il calcolo.
+
+### Varianti del budget
+
+- PRD-CC-A rispetto a PRD-CC: media 1.01x, da 0.90x a 1.45x.
+- PRD-CC-g2 rispetto a PRD-CC-A: media 0.99x, da 0.88x a 1.05x. Lo schema fisso non porta niente in
+  più del budget adattivo.
 
 ## Run 2: RTX 4090 (vast.ai), 3 dicembre 2026, 5 ripetizioni
 
@@ -398,8 +492,10 @@ tranne Pokec e Wikipedia; con quel commit PRD-CC migliora del 3-16%.
 
 ## Da fare per il paper
 
-- run 4: verificare la regola a priori sui set ecl-\* e hub-\* senza ritoccarla, e rifare la tabella
-  "tre livelli" su 38 grafi;
+- rimisurare hub-mawi-rw (fallito nella run 4) e misurare USA-road-d.USA e gli altri grafi hub;
+- capire perché su kron_g500-logn21 la potatura non rende (fin-only 1.81x meglio di PRD-CC-A), e se
+  la regola può accorgersene senza misurare (vertici isolati, numero di componenti, hub);
+- la zona m/n ≈ 4: r4-2e23 e cit-Patents vogliono la potatura, rgg-d8 no;
 - conversione CSR → lista di archi fusa con il primo round (pivot e divisione leggeri/pesanti nella
   stessa passata, come `initWL` fa con la soglia): oggi `-csr` è un passo a parte;
 - pesi: stesse topologie con pesi Jaccard e casuali; sugli 8 grafi ECL pesati, pesi originali

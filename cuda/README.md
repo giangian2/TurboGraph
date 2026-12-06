@@ -91,7 +91,8 @@ RTX PRO 4000, 21-38 graphs, the input-format and threshold controls, and the
 configuration rule chosen from m/n) are in `docs/prd-mst/risultati.md`. In short:
 against ECL-MST as published, PRD-CC with its edge list is 1.58x faster in
 geometric mean over 21 graphs (1.69x with the m/n rule); with the same CSR as input
-1.19x; with the same CSR and ECL-MST's threshold fixed (256 samples), even on average, ahead on hub graphs and dense
+1.19x; with the same CSR and ECL-MST's threshold fixed (256 samples), even on average
+(1.17x over 37 graphs in the later run that adds 16 inputs of the ECL-MST paper), ahead on hub graphs and dense
 graphs with random weights, behind on dense geometric graphs and road networks.
 
 Device time on a GTX 750 (4 SMs, sm_52), best of 5, all results equal to
