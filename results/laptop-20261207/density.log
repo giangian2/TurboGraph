@@ -1,0 +1,95 @@
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d260-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 35540549, avg degree 236.9 (loaded in 1949 ms)
+  stars 298719, largest 293, max degree 298, top 1% of stars hold 2.1% of the edges (mean size 253), E[s^2]/E[s] 159
+  CSR for prim built in 5908 ms (not in its time)
+  filter 966.6 [946-1413]   kbest 1069.7 [1066-1248]   quick 2944.8 [2923-3528]   prim 1150.1 [1103-1235]   
+RESULT grid/n300k-d260-g0 236.9 2.1 159 966.6 1069.7 -1.0 2944.8 -1.0 1150.1
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d260-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 35540549, avg degree 236.9 (loaded in 401 ms)
+  stars 298719, largest 293, max degree 298, top 1% of stars hold 2.1% of the edges (mean size 253), E[s^2]/E[s] 159
+  kbest 1233.8 [1148-1288]   
+RESULT grid/n300k-d260-g0 236.9 2.1 159 -1.0 1233.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d340-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 45231765, avg degree 301.5 (loaded in 1895 ms)
+  stars 298989, largest 360, max degree 378, top 1% of stars hold 2.1% of the edges (mean size 317), E[s^2]/E[s] 202
+  CSR for prim built in 8243 ms (not in its time)
+  filter 1296.9 [1234-1420]   kbest 1326.8 [1319-1327]   quick 3825.8 [3793-3951]   prim 1255.3 [1248-1320]   
+RESULT grid/n300k-d340-g0 301.5 2.1 202 1296.9 1326.8 -1.0 3825.8 -1.0 1255.3
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d340-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 45231765, avg degree 301.5 (loaded in 419 ms)
+  stars 298989, largest 360, max degree 378, top 1% of stars hold 2.1% of the edges (mean size 317), E[s^2]/E[s] 202
+  kbest 1432.0 [1426-1458]   
+RESULT grid/n300k-d340-g0 301.5 2.1 202 -1.0 1432.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/x100k-d1500-g0      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 65361451, avg degree 1307.2 (loaded in 763 ms)
+  stars 99930, largest 1400, max degree 1447, top 1% of stars hold 2.0% of the edges (mean size 1326), E[s^2]/E[s] 872
+  CSR for prim built in 12385 ms (not in its time)
+  filter 1796.0 [1732-1828]   kbest 1446.7 [1435-1586]   quick 5698.3 [5677-5773]   prim 1031.0 [1020-1042]   
+RESULT grid/x100k-d1500-g0 1307.2 2.0 872 1796.0 1446.7 -1.0 5698.3 -1.0 1031.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/x100k-d1500-g0      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 65361451, avg degree 1307.2 (loaded in 1275 ms)
+  stars 99930, largest 1400, max degree 1447, top 1% of stars hold 2.0% of the edges (mean size 1326), E[s^2]/E[s] 872
+  kbest 1696.5 [1505-1726]   
+RESULT grid/x100k-d1500-g0 1307.2 2.0 872 -1.0 1696.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/x300k-d500-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 63086612, avg degree 420.6 (loaded in 3014 ms)
+  stars 299265, largest 482, max degree 510, top 1% of stars hold 2.1% of the edges (mean size 436), E[s^2]/E[s] 281
+  CSR for prim built in 11576 ms (not in its time)
+  filter 1861.5 [1759-4511]   kbest 1839.8 [1832-2040]   quick 5347.7 [5259-5365]   prim 1563.7 [1554-1570]   
+RESULT grid/x300k-d500-g0 420.6 2.1 281 1861.5 1839.8 -1.0 5347.7 -1.0 1563.7
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/x300k-d500-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 63086612, avg degree 420.6 (loaded in 567 ms)
+  stars 299265, largest 482, max degree 510, top 1% of stars hold 2.1% of the edges (mean size 436), E[s^2]/E[s] 281
+  kbest 2625.3 [2132-2984]   
+RESULT grid/x300k-d500-g0 420.6 2.1 281 -1.0 2625.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/x300k-d800-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 91864160, avg degree 612.4 (loaded in 4633 ms)
+  stars 299522, largest 688, max degree 696, top 1% of stars hold 2.0% of the edges (mean size 627), E[s^2]/E[s] 409
+  CSR for prim built in 22169 ms (not in its time)
+  filter 2899.4 [2759-6093]   kbest 3010.8 [2791-3121]   quick 8275.6 [8002-8472]   prim 2113.0 [2094-2142]   
+RESULT grid/x300k-d800-g0 612.4 2.0 409 2899.4 3010.8 -1.0 8275.6 -1.0 2113.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/x300k-d800-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 91864160, avg degree 612.4 (loaded in 804 ms)
+  stars 299522, largest 688, max degree 696, top 1% of stars hold 2.0% of the edges (mean size 627), E[s^2]/E[s] 409
+  kbest 3682.2 [3624-4145]   
+RESULT grid/x300k-d800-g0 612.4 2.0 409 -1.0 3682.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree

@@ -1,0 +1,25 @@
+hubs/d50k-g1-unif        hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2863743, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3536
+  filter 2315.6 [2270-2447]   kbest 49891.7 [49872-50138]   quick 5874.4 [5276-5967]   prim 8067.9 [8061-9118]   
+RESULT hubs/d50k-g1-unif 23.7 9.5 3536 2315.6 49891.7 -1.0 5874.4 -1.0 8067.9
+hubs/d50k-g1             hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2863743, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3536
+  filter 2350.4 [2299-2547]   kbest 4397.2 [4080-4551]   quick 4215.9 [3910-4271]   prim 5795.3 [5643-5831]   
+RESULT hubs/d50k-g1 23.7 9.5 3536 2350.4 4397.2 -1.0 4215.9 -1.0 5795.3
+hubs/d50k-g10-link       hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2863252, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3542
+  filter 2674.4 [2556-2817]   kbest 4556.3 [4336-4786]   quick 4440.9 [4204-4782]   prim 6517.1 [6459-6525]   
+RESULT hubs/d50k-g10-link 23.6 9.5 3542 2674.4 4556.3 -1.0 4440.9 -1.0 6517.1
+hubs/d50k-g10            hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2863251, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3542
+  filter 2473.0 [2457-2770]   kbest 4555.7 [4348-4618]   quick 4513.0 [4284-4522]   prim 6610.2 [6482-6680]   
+RESULT hubs/d50k-g10 23.6 9.5 3542 2473.0 4555.7 -1.0 4513.0 -1.0 6610.2
+hubs/d50k-g1000-link     hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2838588, largest 50000, max degree 50000, top 1% of stars hold 10.7% of the edges (mean size 112), E[s^2]/E[s] 4202
+  filter 2624.1 [2359-2672]   kbest 4251.5 [4064-4348]   quick 4249.8 [4136-4351]   prim 5059.8 [4977-5184]   
+RESULT hubs/d50k-g1000-link 19.9 10.7 4202 2624.1 4251.5 -1.0 4249.8 -1.0 5059.8
+hubs/d50k-g1000          hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  stars 2838010, largest 50000, max degree 50000, top 1% of stars hold 10.7% of the edges (mean size 112), E[s^2]/E[s] 4216
+  filter 2374.8 [2349-2599]   kbest 4372.2 [4360-4677]   quick 4708.2 [4354-5728]   prim 5231.3 [5205-5262]   
+RESULT hubs/d50k-g1000 19.8 10.7 4216 2374.8 4372.2 -1.0 4708.2 -1.0 5231.3
+all forests agree

@@ -1,0 +1,189 @@
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/s60k-d100-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 1657119, avg degree 55.2 (loaded in 20 ms)
+  stars 57772, largest 13005, max degree 14339, top 1% of stars hold 19.9% of the edges (mean size 570), E[s^2]/E[s] 334
+  kbest 111.1 [104-111]   
+RESULT grid/s60k-d100-g2.2 55.2 19.9 334 -1.0 111.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_RADIX=0"
+
+grid/s60k-d100-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 1657119, avg degree 55.2 (loaded in 14 ms)
+  stars 57772, largest 13005, max degree 14339, top 1% of stars hold 19.9% of the edges (mean size 570), E[s^2]/E[s] 334
+  kbest 169.0 [142-185]   
+RESULT grid/s60k-d100-g2.2 55.2 19.9 334 -1.0 169.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_PREFETCH=0"
+
+grid/s60k-d100-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 1657119, avg degree 55.2 (loaded in 15 ms)
+  stars 57772, largest 13005, max degree 14339, top 1% of stars hold 19.9% of the edges (mean size 570), E[s^2]/E[s] 334
+  kbest 166.3 [155-168]   
+RESULT grid/s60k-d100-g2.2 55.2 19.9 334 -1.0 166.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/s60k-d200-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 5571053, avg degree 185.7 (loaded in 79 ms)
+  stars 59670, largest 235, max degree 241, top 1% of stars hold 2.1% of the edges (mean size 201), E[s^2]/E[s] 125
+  kbest 149.2 [145-168]   
+RESULT grid/s60k-d200-g0 185.7 2.1 125 -1.0 149.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_RADIX=0"
+
+grid/s60k-d200-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 5571053, avg degree 185.7 (loaded in 46 ms)
+  stars 59670, largest 235, max degree 241, top 1% of stars hold 2.1% of the edges (mean size 201), E[s^2]/E[s] 125
+  kbest 197.5 [194-198]   
+RESULT grid/s60k-d200-g0 185.7 2.1 125 -1.0 197.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_PREFETCH=0"
+
+grid/s60k-d200-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 5571053, avg degree 185.7 (loaded in 45 ms)
+  stars 59670, largest 235, max degree 241, top 1% of stars hold 2.1% of the edges (mean size 201), E[s^2]/E[s] 125
+  kbest 184.5 [177-208]   
+RESULT grid/s60k-d200-g0 185.7 2.1 125 -1.0 184.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/s60k-d200-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 2933357, avg degree 97.8 (loaded in 26 ms)
+  stars 58871, largest 19856, max degree 22434, top 1% of stars hold 18.1% of the edges (mean size 903), E[s^2]/E[s] 525
+  kbest 159.8 [152-161]   
+RESULT grid/s60k-d200-g2.2 97.8 18.1 525 -1.0 159.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_RADIX=0"
+
+grid/s60k-d200-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 2933357, avg degree 97.8 (loaded in 23 ms)
+  stars 58871, largest 19856, max degree 22434, top 1% of stars hold 18.1% of the edges (mean size 903), E[s^2]/E[s] 525
+  kbest 206.2 [203-213]   
+RESULT grid/s60k-d200-g2.2 97.8 18.1 525 -1.0 206.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_PREFETCH=0"
+
+grid/s60k-d200-g2.2      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 2933357, avg degree 97.8 (loaded in 24 ms)
+  stars 58871, largest 19856, max degree 22434, top 1% of stars hold 18.1% of the edges (mean size 903), E[s^2]/E[s] 525
+  kbest 194.0 [179-207]   
+RESULT grid/s60k-d200-g2.2 97.8 18.1 525 -1.0 194.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/s60k-d200-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 4107423, avg degree 136.9 (loaded in 40 ms)
+  stars 59369, largest 10444, max degree 11802, top 1% of stars hold 11.3% of the edges (mean size 786), E[s^2]/E[s] 257
+  kbest 223.2 [217-223]   
+RESULT grid/s60k-d200-g2.5 136.9 11.3 257 -1.0 223.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_RADIX=0"
+
+grid/s60k-d200-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 4107423, avg degree 136.9 (loaded in 34 ms)
+  stars 59369, largest 10444, max degree 11802, top 1% of stars hold 11.3% of the edges (mean size 786), E[s^2]/E[s] 257
+  kbest 280.4 [279-285]   
+RESULT grid/s60k-d200-g2.5 136.9 11.3 257 -1.0 280.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_PREFETCH=0"
+
+grid/s60k-d200-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 60000, m 4107423, avg degree 136.9 (loaded in 34 ms)
+  stars 59369, largest 10444, max degree 11802, top 1% of stars hold 11.3% of the edges (mean size 786), E[s^2]/E[s] 257
+  kbest 260.0 [248-265]   
+RESULT grid/s60k-d200-g2.5 136.9 11.3 257 -1.0 260.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+real/gplus-ego           Google+ ego networks
+  n 107614, m 12238285, avg degree 227.4 (loaded in 114 ms)
+  stars 100158, largest 11438, max degree 20127, top 1% of stars hold 22.1% of the edges (mean size 2699), E[s^2]/E[s] 1146
+  kbest 427.0 [403-455]   
+RESULT real/gplus-ego 227.4 22.1 1146 -1.0 427.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_RADIX=0"
+
+real/gplus-ego           Google+ ego networks
+  n 107614, m 12238285, avg degree 227.4 (loaded in 112 ms)
+  stars 100158, largest 11438, max degree 20127, top 1% of stars hold 22.1% of the edges (mean size 2699), E[s^2]/E[s] 1146
+  kbest 483.8 [483-485]   
+RESULT real/gplus-ego 227.4 22.1 1146 -1.0 483.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_PREFETCH=0"
+
+real/gplus-ego           Google+ ego networks
+  n 107614, m 12238285, avg degree 227.4 (loaded in 98 ms)
+  stars 100158, largest 11438, max degree 20127, top 1% of stars hold 22.1% of the edges (mean size 2699), E[s^2]/E[s] 1146
+  kbest 460.6 [445-462]   
+RESULT real/gplus-ego 227.4 22.1 1146 -1.0 460.6 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |    212.30          -          -          -      76.23          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |    213.35          -          -          -     107.50          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |    210.37          -          -          -      97.66          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/facebook          ego networks, communities          n     4039  m     88234  deg   43.7 |      7.28          -          -          -       3.72          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/facebook          ego networks, communities          n     4039  m     88234  deg   43.7 |      7.47          -          -          -       4.54          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/facebook          ego networks, communities          n     4039  m     88234  deg   43.7 |      7.32          -          -          -       4.01          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |    121.75          -          -          -      74.69          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |    122.49          -          -          -     125.54          -  | kbest
+
+all forests agree with the reference
+times in ms, best of 3; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |    121.77          -          -          -     101.90          -  | kbest
+
+all forests agree with the reference

@@ -1,0 +1,39 @@
+==53780== Callgrind, a call-graph generating cache profiler
+==53780== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==53780== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==53780== Command: bin/mst_suite real/twitter-ego 1 filter
+==53780== 
+--53780-- warning: L3 cache found, using its data for the LL simulation.
+==53780== For interactive control, run 'callgrind_control -h'.
+==53780== brk segment overflow in thread #1: can't grow to 0x54d7000
+==53780== (see section Limitations in user manual)
+==53780== NOTE: further instances of this message will not be shown
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |  10957.68          -          -    4683.18          -          -  | filter
+
+all forests agree with the reference
+==53780== 
+==53780== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==53780== Collected : 134431687 24060778 13748365 73 3471112 1220603 73 1354917 915830 31623934 2884854 83 1
+==53780== 
+==53780== I   refs:      134,431,687
+==53780== I1  misses:             73
+==53780== LLi misses:             73
+==53780== I1  miss rate:        0.00%
+==53780== LLi miss rate:        0.00%
+==53780== 
+==53780== D   refs:       37,809,143  (24,060,778 rd + 13,748,365 wr)
+==53780== D1  misses:      4,691,715  ( 3,471,112 rd +  1,220,603 wr)
+==53780== LLd misses:      2,270,747  ( 1,354,917 rd +    915,830 wr)
+==53780== D1  miss rate:        12.4% (      14.4%   +        8.9%  )
+==53780== LLd miss rate:         6.0% (       5.6%   +        6.7%  )
+==53780== 
+==53780== LL refs:         4,691,788  ( 3,471,185 rd +  1,220,603 wr)
+==53780== LL misses:       2,270,820  ( 1,354,990 rd +    915,830 wr)
+==53780== LL miss rate:          1.3% (       0.9%   +        6.7%  )
+==53780== 
+==53780== Branches:       31,624,017  (31,623,934 cond +         83 ind)
+==53780== Mispredicts:     2,884,855  ( 2,884,854 cond +          1 ind)
+==53780== Mispred rate:          9.1% (       9.1%     +        1.2%   )

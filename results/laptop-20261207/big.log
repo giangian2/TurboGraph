@@ -1,0 +1,100 @@
+median of 3 [min-max], times in ms, build flags: ""
+
+syn/c1m-d120             DC-SBM n 1M, blocks 1k, in 100 out 20, no hubs
+  n 1000000, m 57521327, avg degree 115.0 (loaded in 2547 ms)
+  stars 991302, largest 159, max degree 168, top 1% of stars hold 2.2% of the edges (mean size 128), E[s^2]/E[s] 78
+  CSR for prim built in 14012 ms (not in its time)
+  filter 1854.4 [1843-1935]   kbest 2514.9 [2460-2548]   q-star 4212.5 [4206-4327]   quick 4878.1 [4843-4888]   kruskal 4579.0 [4550-4590]   prim 2562.3 [2518-2597]   
+RESULT syn/c1m-d120 115.0 2.2 78 1854.4 2514.9 4212.5 4878.1 4579.0 2562.3
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+syn/c1m-d120-hub         same, hubs (gamma 2.5)
+  n 1000000, m 44383320, avg degree 88.8 (loaded in 1685 ms)
+  stars 983045, largest 27867, max degree 57227, top 1% of stars hold 12.8% of the edges (mean size 578), E[s^2]/E[s] 224
+  CSR for prim built in 10257 ms (not in its time)
+  filter 1656.6 [1639-1955]   kbest 3399.7 [3388-3472]   q-star 5226.4 [5208-5406]   quick 4162.6 [4160-4179]   kruskal 4123.3 [4112-4125]   prim 2800.2 [2792-2826]   
+RESULT syn/c1m-d120-hub 88.8 12.8 224 1656.6 3399.7 5226.4 4162.6 4123.3 2800.2
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+syn/c300k-d300           DC-SBM n 300k, blocks 1k, in 260 out 40, no hubs
+  n 300000, m 40283728, avg degree 268.6 (loaded in 1476 ms)
+  stars 298902, largest 326, max degree 339, top 1% of stars hold 2.1% of the edges (mean size 284), E[s^2]/E[s] 180
+  CSR for prim built in 5831 ms (not in its time)
+  filter 1091.0 [1039-1096]   kbest 1069.7 [1053-1070]   q-star 1814.6 [1789-1833]   quick 3068.1 [3062-3157]   kruskal 3148.9 [3147-3388]   prim 1023.6 [1001-1039]   
+RESULT syn/c300k-d300 268.6 2.1 180 1091.0 1069.7 1814.6 3068.1 3148.9 1023.6
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+syn/c300k-d300-hub       same, hubs (gamma 2.5)
+  n 300000, m 28342377, avg degree 188.9 (loaded in 1055 ms)
+  stars 297821, largest 40998, max degree 45341, top 1% of stars hold 10.3% of the edges (mean size 981), E[s^2]/E[s] 360
+  CSR for prim built in 3806 ms (not in its time)
+  filter 873.7 [855-918]   kbest 1638.9 [1621-1764]   q-star 2105.8 [2103-2112]   quick 2418.5 [2413-2447]   kruskal 2669.6 [2639-2696]   prim 1000.4 [991-1010]   
+RESULT syn/c300k-d300-hub 188.9 10.3 360 873.7 1638.9 2105.8 2418.5 2669.6 1000.4
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+real/gplus-ego           Google+ ego networks
+  n 107614, m 12238285, avg degree 227.4 (loaded in 100 ms)
+  stars 100158, largest 11438, max degree 20127, top 1% of stars hold 22.1% of the edges (mean size 2699), E[s^2]/E[s] 1146
+  CSR for prim built in 1049 ms (not in its time)
+  filter 270.7 [270-272]   kbest 414.2 [398-432]   q-star 479.4 [476-486]   quick 1461.0 [1454-1472]   kruskal 1457.0 [1455-1467]   prim 244.1 [244-249]   
+RESULT real/gplus-ego 227.4 22.1 1146 270.7 414.2 479.4 1461.0 1457.0 244.1
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+real/pokec               Pokec social network
+  n 1632803, m 22301964, avg degree 27.3 (loaded in 896 ms)
+  stars 1151281, largest 14734, max degree 14854, top 1% of stars hold 11.5% of the edges (mean size 223), E[s^2]/E[s] 96
+  CSR for prim built in 3538 ms (not in its time)
+  filter 925.4 [920-959]   kbest 1756.9 [1745-1801]   q-star 3486.8 [3485-3570]   quick 2230.2 [2227-2242]   kruskal 1894.3 [1890-1900]   prim 2391.5 [2376-2422]   
+RESULT real/pokec 27.3 11.5 96 925.4 1756.9 3486.8 2230.2 1894.3 2391.5
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+real/orkut               Orkut social network
+  n 3072441, m 117185083, avg degree 76.3 (loaded in 4302 ms)
+  stars 2723360, largest 33007, max degree 33313, top 1% of stars hold 16.7% of the edges (mean size 719), E[s^2]/E[s] 488
+  CSR for prim built in 19648 ms (not in its time)
+  filter 4074.6 [3879-4091]   kbest 7397.8 [7364-7448]   q-star 14860.1 [14827-15957]   quick 14743.2 [14562-15105]   kruskal 12187.0 [11853-12233]   prim 8225.8 [8221-8447]   
+RESULT real/orkut 76.3 16.7 488 4074.6 7397.8 14860.1 14743.2 12187.0 8225.8
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+hub/wiki-topcats         Wikipedia links, hubs up to deg 238k
+  n 1791489, m 25444207, avg degree 28.4 (loaded in 909 ms)
+  stars 1617103, largest 202336, max degree 238342, top 1% of stars hold 29.7% of the edges (mean size 468), E[s^2]/E[s] 2936
+  CSR for prim built in 2320 ms (not in its time)
+  filter 914.7 [898-1167]   kbest 1917.9 [1904-2541]   q-star 4926.7 [4391-5531]   quick 2999.8 [2856-3659]   kruskal 2584.7 [2479-3250]   prim 2429.8 [2248-2931]   
+RESULT hub/wiki-topcats 28.4 29.7 2936 914.7 1917.9 4926.7 2999.8 2584.7 2429.8
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+hub/hollywood            actor collaborations, deg ~99, 20k hubs
+  n 1139905, m 56375711, avg degree 98.9 (loaded in 1803 ms)
+  stars 1061019, largest 6227, max degree 11467, top 1% of stars hold 20.7% of the edges (mean size 1102), E[s^2]/E[s] 416
+  CSR for prim built in 3409 ms (not in its time)
+  filter 1881.7 [1844-1991]   kbest 2782.8 [2724-2815]   q-star 5862.8 [5682-5911]   quick 6428.3 [6259-6586]   kruskal 6008.7 [5907-6044]   prim 1462.6 [1441-1468]   
+RESULT hub/hollywood 98.9 20.7 416 1881.7 2782.8 5862.8 6428.3 6008.7 1462.6
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+hub/indochina            web crawl, hubs up to deg 256k
+  n 7414768, m 150984819, avg degree 40.7 (loaded in 5192 ms)
+  stars 5946106, largest 167115, max degree 256425, top 1% of stars hold 45.5% of the edges (mean size 1157), E[s^2]/E[s] 2113
+  CSR for prim built in 4697 ms (not in its time)
+  filter 5682.5 [5393-7504]   kbest 6044.1 [5959-6220]   q-star 13467.9 [13183-13469]   quick 12999.6 [12674-13505]   kruskal 11872.3 [11857-12074]   prim 3366.0 [3356-3366]   
+RESULT hub/indochina 40.7 45.5 2113 5682.5 6044.1 13467.9 12999.6 11872.3 3366.0
+
+all forests agree

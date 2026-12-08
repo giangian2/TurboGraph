@@ -1,0 +1,540 @@
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d100-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 14454231, avg degree 96.4 (loaded in 504 ms)
+  stars 296907, largest 132, max degree 140, top 1% of stars hold 2.2% of the edges (mean size 109), E[s^2]/E[s] 65
+  filter 458.3 [444-518]   kbest 548.0 [545-556]   
+RESULT grid/n300k-d100-g0 96.4 2.2 65 458.3 548.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d100-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 14454231, avg degree 96.4 (loaded in 124 ms)
+  stars 296907, largest 132, max degree 140, top 1% of stars hold 2.2% of the edges (mean size 109), E[s^2]/E[s] 65
+  kbest 614.6 [607-717]   
+RESULT grid/n300k-d100-g0 96.4 2.2 65 -1.0 614.6 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d100-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 8164438, avg degree 54.4 (loaded in 315 ms)
+  stars 289697, largest 28619, max degree 52618, top 1% of stars hold 20.7% of the edges (mean size 585), E[s^2]/E[s] 557
+  filter 302.4 [298-321]   kbest 633.2 [627-641]   
+RESULT grid/n300k-d100-g2.2 54.4 20.7 557 302.4 633.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d100-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 8164438, avg degree 54.4 (loaded in 72 ms)
+  stars 289697, largest 28619, max degree 52618, top 1% of stars hold 20.7% of the edges (mean size 585), E[s^2]/E[s] 557
+  kbest 656.7 [648-877]   
+RESULT grid/n300k-d100-g2.2 54.4 20.7 557 -1.0 656.7 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d100-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 11271865, avg degree 75.1 (loaded in 374 ms)
+  stars 294037, largest 11272, max degree 19861, top 1% of stars hold 13.0% of the edges (mean size 498), E[s^2]/E[s] 182
+  filter 396.5 [390-399]   kbest 719.5 [708-760]   
+RESULT grid/n300k-d100-g2.5 75.1 13.0 182 396.5 719.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d100-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 11271865, avg degree 75.1 (loaded in 94 ms)
+  stars 294037, largest 11272, max degree 19861, top 1% of stars hold 13.0% of the edges (mean size 498), E[s^2]/E[s] 182
+  kbest 768.2 [762-787]   
+RESULT grid/n300k-d100-g2.5 75.1 13.0 182 -1.0 768.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d100-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 13278197, avg degree 88.5 (loaded in 461 ms)
+  stars 295881, largest 3220, max degree 5002, top 1% of stars hold 8.3% of the edges (mean size 372), E[s^2]/E[s] 103
+  filter 432.9 [427-454]   kbest 767.6 [743-803]   
+RESULT grid/n300k-d100-g3.0 88.5 8.3 103 432.9 767.6 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d100-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 13278197, avg degree 88.5 (loaded in 106 ms)
+  stars 295881, largest 3220, max degree 5002, top 1% of stars hold 8.3% of the edges (mean size 372), E[s^2]/E[s] 103
+  kbest 841.5 [793-917]   
+RESULT grid/n300k-d100-g3.0 88.5 8.3 103 -1.0 841.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d180-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 25296556, avg degree 168.6 (loaded in 848 ms)
+  stars 298242, largest 213, max degree 228, top 1% of stars hold 2.2% of the edges (mean size 184), E[s^2]/E[s] 113
+  filter 691.6 [685-692]   kbest 755.3 [751-811]   
+RESULT grid/n300k-d180-g0 168.6 2.2 113 691.6 755.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d180-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 25296556, avg degree 168.6 (loaded in 205 ms)
+  stars 298242, largest 213, max degree 228, top 1% of stars hold 2.2% of the edges (mean size 184), E[s^2]/E[s] 113
+  kbest 809.6 [795-816]   
+RESULT grid/n300k-d180-g0 168.6 2.2 113 -1.0 809.6 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d180-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 13323706, avg degree 88.8 (loaded in 478 ms)
+  stars 293805, largest 46967, max degree 81070, top 1% of stars hold 18.8% of the edges (mean size 851), E[s^2]/E[s] 605
+  filter 456.1 [434-457]   kbest 889.4 [877-904]   
+RESULT grid/n300k-d180-g2.2 88.8 18.8 605 456.1 889.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d180-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 13323706, avg degree 88.8 (loaded in 108 ms)
+  stars 293805, largest 46967, max degree 81070, top 1% of stars hold 18.8% of the edges (mean size 851), E[s^2]/E[s] 605
+  kbest 975.2 [954-989]   
+RESULT grid/n300k-d180-g2.2 88.8 18.8 605 -1.0 975.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d180-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 18748372, avg degree 125.0 (loaded in 667 ms)
+  stars 296554, largest 19433, max degree 32792, top 1% of stars hold 11.6% of the edges (mean size 733), E[s^2]/E[s] 243
+  filter 609.8 [604-619]   kbest 1092.8 [1090-1133]   
+RESULT grid/n300k-d180-g2.5 125.0 11.6 243 609.8 1092.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d180-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 18748372, avg degree 125.0 (loaded in 151 ms)
+  stars 296554, largest 19433, max degree 32792, top 1% of stars hold 11.6% of the edges (mean size 733), E[s^2]/E[s] 243
+  kbest 1166.1 [1156-1177]   
+RESULT grid/n300k-d180-g2.5 125.0 11.6 243 -1.0 1166.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d180-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 22551273, avg degree 150.3 (loaded in 802 ms)
+  stars 297629, largest 5408, max degree 8088, top 1% of stars hold 7.4% of the edges (mean size 562), E[s^2]/E[s] 157
+  filter 666.3 [661-667]   kbest 1224.9 [1214-1250]   
+RESULT grid/n300k-d180-g3.0 150.3 7.4 157 666.3 1224.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d180-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 22551273, avg degree 150.3 (loaded in 191 ms)
+  stars 297629, largest 5408, max degree 8088, top 1% of stars hold 7.4% of the edges (mean size 562), E[s^2]/E[s] 157
+  kbest 1327.1 [1314-1395]   
+RESULT grid/n300k-d180-g3.0 150.3 7.4 157 -1.0 1327.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d260-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 35540549, avg degree 236.9 (loaded in 1289 ms)
+  stars 298719, largest 293, max degree 298, top 1% of stars hold 2.1% of the edges (mean size 253), E[s^2]/E[s] 159
+  filter 961.4 [942-1211]   kbest 1020.5 [999-1037]   
+RESULT grid/n300k-d260-g0 236.9 2.1 159 961.4 1020.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d260-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 35540549, avg degree 236.9 (loaded in 278 ms)
+  stars 298719, largest 293, max degree 298, top 1% of stars hold 2.1% of the edges (mean size 253), E[s^2]/E[s] 159
+  kbest 1040.8 [1036-1042]   
+RESULT grid/n300k-d260-g0 236.9 2.1 159 -1.0 1040.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d260-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 17982925, avg degree 119.9 (loaded in 626 ms)
+  stars 295721, largest 51813, max degree 103412, top 1% of stars hold 18.0% of the edges (mean size 1097), E[s^2]/E[s] 902
+  filter 557.1 [554-1427]   kbest 1120.0 [1105-1262]   
+RESULT grid/n300k-d260-g2.2 119.9 18.0 902 557.1 1120.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d260-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 17982925, avg degree 119.9 (loaded in 145 ms)
+  stars 295721, largest 51813, max degree 103412, top 1% of stars hold 18.0% of the edges (mean size 1097), E[s^2]/E[s] 902
+  kbest 1208.1 [1172-1212]   
+RESULT grid/n300k-d260-g2.2 119.9 18.0 902 -1.0 1208.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d260-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 25539870, avg degree 170.3 (loaded in 977 ms)
+  stars 297581, largest 23005, max degree 44107, top 1% of stars hold 10.9% of the edges (mean size 932), E[s^2]/E[s] 327
+  filter 842.2 [809-920]   kbest 1730.4 [1468-1825]   
+RESULT grid/n300k-d260-g2.5 170.3 10.9 327 842.2 1730.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d260-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 25539870, avg degree 170.3 (loaded in 208 ms)
+  stars 297581, largest 23005, max degree 44107, top 1% of stars hold 10.9% of the edges (mean size 932), E[s^2]/E[s] 327
+  kbest 1560.0 [1531-1606]   
+RESULT grid/n300k-d260-g2.5 170.3 10.9 327 -1.0 1560.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d260-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 31046509, avg degree 207.0 (loaded in 1113 ms)
+  stars 298280, largest 6678, max degree 11062, top 1% of stars hold 6.8% of the edges (mean size 712), E[s^2]/E[s] 205
+  filter 894.7 [893-931]   kbest 1666.3 [1666-1682]   
+RESULT grid/n300k-d260-g3.0 207.0 6.8 205 894.7 1666.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d260-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 31046509, avg degree 207.0 (loaded in 246 ms)
+  stars 298280, largest 6678, max degree 11062, top 1% of stars hold 6.8% of the edges (mean size 712), E[s^2]/E[s] 205
+  kbest 1778.7 [1768-1892]   
+RESULT grid/n300k-d260-g3.0 207.0 6.8 205 -1.0 1778.7 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d340-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 45231765, avg degree 301.5 (loaded in 1717 ms)
+  stars 298989, largest 360, max degree 378, top 1% of stars hold 2.1% of the edges (mean size 317), E[s^2]/E[s] 202
+  filter 1449.2 [1190-1640]   kbest 1352.1 [1246-1420]   
+RESULT grid/n300k-d340-g0 301.5 2.1 202 1449.2 1352.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d340-g0       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 45231765, avg degree 301.5 (loaded in 365 ms)
+  stars 298989, largest 360, max degree 378, top 1% of stars hold 2.1% of the edges (mean size 317), E[s^2]/E[s] 202
+  kbest 1237.4 [1237-1328]   
+RESULT grid/n300k-d340-g0 301.5 2.1 202 -1.0 1237.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d340-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 22306895, avg degree 148.7 (loaded in 800 ms)
+  stars 296389, largest 47489, max degree 123079, top 1% of stars hold 17.4% of the edges (mean size 1312), E[s^2]/E[s] 963
+  filter 646.1 [645-654]   kbest 1306.8 [1285-1316]   
+RESULT grid/n300k-d340-g2.2 148.7 17.4 963 646.1 1306.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d340-g2.2     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 22306895, avg degree 148.7 (loaded in 178 ms)
+  stars 296389, largest 47489, max degree 123079, top 1% of stars hold 17.4% of the edges (mean size 1312), E[s^2]/E[s] 963
+  kbest 1381.9 [1332-1640]   
+RESULT grid/n300k-d340-g2.2 148.7 17.4 963 -1.0 1381.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d340-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 31839937, avg degree 212.3 (loaded in 1080 ms)
+  stars 298072, largest 21654, max degree 55200, top 1% of stars hold 10.4% of the edges (mean size 1106), E[s^2]/E[s] 379
+  filter 988.2 [980-1005]   kbest 1810.9 [1797-2000]   
+RESULT grid/n300k-d340-g2.5 212.3 10.4 379 988.2 1810.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d340-g2.5     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 31839937, avg degree 212.3 (loaded in 251 ms)
+  stars 298072, largest 21654, max degree 55200, top 1% of stars hold 10.4% of the edges (mean size 1106), E[s^2]/E[s] 379
+  kbest 1949.5 [1920-1959]   
+RESULT grid/n300k-d340-g2.5 212.3 10.4 379 -1.0 1949.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n300k-d340-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 38935107, avg degree 259.6 (loaded in 1435 ms)
+  stars 298642, largest 6264, max degree 14241, top 1% of stars hold 6.5% of the edges (mean size 841), E[s^2]/E[s] 247
+  filter 1155.8 [1120-1260]   kbest 2122.4 [2108-2202]   
+RESULT grid/n300k-d340-g3.0 259.6 6.5 247 1155.8 2122.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n300k-d340-g3.0     DC-SBM grid (tools/gen_mst_grid.sh)
+  n 300000, m 38935107, avg degree 259.6 (loaded in 310 ms)
+  stars 298642, largest 6264, max degree 14241, top 1% of stars hold 6.5% of the edges (mean size 841), E[s^2]/E[s] 247
+  kbest 2248.3 [2204-2289]   
+RESULT grid/n300k-d340-g3.0 259.6 6.5 247 -1.0 2248.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n1m-d200-g0         DC-SBM grid (tools/gen_mst_grid.sh)
+  n 1000000, m 93069527, avg degree 186.1 (loaded in 2881 ms)
+  stars 994596, largest 235, max degree 246, top 1% of stars hold 2.1% of the edges (mean size 201), E[s^2]/E[s] 125
+  filter 2984.2 [2939-3631]   kbest 3489.9 [3423-3883]   
+RESULT grid/n1m-d200-g0 186.1 2.1 125 2984.2 3489.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n1m-d200-g0         DC-SBM grid (tools/gen_mst_grid.sh)
+  n 1000000, m 93069527, avg degree 186.1 (loaded in 1526 ms)
+  stars 994596, largest 235, max degree 246, top 1% of stars hold 2.1% of the edges (mean size 201), E[s^2]/E[s] 125
+  kbest 3566.3 [3556-3608]   
+RESULT grid/n1m-d200-g0 186.1 2.1 125 -1.0 3566.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/n1m-d200-g2.5       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 1000000, m 68212265, avg degree 136.4 (loaded in 2479 ms)
+  stars 989387, largest 28537, max degree 82203, top 1% of stars hold 11.6% of the edges (mean size 799), E[s^2]/E[s] 302
+  filter 2406.0 [2399-2423]   kbest 5303.4 [5240-5333]   
+RESULT grid/n1m-d200-g2.5 136.4 11.6 302 2406.0 5303.4 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/n1m-d200-g2.5       DC-SBM grid (tools/gen_mst_grid.sh)
+  n 1000000, m 68212265, avg degree 136.4 (loaded in 558 ms)
+  stars 989387, largest 28537, max degree 82203, top 1% of stars hold 11.6% of the edges (mean size 799), E[s^2]/E[s] 302
+  kbest 5479.3 [5299-5480]   
+RESULT grid/n1m-d200-g2.5 136.4 11.6 302 -1.0 5479.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d04-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 199249, avg degree 4.0 (loaded in 14 ms)
+  stars 75445, largest 15, max degree 15, top 1% of stars hold 3.2% of the edges (mean size 9), E[s^2]/E[s] 4
+  filter 8.6 [8-10]   kbest 13.5 [13-16]   
+RESULT grid/t100k-d04-g0 4.0 3.2 4 8.6 13.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d04-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 199249, avg degree 4.0 (loaded in 2 ms)
+  stars 75445, largest 15, max degree 15, top 1% of stars hold 3.2% of the edges (mean size 9), E[s^2]/E[s] 4
+  kbest 16.0 [14-17]   
+RESULT grid/t100k-d04-g0 4.0 3.2 4 -1.0 16.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d04-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 187827, avg degree 3.8 (loaded in 9 ms)
+  stars 62364, largest 585, max degree 1023, top 1% of stars hold 15.6% of the edges (mean size 47), E[s^2]/E[s] 19
+  filter 8.9 [9-11]   kbest 18.8 [13-20]   
+RESULT grid/t100k-d04-g2.5 3.8 15.6 19 8.9 18.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d04-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 187827, avg degree 3.8 (loaded in 1 ms)
+  stars 62364, largest 585, max degree 1023, top 1% of stars hold 15.6% of the edges (mean size 47), E[s^2]/E[s] 19
+  kbest 21.0 [19-23]   
+RESULT grid/t100k-d04-g2.5 3.8 15.6 19 -1.0 21.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d06-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 298647, avg degree 6.0 (loaded in 11 ms)
+  stars 83293, largest 18, max degree 19, top 1% of stars hold 3.1% of the edges (mean size 11), E[s^2]/E[s] 5
+  filter 11.8 [11-14]   kbest 14.1 [14-20]   
+RESULT grid/t100k-d06-g0 6.0 3.1 5 11.8 14.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d06-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 298647, avg degree 6.0 (loaded in 2 ms)
+  stars 83293, largest 18, max degree 19, top 1% of stars hold 3.1% of the edges (mean size 11), E[s^2]/E[s] 5
+  kbest 19.5 [18-22]   
+RESULT grid/t100k-d06-g0 6.0 3.1 5 -1.0 19.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d06-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 277929, avg degree 5.6 (loaded in 13 ms)
+  stars 71673, largest 711, max degree 1373, top 1% of stars hold 16.6% of the edges (mean size 64), E[s^2]/E[s] 28
+  filter 15.8 [14-16]   kbest 25.8 [25-32]   
+RESULT grid/t100k-d06-g2.5 5.6 16.6 28 15.8 25.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d06-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 277929, avg degree 5.6 (loaded in 2 ms)
+  stars 71673, largest 711, max degree 1373, top 1% of stars hold 16.6% of the edges (mean size 64), E[s^2]/E[s] 28
+  kbest 27.5 [26-28]   
+RESULT grid/t100k-d06-g2.5 5.6 16.6 28 -1.0 27.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d08-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 397884, avg degree 8.0 (loaded in 18 ms)
+  stars 87512, largest 20, max degree 22, top 1% of stars hold 3.0% of the edges (mean size 14), E[s^2]/E[s] 6
+  filter 16.6 [15-17]   kbest 18.9 [17-21]   
+RESULT grid/t100k-d08-g0 8.0 3.0 6 16.6 18.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d08-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 397884, avg degree 8.0 (loaded in 3 ms)
+  stars 87512, largest 20, max degree 22, top 1% of stars hold 3.0% of the edges (mean size 14), E[s^2]/E[s] 6
+  kbest 21.8 [20-23]   
+RESULT grid/t100k-d08-g0 8.0 3.0 6 -1.0 21.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d08-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 366182, avg degree 7.3 (loaded in 15 ms)
+  stars 78088, largest 1572, max degree 1585, top 1% of stars hold 16.2% of the edges (mean size 76), E[s^2]/E[s] 35
+  filter 18.2 [18-22]   kbest 32.9 [33-36]   
+RESULT grid/t100k-d08-g2.5 7.3 16.2 35 18.2 32.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d08-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 366182, avg degree 7.3 (loaded in 3 ms)
+  stars 78088, largest 1572, max degree 1585, top 1% of stars hold 16.2% of the edges (mean size 76), E[s^2]/E[s] 35
+  kbest 34.7 [26-36]   
+RESULT grid/t100k-d08-g2.5 7.3 16.2 35 -1.0 34.7 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d12-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 595910, avg degree 11.9 (loaded in 31 ms)
+  stars 91745, largest 25, max degree 32, top 1% of stars hold 2.9% of the edges (mean size 19), E[s^2]/E[s] 9
+  filter 25.6 [24-26]   kbest 26.1 [26-31]   
+RESULT grid/t100k-d12-g0 11.9 2.9 9 25.6 26.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d12-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 595910, avg degree 11.9 (loaded in 5 ms)
+  stars 91745, largest 25, max degree 32, top 1% of stars hold 2.9% of the edges (mean size 19), E[s^2]/E[s] 9
+  kbest 31.3 [30-32]   
+RESULT grid/t100k-d12-g0 11.9 2.9 9 -1.0 31.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d12-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 538778, avg degree 10.8 (loaded in 30 ms)
+  stars 85230, largest 1240, max degree 2178, top 1% of stars hold 16.1% of the edges (mean size 102), E[s^2]/E[s] 44
+  filter 27.8 [28-30]   kbest 53.9 [47-70]   
+RESULT grid/t100k-d12-g2.5 10.8 16.1 44 27.8 53.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d12-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 538778, avg degree 10.8 (loaded in 4 ms)
+  stars 85230, largest 1240, max degree 2178, top 1% of stars hold 16.1% of the edges (mean size 102), E[s^2]/E[s] 44
+  kbest 50.9 [47-51]   
+RESULT grid/t100k-d12-g2.5 10.8 16.1 44 -1.0 50.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d16-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 793428, avg degree 15.9 (loaded in 50 ms)
+  stars 93791, largest 30, max degree 37, top 1% of stars hold 2.7% of the edges (mean size 23), E[s^2]/E[s] 12
+  filter 28.3 [28-34]   kbest 36.3 [36-50]   
+RESULT grid/t100k-d16-g0 15.9 2.7 12 28.3 36.3 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d16-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 793428, avg degree 15.9 (loaded in 7 ms)
+  stars 93791, largest 30, max degree 37, top 1% of stars hold 2.7% of the edges (mean size 23), E[s^2]/E[s] 12
+  kbest 47.9 [48-48]   
+RESULT grid/t100k-d16-g0 15.9 2.7 12 -1.0 47.9 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d16-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 706663, avg degree 14.1 (loaded in 35 ms)
+  stars 88679, largest 2492, max degree 2593, top 1% of stars hold 16.2% of the edges (mean size 129), E[s^2]/E[s] 56
+  filter 34.7 [34-36]   kbest 59.1 [58-65]   
+RESULT grid/t100k-d16-g2.5 14.1 16.2 56 34.7 59.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d16-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 706663, avg degree 14.1 (loaded in 6 ms)
+  stars 88679, largest 2492, max degree 2593, top 1% of stars hold 16.2% of the edges (mean size 129), E[s^2]/E[s] 56
+  kbest 65.1 [58-66]   
+RESULT grid/t100k-d16-g2.5 14.1 16.2 56 -1.0 65.1 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d24-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 1186652, avg degree 23.7 (loaded in 56 ms)
+  stars 95860, largest 41, max degree 46, top 1% of stars hold 2.6% of the edges (mean size 32), E[s^2]/E[s] 17
+  filter 32.8 [32-38]   kbest 61.0 [60-79]   
+RESULT grid/t100k-d24-g0 23.7 2.6 17 32.8 61.0 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d24-g0        DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 1186652, avg degree 23.7 (loaded in 10 ms)
+  stars 95860, largest 41, max degree 46, top 1% of stars hold 2.6% of the edges (mean size 32), E[s^2]/E[s] 17
+  kbest 76.5 [75-93]   
+RESULT grid/t100k-d24-g0 23.7 2.6 17 -1.0 76.5 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: ""
+
+grid/t100k-d24-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 1032543, avg degree 20.7 (loaded in 87 ms)
+  stars 92182, largest 1929, max degree 3423, top 1% of stars hold 15.4% of the edges (mean size 173), E[s^2]/E[s] 67
+  filter 37.6 [38-47]   kbest 75.2 [72-85]   
+RESULT grid/t100k-d24-g2.5 20.7 15.4 67 37.6 75.2 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
+median of 3 [min-max], times in ms, build flags: "-DKB_K=8"
+
+grid/t100k-d24-g2.5      DC-SBM grid (tools/gen_mst_grid.sh)
+  n 100000, m 1032543, avg degree 20.7 (loaded in 8 ms)
+  stars 92182, largest 1929, max degree 3423, top 1% of stars hold 15.4% of the edges (mean size 173), E[s^2]/E[s] 67
+  kbest 86.8 [80-88]   
+RESULT grid/t100k-d24-g2.5 20.7 15.4 67 -1.0 86.8 -1.0 -1.0 -1.0 -1.0
+
+all forests agree
