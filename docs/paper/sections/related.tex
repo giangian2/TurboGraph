@@ -1,0 +1,102 @@
+\section{Background and related work}
+\label{sec:related}
+
+Let $G=(V,E)$ be an undirected graph with $n=|V|$, $m=|E|$ and real weights
+$w:E\to\mathbb{R}$. All algorithms below compute a minimum spanning
+\emph{forest}. They rely on two classical properties: the \emph{cut property}
+(the lightest edge crossing a cut belongs to some MSF) and the \emph{cycle
+property} (a heaviest edge on a cycle belongs to no MSF, if it is the unique
+heaviest).
+
+\paragraph{Kruskal.} Kruskal~\cite{kruskal1956} sorts the edges and scans them
+in order, keeping an edge when its endpoints lie in different trees. The trees
+are kept in a union-find structure, and with union by rank and path compression
+each operation costs $O(\alpha(m,n))$ amortised~\cite{tarjan1975union}.
+All our variants share one union-find with union by rank and \emph{path
+halving}, which keeps the same bound with a single pass over the
+path~\cite{tarjan1984setunion}. The sort
+dominates, and the total is $O(m\log m)$. Our sorts are Hoare
+quicksorts~\cite{hoare1962quicksort}.
+
+\paragraph{Prim.} Prim~\cite{prim1957,jarnik1930} grows a single tree from a
+root and always adds the lightest edge leaving it. It needs a priority queue
+with decrease-key. The cost is $O(m\log n)$ with a binary heap,
+$O(m\log_{m/n} n)$ with a $d$-ary heap~\cite{johnson1975heaps} where
+$d=\max(2,m/n)$, and $O(m+n\log n)$ with a Fibonacci
+heap~\cite{fredman1987fibonacci}. Prim works on an adjacency structure (CSR),
+not on an edge list, and building that structure has a cost of its own.
+
+\paragraph{Borůvka.} Borůvka~\cite{boruvka1926,nesetril2001boruvka} works in
+rounds. In each round every component selects its lightest incident edge, and
+all selected edges are contracted, in $O(m\log n)$ total. We do not measure it.
+It is related to our idea because its per-vertex minimum is the special case
+$K=1$ of our buffers, with one candidate per \emph{component} instead of $K$
+per \emph{star}.
+
+\paragraph{\qk{}.} Paredes and Navarro~\cite{paredes2006optimal} introduced
+\emph{incremental quicksort} (IQS), which returns the $k$ smallest elements of
+an array in order, in $O(m+k\log k)$ expected time, keeping a stack of pivots
+between calls. The first call is a quickselect of the minimum: it partitions
+the whole array around a random pivot and recurses on the left part only, so
+it costs $m + m/2 + m/4 + \dots \approx 2m$ expected comparisons, with swaps.
+The pivots it leaves on the stack bound every later call to a segment that is
+already small: what lies beyond the $k$-th element is only partitioned
+coarsely, in a geometric series that sums to $O(m)$, and the prefix of the $k$
+smallest elements costs what a quicksort of $k$ elements costs, $O(k\log k)$.
+Their \qk{}~\cite{navarro2010sorting} drives Kruskal with IQS and stops when the
+forest is complete. Let $k$ be the number of edges it extracts by then. On a
+complete graph or a dense $G(n,p)$ with random weights,
+$k=\Theta(n\log n)$ independently of $m$ (\cref{sec:k}). Then $k\log k =
+O(n\log n\cdot\log(n\log n)) = O(n\log^2 n)$, and \qk{} runs in $O(m +
+n\log^2 n)$ expected time. The bound rests on this value of $k$, which does
+not hold on every graph: one vertex of degree one is enough to make $k\ge
+m/2$ in expectation (\cref{sec:k}). We use IQS twice: as the \qk{} baseline,
+and as a lazy quicksort per star (\emph{quick star}), whose minima are merged
+through a $d$-ary heap. Quick star was the first form of the per-star idea, and
+the one that \kbest{} replaces.
+
+\paragraph{\fk{}.} Osipov, Sanders and Singler~\cite{osipov2009filter} split
+the edges around a pivot as in quicksort, solve the light side first, and then
+\emph{filter} the heavy side: they drop every edge whose endpoints are already
+connected, before recursing on it. The filter is exact by the cycle
+property: such an edge is the heaviest on a cycle of lighter edges. Under
+random weights the expected time is $O(m + n\log n\log\frac{m}{n})$. The key
+fact is a backward argument. Let $S$ be the $r$ lightest edges of a segment
+and $e$ an edge heavier than all of them. After the light part $S$ is solved,
+$e$ survives the filter if and only if it is a bridge of $S\cup\{e\}$. A graph
+on $n$ vertices has at most $n-1$ bridges, since they form a forest, and given
+the set $S\cup\{e\}$ each of its $r+1$ edges is the heaviest with the same
+probability, so $e$ survives with probability at most $(n-1)/(r+1)$. With the
+pivot at the median, $r\approx m/2$, and the heavy half keeps fewer than $n$
+edges in expectation, whatever $m$ is. The recursion
+$T(m)=O(m)+T(m/2)+T(O(n))$ then gives $O(m)$ for the partitions and filters,
+a geometric series, plus $\log\frac{m}{n}$ halvings down to segments of $O(n)$
+edges, each of which leaves $O(n)$ survivors to sort in $O(n\log n)$. Its work is entirely partitioning and
+filtering of contiguous arrays, so it streams through memory. We implement it
+as published: the pivot is the median of a random sample of $\sqrt{k}$ weights
+of a segment of $k$ edges, the light part is solved before the heavy one, the
+heavy part is filtered against the forest built so far, and segments of at
+most $n/4$ edges are sorted and scanned directly. The split is stable, so every
+segment stays grouped by source and \find$(u)$ is computed once per star. An
+earlier version of ours ran \fk{} in rounds, with a sampled threshold and one
+global light buffer per round. That version filters only once per round, and
+it made \kbest{} look better than it is.
+
+\paragraph{Filtering and sampling.} Katriel, Sanders and
+Träff~\cite{katriel2003cycle} filter with the cycle property: they compute an
+MSF of a random sample and discard the edges it proves heavy. The idea goes
+back to the linear-time randomised algorithm of Karger, Klein and
+Tarjan~\cite{karger1995randomized}. The best deterministic bound is
+$O(m\,\alpha(m,n))$, by Chazelle~\cite{chazelle2000mst}.
+
+\paragraph{Caches and priority queues.} The cost of a heap on real hardware is
+dominated by cache misses, not by comparisons. LaMarca and
+Ladner~\cite{lamarca1996heaps} showed that aligned $d$-ary heaps beat binary
+heaps for this reason. Sanders~\cite{sanders2000sequence} designed sequence
+heaps around the external-memory model~\cite{aggarwal1988io}, in which a scan of
+$N$ items costs $N/B$ transfers while a random access costs a whole transfer.
+Since Kruskal's extractions are monotone, a radix
+heap~\cite{ahuja1990radix} can replace the comparison heap. These works study
+the priority queue on its own. Our results show the same effect one level up:
+the access pattern of the \emph{whole} algorithm decides its speed, not the
+number of operations it performs.

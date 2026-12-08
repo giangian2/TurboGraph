@@ -1,0 +1,56 @@
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Algorithms.} All variants are implemented in C11 in the same
+library, share the same union-find, and take the same star-grouped edge list.
+They are compiled with \texttt{gcc -O2} and run sequentially on one core:
+\begin{itemize}
+  \item \textbf{Kruskal}: full quicksort, then one pass;
+  \item \textbf{\qk{}}: incremental quicksort on the whole
+        list~\cite{navarro2010sorting};
+  \item \textbf{quick star}: one incremental quicksort per star, with the
+        star minima merged through a 4-ary heap of 48-byte iterators;
+  \item \textbf{\fk{}}: the recursive algorithm of~\cite{osipov2009filter},
+        with sampled median pivots, a filter before every heavy part, and
+        segments of at most $n/4$ edges sorted directly;
+  \item \textbf{\kbest{}}: \cref{sec:kbest}, $K=3$;
+  \item \textbf{Prim}: 4-ary heap with decrease-key, reading the CSR arrays
+        directly. Building the CSR is not timed: Prim gets its adjacency for
+        free, just as the Kruskal variants get their edge list for free.
+\end{itemize}
+Every forest is checked against the full-sort Kruskal (number of edges and
+total weight). The edge list is restored outside the timer, so no variant pays
+for building its input.
+
+\paragraph{Graphs.} Synthetic families from \texttt{bench/mst\_suite.c}:
+uniform $G(n,m)$, stochastic block models, Chung--Lu power-law
+graphs~\cite{chung2002connected}, random geometric graphs, and \emph{jsbm}, a
+block model with Jaccard weights. Large clustered graphs come from a
+degree-corrected block model~\cite{karrer2011stochastic} with and without
+power-law hubs (\texttt{tools/gen\_mst\_bin.c}). The real graphs are taken
+from SNAP~\cite{snapnets} (Facebook, Twitter and Google+ ego networks, Pokec,
+Orkut, wiki-topcats, Amazon, DBLP, \dots) and from the LAW
+collection~\cite{boldi2004webgraph} through SuiteSparse~\cite{davis2011suitesparse}
+(hollywood-2009, indochina-2004). Graphs without weights get the Jaccard
+distance between the two neighbourhoods~\cite{jaccard1912}: light inside a
+community and $1$ on a bridge with nothing in common. This is the weight
+profile of weighted social graphs.
+
+\paragraph{Machine.} \todo{final runs on a dedicated machine.} The numbers
+below were taken on an Intel Core i5-7200U (2 cores, 32\,KiB L1d and 256\,KiB
+L2 per core, 3\,MiB L3, 16\,GiB of RAM) under WSL2, with \texttt{taskset} on one
+core, reporting the median of 3 runs. Two identical runs on this machine differ
+by up to 15--20\%, so we treat ratios below $1.15\times$ as ties. Cache
+behaviour is measured with Cachegrind's simulated
+hierarchy~\cite{nethercote2007valgrind}, because hardware counters are not
+available under WSL2.
+
+\paragraph{Reproducing.} \texttt{tools/fetch\_mst\_graphs.sh} downloads and
+converts the real graphs, and \texttt{tools/gen\_mst\_grid.sh} generates the
+block-model grid, and \texttt{tools/gen\_mst\_hubs.sh} the hub family of
+\cref{sec:families}. Building with \texttt{-DMST\_STATS} adds the operation
+counters of \cref{tab:ops} (\texttt{bin/mst\_suite} and \texttt{bin/mst\_big}
+print one \texttt{STATS} line per variant). \texttt{tools/full\_bench.sh} runs every experiment and
+writes one CSV row per timed run, \texttt{tools/cachesim.sh} runs the cache
+simulation, and the notebook \texttt{docs/paper/analysis.ipynb} turns both into
+the tables and figures of this paper.

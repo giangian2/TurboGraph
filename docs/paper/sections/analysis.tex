@@ -1,0 +1,287 @@
+\section{Analysis}
+\label{sec:analysis}
+
+This section derives the cost of \kbest{}, line by line of
+\cref{alg:kbest,alg:scan,alg:skip}, and evaluates it on three families of
+graphs. It then compares it with the cost of the two baselines on the same
+families. We count what a core actually does: reads of edges, sequential or
+not, comparisons, writes, \find{} calls and heap operations. \Cref{tab:ops}
+checks every estimate against counters compiled into the library
+(\texttt{-DMST\_STATS}; the timed builds do not contain them).
+
+\paragraph{Notation and assumptions.} The graph has $n$ vertices and $m$
+edges, and each edge is stored once, in the star of its smaller endpoint, so
+$\sum_u d(u)=m$, where $d(u)$ is the size of the star $S(u)$ and not the
+degree of $u$. $K$ is the number of buffer slots ($K=3$). Unless stated
+otherwise the weights are \emph{random}: all $m!$ orders of the edges are
+equally likely, as with i.i.d.\ continuous weights. Union-find uses path
+compression and union by rank, so a \find{} costs $O(\alpha(n))$, a constant
+for every practical $n$.
+
+\subsection{How many edges Kruskal reads}
+\label{sec:k}
+
+Let $G_i$ be the graph formed by the $i$ lightest edges. Kruskal completes the
+forest when $G_i$ is connected (for a connected input), so the number of edges
+it reads is
+\[
+  k \;=\; \min\{\, i : G_i \text{ is connected}\,\},
+\]
+the rank of the heaviest MST edge. Every lazy variant stops there: \qk{}
+extracts exactly $k$ edges, and \kbest{} pops at most $k$, since it extracts
+the same sequence minus the internal edges it skips.
+
+\paragraph{Complete and dense random graphs.} Under random weights the $i$
+lightest edges are a uniform subset of $i$ edges. If the input is the
+complete graph, $G_i$ is the Erdős–Rényi graph $G(n,i)$. A fixed vertex $v$
+belongs to $n-1$ of the $\binom n2$ edges, so a random edge touches it with
+probability $2/n$, and $v$ is still isolated in $G_i$ with probability
+$(1-2/n)^i\approx e^{-2i/n}$. The expected number of isolated vertices,
+$n\,e^{-2i/n}$, drops below one at $i\approx\frac12 n\ln n$. Before that point
+$G_i$ cannot be connected; after it, it is, because a set of $s\ge2$
+vertices is cut off with probability about $e^{-2i\,s(n-s)/n^2}$, far smaller
+than for $s=1$. Erdős and Rényi made this exact: for $i=\frac12n(\ln n+c)$,
+$\Pr[G_i\text{ connected}]\to e^{-e^{-c}}$~\cite{erdos1959random}. Hence
+\[
+  k=\tfrac12\,n\ln n\,(1+o(1))=\Theta(n\log n),
+\]
+independently of $m$. This is the source of the bound of \qk{}. On $K_{2000}$
+the prediction is $\frac12\,2000\,(\ln 2000+0.58)\approx 8{,}200$ (0.58 is the
+mean of the limit law of $c$), and \qk{} extracts $7{,}397$ edges, $0.4\%$ of
+$m$. A dense $G(n,m)$ behaves the same way, since a uniform subset of a
+uniform random graph is again uniform.
+
+\paragraph{Other graphs.} The same computation for a vertex of degree
+$\delta$ gives an isolation probability of $e^{-i\delta/m}$, so roughly
+\[
+  k\;\approx\;\min\Big(m,\ \frac{m}{\delta_{\min}}\ln n\Big).
+\]
+For the complete graph and for any $\delta$-regular graph with
+$\delta\gtrsim\ln n$, $m/\delta_{\min}=n/2$ and $k\approx\frac12n\ln n$
+again. A single vertex of degree one is enough to break it: its edge is in
+every spanning tree, its rank is uniform in $[1,m]$, and $\mathbb E[k]\ge m/2$.
+With $L$ such vertices $k$ is at least the largest of $L$ uniform ranks,
+about $m\,L/(L+1)$. A bridge between two dense parts has the same effect.
+
+\paragraph{Weights correlated with the structure.} Jaccard weights put every
+bridge between communities at the top of the order ($w=1$), and the forest
+needs those bridges, so Kruskal reads almost the whole list:
+$k/m=0.93$--$1.00$ on every Jaccard graph of \cref{tab:ops}, and $0.98$ on the
+block model whose in-block edges are lighter than its bridges. The
+$\Theta(n\log n)$ regime is the exception among the graphs we measure, not the
+rule.
+
+\subsection{The cost of \kbest{}, step by step}
+\label{sec:kbest-cost}
+
+Let $P\le k$ be the number of heap extractions, $c(u)$ the number of edges of
+$S(u)$ that are extracted or skipped as internal, and $d_r(u)$ the size of
+$S(u)$ when its $r$-th refill starts.
+
+\paragraph{(A) First scan.} Each edge is read once and compared with the last
+slot of the buffer: $m$ sequential reads, $m$ comparisons, no write to the
+star. An edge enters the buffer only if it is among the $K$ lightest seen so
+far. Under random weights the order of a star in memory is a random
+permutation of its weight ranks, so the $i$-th edge read ($i>K$) enters with
+probability $K/i$. By linearity of expectation a star of size $d$ has
+\[
+  \sum_{i=K+1}^{d}\frac{K}{i}=K\,(H_d-H_K)\approx K\ln\frac dK
+\]
+insertions, each shifting at most $K$ slots: $d+O(K^2\ln(d/K))$ for the star.
+Since $\ln$ is concave and $\sum_u d(u)=m$, Jensen's inequality gives
+$\sum_u\ln(d(u)/K)\le n\ln(m/(nK))$, and the first scan costs
+\[
+  T_A=m+O\Big(nK^2\ln\frac{m}{nK}\Big).
+\]
+For $d=250$ and $K=3$, about 13 of the 250 edges enter the buffer; the branch
+of the fast reject is almost always false, and it is predicted.
+
+\paragraph{(B) Heap.} There are at most $n$ insertions at load time, $P$
+extractions and $P$ reinsertions. In a comparison heap each costs
+$O(\log n)$, so $T_B=O((n+P)\log n)$. The radix heap uses the monotonicity of
+the keys: an entry moves to a lower bucket at most 64 times in its life, so
+$T_B=O(64\,(n+P))$ in the word-RAM model, the same kind of bound as that of
+radix sort. To compare with \qk{} and \fk{} in the comparison model we use
+$O((n+P)\log n)$.
+
+\paragraph{(C) Union-find.} One \textsc{union} per extraction:
+$O(P\,\alpha(n))$.
+
+\paragraph{(D) Skips.} Every iteration of \cref{alg:skip} either skips one
+slot or stops on the slot that becomes the next head, and each slot becomes
+the head at most once. So the skips cost at most $K$ \find{} calls per scan,
+plus one $\find(u)$ per call, and are absorbed by (E).
+
+\paragraph{(E) Refills.} A refill of $S(u)$ reads the whole current star,
+with one comparison with the threshold per edge, one \find{} per edge above
+it, and one write per edge it keeps. A refill happens when the $K$ slots of
+the previous scan have been consumed, so $S(u)$ is refilled at most
+$\lceil c(u)/K\rceil$ times. Each refill removes from the star at least the
+$K$ edges consumed since the previous scan, and in addition every edge that
+has become internal. So $d_{r+1}(u)\le d_r(u)-K$, and
+\[
+  T_E=\sum_u\sum_{r\ge1}d_r(u)
+  \;\le\;\sum_u d(u)\Big\lceil\frac{c(u)}{K}\Big\rceil
+  \quad\text{and}\quad
+  T_E\le\sum_u\Big(\frac{d(u)^2}{2K}+d(u)\Big).
+\]
+
+\begin{proposition}
+\label{prop:kbest}
+With random weights, \kbest{} costs
+\[
+  T=m+O\Big(nK^2\ln\frac{m}{nK}\Big)+O\big((n+P)\log n\big)+T_E,
+\]
+where each of the $T_E$ refill reads also costs at most one \find{}. If no
+star is extracted from more than $K$ times, $T_E=0$. If moreover
+$k=O(n\log n)$ and $K=O(1)$, then $P\le k$ and $T=O(m+n\log^2 n)$, the bound
+of \qk{}.
+\end{proposition}
+
+The proposition is exact but leaves $T_E$ open, and $T_E$ is where the three
+families differ. The condition $T_E=0$ almost never holds: on a homogeneous
+graph each vertex is extracted from about $\frac12\ln n$ times, which exceeds
+$K=3$ as soon as $n>e^6\approx400$.
+
+\subsection{Three families of graphs}
+\label{sec:families}
+
+What decides $T_E$ is whether the edges of a star have become internal by
+the time the star is refilled. That depends on two things: whether the far
+ends of the star are linked among themselves, and whether those links are
+lighter than the edges of the star.
+
+\paragraph{Family 1: homogeneous graphs, random weights.} Take a star of size
+$d$. Its $K$-th lightest edge has weight about $K/(d+1)$, and when Kruskal
+reaches that weight it has read about $mK/d$ edges. For a star of average
+size, $d\approx m/n$, that is $Kn$ edges: a random graph of average degree
+$2K=6$. A random graph of average degree $c$ has a giant component holding a
+fraction $\theta$ of the vertices, with $\theta=1-e^{-c\theta}$; for $c=6$,
+$\theta=0.9975$. So at its first refill almost every far end of the star is
+already in the tree of $u$, and the refill drops almost the whole star.
+Larger stars are refilled earlier: in $K_n$ the star of a vertex with a small
+id holds about $n$ edges and is refilled after $Kn/2$ edges, at average
+degree $K$, where $\theta=0.94$. If a refill keeps a fraction $q$ of the star,
+the refills read $d+qd+q^2d+\dots=d/(1-q)$, and with $q$ small,
+\[
+  T_E\approx m,\qquad T\approx 2m\ \text{reads}+m\ \find{}+O(k\log n)
+  =O(m+n\log^2n).
+\]
+The counters agree: the refills read $1.05$--$1.11\,m$ on the three uniform
+graphs of \cref{tab:ops}, with one \find{} per edge read. They keep 18--20\% of
+what they read, more than $1-\theta$, because a star whose own vertex is still
+outside the giant keeps almost all of its edges; but the forest is complete
+before most of them are read a second time.
+
+\paragraph{Family 2: hubs whose neighbourhood is linked first.} Let a hub $h$
+own a star of $d$ edges, and let its neighbourhood $N(h)$ be split into
+$\gamma$ pieces, each connected by edges lighter than the edges of $h$. When
+the edges of $h$ come, every piece is already one tree. Extracting one edge
+of $h$ into a piece joins the whole piece to the tree of $h$, and the next
+refill drops every other edge of $h$ into it. With pieces of $d/\gamma$
+vertices, a refill therefore removes about $K\,d/\gamma$ edges, and
+\[
+  T_E(h)\approx\sum_{j\ge0}\Big(d-j\,\frac{Kd}{\gamma}\Big)\approx
+  \frac{d\,\gamma}{2K}\ \ (\gamma\ge K),\qquad T_E(h)\approx d\ \ (\gamma\le K).
+\]
+A star whose neighbourhood is one piece costs two reads, the same as in
+family 1. Jaccard weights produce this order by themselves: any edge between
+two neighbours $x,y$ of $h$ has $h$ among its common neighbours, so it is
+lighter than it would otherwise be, while the edge $(h,x)$ has Jaccard
+similarity at most $\deg(x)/d$, close to $0$ for a large hub, and so a
+distance close to $1$. The hubs come last.
+
+We built a family to test this (\texttt{tools/gen\_mst\_hubs.c}): 3M vertices
+in groups with 20 inside edges per vertex and one random bridge per vertex,
+and 50 hubs of degree $d=50{,}000$, each linked to every vertex of
+$\gamma$ groups of its own, with Jaccard weights. The hubs have the smallest
+ids, so each star holds the whole neighbourhood. With $\gamma=1$ (one group of
+50k) and with $\gamma=10$, chained or not, the refills read $1.31$--$1.39\,m$:
+linear, as predicted. With $\gamma=1000$ groups of 50 they read $2.27\,m$,
+much less than the $\approx14\,m$ that 1000 separate pieces would cost. The
+reason is again Jaccard: a bridge between two groups of the same hub has the
+hub as a common neighbour, so it is lighter than the hub edges, and it merges
+the two pieces before the hub needs them. The real Jaccard graphs of
+\cref{tab:ops} are in the same range ($1.2$--$2.25\,m$).
+
+\paragraph{Family 3: hubs whose neighbourhood is not linked in time.} If the
+neighbours of $h$ are leaves, no edge of $h$ ever becomes internal before it
+is extracted, every refill removes only the $K$ consumed edges, and
+\[
+  T_E(h)=d+(d-K)+(d-2K)+\dots\approx\frac{d^2}{2K}.
+\]
+The neighbours need not be leaves: it is enough that their links come after
+the edges of the hub. Suppose the weights are independent of the structure
+and $N(h)$ is a random graph of internal degree $\delta$. Restricted to the
+edges of weight below $w$, $N(h)$ has average degree $\delta w$, and no giant
+component until $w_c\approx1/\delta$. Below $w_c$ the hub extracts about
+$d\,w_c=d/\delta$ edges, each into a different small piece, and its star
+hardly shrinks, so
+\[
+  T_E(h)\approx\frac{d}{\delta K}\cdot d=\frac{d^2}{K\delta}.
+\]
+The hub family with the same structure as $\gamma=1$ but uniform weights tests
+this: 50 hubs with $d=5\cdot10^4$, $\delta=20$ and $K=3$ give
+$50\cdot(5\cdot10^4)^2/60=2.08\cdot10^9$ reads, $58.7\,m$. The counter
+reads $59.2\,m$, and \kbest{} takes 50\,s where \fk{} takes 2.3\,s. The
+Chung--Lu graph is the same case: the neighbours of its hubs are mostly
+low-degree vertices that are not linked, and the refills read $10.2\,m$.
+
+\paragraph{Vertex numbering.} The quadratic cost requires the edges of the
+hub to sit in the star of the hub, that is, the hub must have a smaller id
+than its neighbours. If it has a larger one, each edge sits in the star of a
+neighbour, a star of size about one, and the cost disappears. The cost of
+\kbest{} depends on the numbering of the vertices; \fk{} and \qk{} do not.
+
+\subsection{The baselines on the same families}
+
+\paragraph{\qk{}.} Its cost is the first descent of the incremental
+quicksort, about $2m$ sequential comparisons with swaps, plus
+$O(k\log k)$ to sort the $k$ edges it extracts, with no \find{} except on
+those $k$ edges. On family 1, $k\log k=O(n\log^2n)$. On the Jaccard graphs,
+where $k\approx m$, it sorts the whole list: $O(m\log m)$.
+
+\paragraph{\fk{}.} Its bound, $O(m+n\log n\log\frac mn)$, holds on every
+graph with random weights, because the survival argument of
+\cref{sec:related} uses only the fact that a graph on $n$ vertices has at most
+$n-1$ bridges. It does not depend on $k$ or on the hubs. The counters show
+$2.0$--$4.2\,m$ edges read by the splits, each copied once or twice, and
+$0.005$--$1.4\,m$ filter tests.
+
+\begin{table}[t]
+\centering
+\caption{Operation counts per edge ($/m$) and time ratios. \emph{fam.}: the
+family of \cref{sec:families}. \kbest{}: edges read by the refills, \find{}
+calls in the refills, heap extractions. \fk{}: edges read by the splits,
+edges tested by a filter. The first scan of \kbest{} adds $1.0\,m$ reads
+everywhere.}
+\label{tab:ops}
+\small
+\resizebox{\linewidth}{!}{\input{sections/tab_ops}}
+\end{table}
+
+\subsection{What the operation count predicts}
+\label{sec:prediction}
+
+Putting the three costs side by side:
+\begin{itemize}
+  \item \emph{Family 1.} \kbest{} reads the list about twice and makes one
+        \find{} per edge; \qk{} reads it about twice, sequentially, with
+        swaps but no \find{}; \fk{} reads it about twice and writes it about
+        twice. The three bounds are linear in $m$, and the count gives no
+        reason for \kbest{} to beat \qk{}. It may beat \fk{}, which writes
+        what \kbest{} only reads.
+  \item \emph{Family 2.} \qk{} sorts almost every edge, \kbest{} and \fk{} do
+        not: both drop the edges that become internal without sorting them,
+        \kbest{} in a refill and \fk{} in a filter. \kbest{} should beat \qk{}
+        by a logarithmic factor, and tie with \fk{}: $2.2$--$3.3\,m$ reads and
+        $0.9$--$2.2\,m$ \find{} calls against $3$--$4\,m$ reads with copies
+        and $1$--$1.4\,m$ \find{} calls.
+  \item \emph{Family 3.} \kbest{} pays $d^2/(K\delta)$ per hub and loses to
+        both.
+\end{itemize}
+The count predicts no family in which \kbest{} clearly beats \fk{}. The
+original motivation of this work, that hubs with clustered neighbourhoods
+would favour \kbest{}, turns out to give a tie at best: \fk{} drops the same
+internal edges with its filter. \Cref{sec:results,sec:locality} show how the
+ties are broken on real hardware.

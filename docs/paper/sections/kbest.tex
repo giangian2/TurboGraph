@@ -1,0 +1,143 @@
+\section{Per-star $K$-minimum buffers}
+\label{sec:kbest}
+
+\paragraph{Input.} Each edge is stored once, as $(u,v,w)$ with $u<v$, and the
+list is grouped by source: the edges of a star are contiguous, and a run of
+equal $u$ forms the star $S(u)$ of size $d(u)$. This is the order in which a
+CSR or adjacency representation enumerates its edges, so building the list
+costs one pass. The list is reordered in place.
+
+\paragraph{Order.} Inside a star, edges are compared by the pair $(w,v)$.
+Since every $v$ appears at most once in the star of $u$ (or as a parallel copy
+of the same edge), the order is total. As a result the threshold ``above the
+last extracted edge'' is unique even with integer weights and many ties.
+Comparing on $w$ alone would skip, or extract twice, edges of equal weight.
+
+\paragraph{State of a star.} Every star owns one 64-byte, cache-aligned block
+that holds its start, size, threshold $(w_t,v_t)$ (the last edge extracted,
+initially $(-\infty,-1)$), a read index and $K$ slots. A slot stores the
+\emph{position} of an edge inside the star, not a copy of it. The global heap
+holds 16-byte entries $\langle w,u\rangle$, one per non-empty star: the head
+of its buffer.
+
+\paragraph{Scan with insertion sort.} The buffer is kept sorted, lightest
+first (\textsc{Offer} in \cref{alg:scan}). For each edge read, the common case is a \emph{fast
+reject}: the buffer is full and the edge is not lighter than the last slot.
+This costs one comparison, and since the answer is almost always ``no'' after
+the first few edges, the branch is well predicted. Otherwise the edge is
+inserted from the right, shifting heavier entries one slot: search and shift
+are the same loop, and with $K\le16$ the slots fit in one cache line. The scan
+never writes to the star.
+
+\begin{algorithm}[t]
+\caption{\kbest{}: the driver. $b_u$ is the buffer of $S(u)$, $\mathit{nx}_u$
+its read index, $\mathit{rd}_u$ the number of valid slots, $t_u=(w_t,v_t)$
+its threshold and $d_u$ the current size of the star.}
+\label{alg:kbest}
+\begin{algorithmic}[1]
+\Function{KBest}{$G$, edge list grouped by source}
+  \State $\mathit{UF}\gets$ $n$ singletons; \ $F\gets\emptyset$; \ $H\gets$ empty heap of $\langle w,u\rangle$
+  \For{each non-empty star $S(u)$} \Comment{load: $m$ reads in total}
+    \State $t_u\gets(-\infty,-1)$; \ $d_u\gets|S(u)|$
+    \State \Call{Scan}{$u$, \textbf{false}}
+    \State $H.\mathrm{push}(\langle w(b_u[0]),u\rangle)$
+  \EndFor
+  \While{$H\neq\emptyset$ \textbf{and} $|F|<n-1$}
+    \State $u\gets H.\mathrm{popmin}()$ \Comment{the lightest edge not yet extracted}
+    \State $e=(u,v,w)\gets b_u[\mathit{nx}_u]$; \ $\mathit{nx}_u\gets\mathit{nx}_u+1$
+    \If{$\mathit{UF}.\textsc{union}(u,v)$} $F\gets F\cup\{e\}$ \EndIf
+    \State $t_u\gets(w,v)$ \Comment{$e$ and every lighter edge of $S(u)$ are used}
+    \If{\Call{SkipInternal}{$u$} \textbf{or} \Call{Scan}{$u$, \textbf{true}} $>0$}
+      \State $H.\mathrm{push}(\langle w(b_u[\mathit{nx}_u]),u\rangle)$ \Comment{key $\ge w$: monotone}
+    \EndIf \Comment{otherwise $S(u)$ is exhausted and leaves $H$}
+  \EndWhile
+  \State \Return $F$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Scan of $S(u)$. Without \emph{filter} (the first scan) it only
+selects the $K$ lightest edges. With \emph{filter} (a refill) it also drops
+the edges at or below the threshold and the internal ones, and compacts the
+others at the start of the star.}
+\label{alg:scan}
+\begin{algorithmic}[1]
+\Function{Scan}{$u$, \emph{filter}}
+  \State $B\gets[\,]$ \Comment{at most $K$ entries, sorted by $(w,v)$}
+  \State $\mathit{kept}\gets 0$
+  \If{\emph{filter}} $r_u\gets\mathit{UF}.\find(u)$ \EndIf
+  \For{$i\gets 0$ \textbf{to} $d_u-1$}
+    \State $e=(u,v,w)\gets S(u)[i]$
+    \If{\emph{filter}}
+      \If{$(w,v)\le t_u$} \textbf{continue} \Comment{already extracted}
+      \EndIf
+      \If{$\mathit{UF}.\find(v)=r_u$} \textbf{continue} \Comment{internal: never in the MSF}
+      \EndIf
+      \State $S(u)[\mathit{kept}]\gets e$ \Comment{compaction, $\mathit{kept}\le i$}
+    \EndIf
+    \State \Call{Offer}{$B$, $\mathit{kept}$, $e$}; \ $\mathit{kept}\gets\mathit{kept}+1$
+  \EndFor
+  \If{\emph{filter}} $d_u\gets\mathit{kept}$ \EndIf
+  \State $b_u\gets B$; \ $\mathit{nx}_u\gets 0$; \ $\mathit{rd}_u\gets|B|$; \ \Return $|B|$
+\EndFunction
+\Statex
+\Function{Offer}{$B$, $p$, $e=(u,v,w)$}
+  \If{$|B|=K$ \textbf{and} $(w,v)\ge B[K-1]$} \Return \Comment{fast reject}
+  \EndIf
+  \State insert $(p,w,v)$ into $B$ from the right, shifting heavier entries;
+         drop the $(K{+}1)$-th
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Skip of the internal edges left in the buffer of $S(u)$.}
+\label{alg:skip}
+\begin{algorithmic}[1]
+\Function{SkipInternal}{$u$}
+  \State $r_u\gets\bot$
+  \While{$\mathit{nx}_u<\mathit{rd}_u$}
+    \State $(u,v,w)\gets b_u[\mathit{nx}_u]$
+    \If{$r_u=\bot$} $r_u\gets\mathit{UF}.\find(u)$ \EndIf
+    \If{$\mathit{UF}.\find(v)\neq r_u$} \Return \textbf{true} \Comment{a useful head}
+    \EndIf
+    \State $t_u\gets(w,v)$; \ $\mathit{nx}_u\gets\mathit{nx}_u+1$ \Comment{internal: skipped, counts as used}
+  \EndWhile
+  \State \Return \textbf{false} \Comment{buffer empty: a refill is needed}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Main loop.} \Cref{alg:kbest} gives the driver. After a first scan
+of every star (no filtering is needed, since no union has happened yet), the
+heads are inserted into the heap. The loop then pops the minimum head $\langle w,u\rangle$ and offers the edge to
+the union-find. Before the head of $S(u)$ goes back to the heap, the remaining
+buffer entries that have become internal are skipped, at one \find{} each and
+with no heap operation (\cref{alg:skip}). If the buffer is empty, $S(u)$ is refilled
+(\cref{alg:scan}). If the star itself is empty, it leaves the heap. Each new
+head of $S(u)$ is heavier than the previous one, so the keys extracted from the
+heap are non-decreasing. This monotonicity allows a radix
+heap~\cite{ahuja1990radix}, which is our default. A key goes into the bucket
+of the highest bit in which it differs from the last key extracted, so
+insertions are appends and need no comparisons, and every entry moves down at
+most 64 times in total. As an alternative (\texttt{-DKB\_RADIX=0}) we use a
+4-ary min-heap whose four children fill one 64-byte cache
+line~\cite{lamarca1996heaps}. In it the new head can only sink from the root,
+so the heap needs neither a position map nor a sift-up.
+
+\paragraph{Correctness.} Each star hands out its edges in strictly increasing
+$(w,v)$ order, and the heap holds the head of every non-empty star, so the
+global sequence of extractions is non-decreasing in $w$. Kruskal accepts any
+order of equal weights. An edge dropped as internal closes a cycle on which, by
+this order, it is the heaviest edge, so by the cycle property it belongs to no
+MSF. Dropping a parallel copy is safe for the same reason.
+
+\paragraph{Engineering.} The implementation (\texttt{src/mst.c},
+\texttt{graph\_mst\_kbest\_star\_kruskal}) uses $K=3$ by default. On top of the
+algorithm it keeps the keys of the slots in registers during a scan. It also
+issues a software
+prefetch of the star popped next, and of its edges when a refill is coming: in
+bucket 0 of the radix heap the next star is known one step ahead. Each of these
+can be disabled at compile time (\texttt{KB\_RADIX}, \texttt{KB\_PREFETCH}),
+and \cref{sec:results} measures what each one is worth.

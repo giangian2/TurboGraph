@@ -1,0 +1,129 @@
+\section{Results}
+\label{sec:results}
+
+All numbers are medians of 3 runs, from \texttt{results/laptop-20261207}
+(\cref{sec:setup}). The notebook \texttt{docs/paper/analysis.ipynb} shows every
+graph and every variant, with the spread of the runs. Every forest agrees with
+the full-sort Kruskal.
+
+\subsection{Overall}
+
+\Cref{tab:robust} divides, on each of the 31 graphs of the suite, the time of
+every variant by the best time on that graph. \fk{} is the most robust choice:
+it is the fastest on 16 graphs and never more than $3.5\times$ from the best.
+\kbest{} is never the fastest. Its geometric mean ($2.13\times$) is close to
+that of \qk{} ($2.07\times$), far from \fk{} ($1.18\times$). Prim, which gets
+its CSR for free, wins on 8 graphs, all dense.
+
+\begin{table}[t]
+\centering
+\caption{Time divided by the best of the six on the same graph, over the 31
+graphs of the suite (the tiny correctness cases excluded).}
+\label{tab:robust}
+\input{sections/tab_robust}
+\end{table}
+
+\subsection{\kbest{} against \qk{}}
+
+\Cref{sec:prediction} expects \kbest{} to beat \qk{} where \qk{} has to sort
+most of the list (family 2), and gives it no advantage where \qk{} stops early
+(family 1). Both halves hold. On the 10 large graphs, all with Jaccard weights
+and $k\approx m$, \kbest{} is faster than \qk{} on all 10, by
+$1.2$--$3.5\times$ (\cref{tab:big}). In the suite it wins by $3.75\times$ on
+gplus-ego (395 against 1483\,ms), $2.7\times$ on jsbm dense-40k, and
+$5.8\times$ on the block model with light in-block edges, where \qk{} extracts
+98\% of the edges. With uniform weights the order reverses: \qk{} stops after
+0.4--9\% of the edges and is $1.12\times$ faster on $K_{2000}$, $1.44\times$
+on the dense $G(n,m)$, $1.62\times$ at degree 100, and $3.7\times$ on the
+block model whose weights do not depend on the blocks. \kbest{} also loses on
+sparse graphs, where stars hold two or three edges and the heap costs more
+than the scan saves: $2\times$ slower on the BayArea road network and
+$1.7\times$ on Amazon.
+
+\subsection{\kbest{} against \fk{}}
+
+The operation count predicts a tie on families 1 and 2 and a loss on family
+3. On real hardware the ties go to \fk{}. \kbest{} is slower than \fk{} on 28
+of the 31 graphs of the suite (median ratio $1.67$) and on 9 of the 10 large
+graphs (median $1.67$, \cref{tab:big}). It is faster only on uniform graphs of
+degree 500--2000 (up to $1.55\times$ on $K_{2000}$), ties on the 300k block
+model of degree 269 without hubs ($0.98$), and ties on the two block models
+of \cref{tab:ops} whose bridges are heavy ($1.02$ and $1.06$).
+
+\begin{table}[t]
+\centering
+\caption{Large graphs: median time in ms. \emph{top 1\%} is the mean size of
+the 1\% largest stars, a measure of the hubs. Sorted by it.}
+\label{tab:big}
+\small
+\input{sections/tab_big}
+\end{table}
+
+The hubs make it \emph{worse}, not better. \Cref{fig:grid} isolates the two
+factors on the DC-SBM grid, which varies the degree and the hub strength one at
+a time. Without hubs the ratio falls as the degree grows, from $1.2$ at degree
+96 to $0.93$ at degree 302. With hubs it stays at $1.8$--$2.2$ at every
+degree, and the size of the hub stars does not help. Taking $K=8$ instead of 3
+does not help either: it is slightly slower almost everywhere. The large graphs agree: the two synthetic graphs with hubs are
+$1.9$--$2.1\times$ slower, their twins without hubs $0.98$--$1.36\times$.
+The only real graph with hubs that comes close is indochina ($1.06$), whose
+hubs link pages of the same site: exactly the clustered neighbourhoods of
+\cref{sec:analysis}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{laptop-20261207/fig/grid.pdf}
+\caption{DC-SBM grid: \kbest{} time over \fk{} time, against the average
+degree (left) and the mean size of the 1\% largest stars (right). Blue: no
+hubs; red: power-law hubs.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Hubs with linked neighbourhoods}
+
+The grid puts its hubs inside communities, but it does not control how the
+neighbourhood of a hub is linked. The hub family of \cref{sec:families}
+controls it directly, at $30$--$35$M edges (\cref{tab:hubs}). With Jaccard
+weights the refills behave as family 2 predicts: $1.3$--$1.4\,m$ reads when
+the neighbourhood of each hub is one piece, or several pieces chained by light
+edges, and $2.3\,m$ with 1000 unchained pieces. The bulk drop works. Yet
+\kbest{} is $1.6$--$1.9\times$ slower than \fk{} on all five graphs, and ties
+with \qk{} ($0.93$--$1.04$), although \qk{} sorts 96--100\% of the edges.
+With the same structure and uniform weights the hubs fall into family 3:
+$59\,m$ refill reads, as computed in \cref{sec:families}, and $21\times$ the
+time of \fk{}.
+
+\begin{table}[t]
+\centering
+\caption{Hub family (\texttt{tools/gen\_mst\_hubs.sh}): 3M vertices, 50 hubs
+of degree 50k whose neighbourhood is $\gamma$ groups (g$\gamma$), chained by
+light edges or not (link), Jaccard weights except the last row (uniform).
+Median time in ms of 3 runs, and edges read by the refills of \kbest{}.}
+\label{tab:hubs}
+\small
+\resizebox{\linewidth}{!}{\input{sections/tab_hubs}}
+\end{table}
+
+\subsection{Is it the size of the graph?}
+
+On the jsbm family, with the same profile at three sizes, the ratio grows with
+$n$: $1.30$ at 4k vertices, $1.52$ at 40k, $1.71$ at 400k. The algorithm does
+not change with $n$, while the share of the working set that fits in cache
+does. This is the first hint that the gap is a matter of memory, not of
+operations.
+
+\subsection{Engineering}
+
+\Cref{tab:engineering} disables one optimization of \kbest{} at a time. The
+radix heap is worth 6--52\% over the 4-ary heap, and the software prefetch of
+the next star 7--50\%. Both are largest on the 60k-vertex graphs of the grid,
+with or without hubs. Both are attempts to hide the latency of jumping from star to star, and neither closes
+the gap with \fk{}.
+
+\begin{table}[t]
+\centering
+\caption{\kbest{} time with one optimization disabled, divided by the time of
+the default build.}
+\label{tab:engineering}
+\input{sections/tab_engineering}
+\end{table}

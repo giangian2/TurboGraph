@@ -1,0 +1,17 @@
+% generated from results/laptop-20261207/callgrind.csv
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+graph & & Ir & Dr & \multicolumn{2}{c}{LL misses} & \multicolumn{2}{c}{est. cycles} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & & & no pref. & pref. & no pref. & pref. \\
+\midrule
+jsbm dense-40k & \fk{} & 192 & 29 & 5.05 & 1.18 & 808 & 421 \\
+ & \kbest{} & 263 & 66 & 2.41 & 1.19 & 603 & 481 \\
+\addlinespace
+twitter-ego & \fk{} & 134 & 24 & 2.27 & 0.70 & 452 & 294 \\
+ & \kbest{} & 212 & 52 & 1.80 & 1.14 & 499 & 433 \\
+\addlinespace
+powerlaw mid & \fk{} & 55 & 10 & 1.40 & 0.64 & 235 & 159 \\
+ & \kbest{} & 424 & 93 & 1.19 & 0.53 & 720 & 654 \\
+\bottomrule
+\end{tabular}

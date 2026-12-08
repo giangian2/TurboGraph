@@ -1,0 +1,74 @@
+\section{Introduction}
+\label{sec:intro}
+
+Kruskal's algorithm~\cite{kruskal1956} computes a minimum spanning forest
+(MSF) by examining the edges in non-decreasing order of weight and keeping
+those that join two different trees. The textbook version sorts all $m$ edges
+up front and costs $O(m\log m)$. However, the forest is often complete long
+before the last edge is read. On a random graph with random weights, Kruskal
+examines only $\Theta(n\log n)$ edges, however large $m$
+is~\cite{navarro2010sorting}. Two well-known refinements exploit this:
+
+\begin{itemize}
+  \item \qk{}~\cite{paredes2006optimal,navarro2010sorting} replaces the sort
+        with an \emph{incremental} quicksort that produces the next smallest
+        edge on demand, in $O(m + n\log^2 n)$ expected time on random graphs;
+  \item \fk{}~\cite{osipov2009filter} partitions the edges around a pivot,
+        solves the light part, and then \emph{filters} the heavy part: it
+        drops every edge whose endpoints already belong to the same tree,
+        before that edge is ever sorted.
+\end{itemize}
+
+Both treat the edges as one flat sequence. Our starting point is that most
+graph representations group edges by source vertex, into \emph{stars}, and
+that Kruskal reads very little of each star. On a random graph with $n=10^4$
+vertices and average degree $\approx500$, stars hold $\approx250$ edges (each
+edge counted once, $u<v$), and Kruskal extracts only $\approx4.6$ of them
+before the forest is complete. Sorting a star, even lazily, prepares hundreds
+of edges for a handful of reads.
+
+\paragraph{Idea.} For every star we keep a small sorted buffer of its $K$
+lightest edges. We fill it with one sequential, read-only scan and an
+insertion sort, which is the cheapest way to select a few minima: on a random
+order the $i$-th edge enters the buffer with probability $\approx K/i$. A
+global heap holds the head of every star. A star is scanned again only when
+its buffer is exhausted, and the rescan also drops the edges that have become
+internal since the last scan, at the cost of one \find{} each, without sorting
+them. A first, rough count of operations suggested that this should beat
+\qk{} on dense graphs and \fk{} on graphs with \emph{hubs}, whose long stars
+become internal in bulk.
+
+\paragraph{Outcome.} A complete count, line by line of the algorithm,
+corrects the rough one. \kbest{} should beat \qk{} only where \qk{} must sort
+most of the edges, which with Jaccard weights is every graph we measure: there
+it wins on every large graph, by up to $3.5\times$. Where \qk{} stops early
+(uniform random weights) it executes 2.8 times fewer instructions and wins.
+Against \fk{} the complete count predicts at best a tie, even on hubs with
+linked neighbourhoods, because \fk{} drops the same internal edges with its
+filter. The ties go to \fk{}: \kbest{} is slower on 28 of 31 graphs, with a
+median gap of $1.67\times$ that grows with the size of the graph, and
+$1.6$--$1.9\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a
+sequence of scans and partitions of contiguous arrays, which the hardware
+stream prefetcher serves at bandwidth. \kbest{} jumps to a different star at
+every heap extraction, at an address that depends on the comparison just made,
+and reads a star from DRAM again on every rescan. It wins only on dense
+uniform graphs without hubs.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A per-star $K$-minimum variant of Kruskal (\cref{sec:kbest}): an
+        insertion-sorted buffer per star, a $(w,v)$ threshold that keeps the
+        order total when weights tie, lazy rescans that filter and compact
+        the star, and a 16-byte heap of star heads.
+  \item A complete operation-count analysis of \kbest{}, with its full
+        pseudocode, evaluated in closed form on three families of graphs and
+        checked against operation counters: refills cost about $m$ on
+        homogeneous graphs, $d\gamma/(2K)$ per hub whose neighbourhood is
+        $\gamma$ linked pieces, and $d^2/(K\delta)$ per hub whose
+        neighbourhood is linked too late (\cref{sec:analysis}).
+  \item Measurements against Kruskal, \qk{}, quick star, \fk{} and Prim on
+        31 graphs, on 10 graphs of up to 151M edges, and on a family of
+        30--35M edges with controlled hub neighbourhoods (\cref{sec:results}).
+  \item An explanation of the gap based on memory locality, supported by
+        instruction counts and cache simulation (\cref{sec:locality}).
+\end{itemize}

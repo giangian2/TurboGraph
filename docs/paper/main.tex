@@ -1,0 +1,48 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+
+% figures produced by the analysis notebook (results/<run>/fig)
+\graphicspath{{../../results/}}
+
+\newcommand{\kbest}{\textsc{K-best}}
+\newcommand{\fk}{Filter-Kruskal}
+\newcommand{\qk}{qKruskal}
+\newcommand{\find}{\textsc{find}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Per-Star $K$-Minimum Buffers for Kruskal's Algorithm:\\
+       Less Work, Worse Locality}
+\author{Gianluca Bianchi}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/kbest}
+\input{sections/analysis}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/locality}
+\input{sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}
