@@ -31,3 +31,23 @@ perf.data*
 
 # --- large generated exports at the root (321 MB, over the GitHub limit) ---
 /twitch_bfs.dot
+/.venv/
+
+# --- local test runs of tools/full_bench.sh (not paper data) ---
+/results/laptop-test/
+
+# --- 530 MB road graph, over the GitHub limit ---
+/res/WesternUSA.dot
+
+# --- GPU plots of the CUDA branch, not part of this one ---
+/res/plots/
+
+# --- LaTeX build output (latexmk) ---
+/docs/paper/*.aux
+/docs/paper/*.bbl
+/docs/paper/*.blg
+/docs/paper/*.fdb_latexmk
+/docs/paper/*.fls
+/docs/paper/*.log
+/docs/paper/*.out
+/docs/paper/*.synctex.gz

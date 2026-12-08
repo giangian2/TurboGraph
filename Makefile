@@ -16,10 +16,10 @@ ifeq ($(DEBUG),1)
 CFLAGS += -DDEBUG
 endif
 
-# library sources (main.c is NOT part of the library)
-# DHeap.h, FibHeap.h, AVL.h, UnionFInd.h, Sorting.h and hashmap.h are single headers: nothing to compile
-SRC = src/graph.c src/list.c src/star_impl.c src/matrix_impl.c src/queue.c src/stack.c \
-      src/importer.c src/traversal.c src/mst.c src/mst_parallel.c src/export.c
+# library sources
+# DHeap.h, UnionFInd.h and Sorting.h are single headers: nothing to compile
+SRC = src/graph.c src/list.c src/star_impl.c src/matrix_impl.c \
+      src/importer.c src/mst.c
 HDR = $(wildcard include/*.h) $(wildcard src/*.h)
 OBJ = $(SRC:src/%.c=build/%.o)
 LIB = bin/libgraph.a
@@ -29,11 +29,7 @@ LIB = bin/libgraph.a
 # exist, the rule fires and throws the stale objects away before recompiling.
 OPTSTAMP = build/.opt$(subst -,,$(OPT))-debug$(DEBUG)
 
-all: $(LIB) bin/main
-
-# your program, linked against the library
-bin/main: src/main.c $(LIB) | bin
-	$(CC) $(CFLAGS) $< -Lbin -lgraph -lm -o $@
+all: $(LIB) bin/mst_suite
 
 $(LIB): $(OBJ) | bin
 	ar rcs $@ $^
@@ -45,46 +41,9 @@ $(OPTSTAMP): | build
 	rm -f build/*.o build/.opt* $(LIB)
 	touch $@
 
-# main.c reads res/ and writes out/, both relative to the project root
-run: bin/main | out
-	./bin/main
-
 # output directories, created on demand
-# (out/ holds the generated DOT/PNG exports and is not removed by `clean`)
-bin build out:
+bin build:
 	mkdir -p $@
-
-memcheck:
-	valgrind --leak-check=full --track-origins=yes bin/main
-
-# --- profiling ----------------------------------------------------------
-# Callgrind counts the instructions actually executed and attributes them to
-# the source line: it does not sample, so two runs give the exact same number.
-# That is the only reliable way to answer "did my change reduce the work?" on
-# a machine whose timing noise is +-3 ms out of ~22.
-#
-# ALWAYS profile at -O2: at -O0 the profile is dominated by functions that the
-# real build inlines away (measured on graph_bfs: 195M instructions at -O0
-# against 61M at -O2, with a different ranking of the hot spots).
-#
-#   make profile                                        whole program
-#   make profile PROFFLAGS="-f graph_dfs -c -B"         DFS only, cache and branches
-#   make profile PROFFLAGS="-f graph_dfs -s before"     store a baseline
-#   make profile PROFFLAGS="-f graph_dfs -d before"     compare against it
-#   tools/profile.sh --help                             every option
-#
-# Note: this target rebuilds at -O2 and therefore invalidates the -O0 build;
-# the next plain `make` restores it.
-PROFFLAGS ?=
-
-profile: bin/cgdiff | out
-	$(MAKE) --no-print-directory OPT=-O2 bin/main
-	tools/profile.sh $(PROFFLAGS)
-
-# Profile comparison tool. Standalone: it depends on nothing but libc, and is
-# built at -O2 regardless of OPT since it is never the thing being debugged.
-bin/cgdiff: tools/cgdiff.c | bin
-	$(CC) -std=c11 -Wall -Wextra -O2 $< -o $@
 
 # --- MST suite ------------------------------------------------------------
 # Every CPU Kruskal variant on uniform, block model, power-law, geometric,
@@ -110,26 +69,29 @@ suite:
 bin/gen_mst_bin: tools/gen_mst_bin.c bench/jaccard.h $(HDR) | bin
 	$(CC) -std=gnu11 -Wall -Wextra -O2 -fopenmp -Iinclude $< -lm -o $@
 
+# Hubs with a given number of groups in their neighbourhood (hub analysis)
+bin/gen_mst_hubs: tools/gen_mst_hubs.c bench/jaccard.h $(HDR) | bin
+	$(CC) -std=gnu11 -Wall -Wextra -O2 -fopenmp -Iinclude $< -lm -o $@
+
 # --- big MST bench ----------------------------------------------------------
-# Filter-Kruskal, hybrid and K-best on graphs of 10M - 120M edges (see
-# bench/mst_big.c; tools/fetch_mst_graphs.sh big fetches and generates them).
-# BIGFLAGS is compiled into src/mst.c and src/mst_parallel.c, so the bench is
-# always relinked:
+# Every variant on graphs of 10M - 151M edges (see bench/mst_big.c;
+# tools/fetch_mst_graphs.sh big fetches and generates them). BIGFLAGS is
+# compiled into src/mst.c, so the bench is always relinked:
 #
 #   make big                                              defaults
 #   make big BIG="orkut 5"                                one graph, best of 5
-#   make big BIGFLAGS="-DFS_TARGET=8 -DFKB_TARGET=8 -DKB_K=8"   same target for both
+#   make big BIGFLAGS="-DKB_K=8"                          K-best with 8 slots per star
 BIG      ?=
 BIGFLAGS ?=
 
 big:
 	$(MAKE) --no-print-directory OPT=-O2 $(LIB)
 	$(CC) -std=c11 -Wall -Wextra -g -pthread -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
-		bench/mst_big.c src/mst.c src/mst_parallel.c \
-		$(filter-out build/mst.o build/mst_parallel.o,$(OBJ)) -lm -o bin/mst_big
+		bench/mst_big.c src/mst.c \
+		$(filter-out build/mst.o,$(OBJ)) -lm -o bin/mst_big
 	bin/mst_big $(BIG)
 
 clean:
 	rm -rf build bin
 
-.PHONY: all test run clean memcheck profile suite big
+.PHONY: all clean suite big

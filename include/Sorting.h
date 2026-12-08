@@ -113,6 +113,24 @@ QUICK__FORCE_INLINE int quick__partition(void* a, size_t es, size_t w_off, int c
         return -1;
     }
 
+    // MEDIAN OF THREE: THE FIRST ELEMENT ALONE GOES QUADRATIC ON INPUT ALREADY
+    // SORTED EITHER WAY (A LIST GROUPED BY SOURCE CAN BE). THE MEDIAN OF
+    // edges[p], edges[mid], edges[q] MOVES TO p AND IS THE PIVOT, SO THE SPLIT
+    // POINT KEEPS ITS GUARANTEE j < q
+    if (q - p >= 2)
+    {
+        int    mid = p + (q - p) / 2;
+        double wp = quick__w(a, es, w_off, p), wm = quick__w(a, es, w_off, mid);
+        double wq = quick__w(a, es, w_off, q);
+        int    median;
+        if (wp < wm)
+            median = wm < wq ? mid : (wp < wq ? q : p);
+        else
+            median = wp < wq ? p : (wm < wq ? q : mid);
+        if (median != p)
+            quick__swap(a, es, p, median);
+    }
+
     double pivot   = quick__w(a, es, w_off, p);
     int    e_minus = p - 1;
     int    e_plus  = q + 1;
