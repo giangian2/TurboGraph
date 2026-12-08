@@ -4,7 +4,6 @@
 #include "../include/Graph.h"
 #include "../include/Sorting.h"
 #include "../include/UnionFInd.h"
-#include "internal.h"
 #include "mst_internal.h"
 #include "star.h"
 #include <limits.h>
@@ -161,8 +160,8 @@ void kb_heapify(kbest_head* heap, size_t size)
 
 /*
  * First scan of a star, when it is loaded: nothing has been extracted yet,
- * and the stars come either from a fresh forest or straight out of
- * filter_pass, so no internal edge is worth looking for. Every edge is
+ * and the stars come either from a fresh forest or from a segment just
+ * filtered, so no internal edge is worth looking for. Every edge is
  * offered to the buffer and none is moved.
  */
 KB_FORCE_INLINE int kb_scan_first(kbest_star* star, const GraphEdge* edges)
@@ -171,6 +170,7 @@ KB_FORCE_INLINE int kb_scan_first(kbest_star* star, const GraphEdge* edges)
     kbest_buffer     buffer;
 
     buffer.len = 0;
+    MST_STAT(kb_scan, star->deg);
     for (int i = 0; i < star->deg; i++)
     {
         kb_buffer_offer(&buffer, i, star_edges[i].w, star_edges[i].v);
@@ -195,9 +195,11 @@ KB_FORCE_INLINE int kb_refill(kbest_star* star, GraphEdge* edges, int* union_fin
     kbest_buffer buffer;
 
     // deg >= 1: THE HEAD JUST EXTRACTED IS STILL IN THE STAR
-    int root_u = kb_find(union_find, star_edges[0].u);
+    int root_u = uf_find(union_find, star_edges[0].u);
 
     buffer.len = 0;
+    MST_STAT(kb_refills, 1);
+    MST_STAT(kb_refill_reads, star->deg);
     for (int i = 0; i < star->deg; i++)
     {
         const GraphEdge edge = star_edges[i];
@@ -209,7 +211,8 @@ KB_FORCE_INLINE int kb_refill(kbest_star* star, GraphEdge* edges, int* union_fin
         }
 
         // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if (kb_find(union_find, edge.v) == root_u)
+        MST_STAT(kb_refill_finds, 1);
+        if (uf_find(union_find, edge.v) == root_u)
         {
             continue;
         }
@@ -221,6 +224,7 @@ KB_FORCE_INLINE int kb_refill(kbest_star* star, GraphEdge* edges, int* union_fin
     }
 
     star->deg = kept;
+    MST_STAT(kb_refill_kept, kept);
     return kb_store(star, &buffer);
 }
 
@@ -241,16 +245,17 @@ KB_FORCE_INLINE bool kb_skip_internal(kbest_star* star, GraphEdge* edges, int* u
         // find(u) ONCE, AND ONLY IF THE BUFFER STILL HAS AN EDGE
         if (root_u < 0)
         {
-            root_u = kb_find(union_find, edge->u);
+            root_u = uf_find(union_find, edge->u);
         }
 
-        if (kb_find(union_find, edge->v) != root_u)
+        if (uf_find(union_find, edge->v) != root_u)
         {
             return true;
         }
 
         star->last_w = edge->w;
         star->last_v = edge->v;
+        MST_STAT(kb_skipped, 1);
     }
 
     return false;
@@ -416,7 +421,6 @@ static void kb_radix_free(kb_radix* heap)
     }
 }
 #endif
-
 /*
  * The Kruskal loop of K-best: extracts the edge at the heap top, the
  * lightest not yet extracted, until the heap is empty or the forest has
@@ -471,6 +475,7 @@ bool kb_drain(kbest_star* stars, kbest_head* heads, size_t size, GraphEdge* edge
         kbest_star*     star = &stars[u];
         const GraphEdge edge = *kb_head(star, edges);
 
+        MST_STAT(kb_pops, 1);
         star->next++;
 
         // A merge happens only if u and v were in different trees: no cycle
@@ -514,6 +519,7 @@ bool kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges
         kbest_star*     star = &stars[u];
         const GraphEdge edge = *kb_head(star, edges);
 
+        MST_STAT(kb_pops, 1);
         star->next++;
 
         // A merge happens only if u and v were in different trees: no cycle
@@ -699,367 +705,326 @@ cleanup:
 /****************************************************************************************** */
 
 /**
- * Filter-Kruskal works in rounds. Each round picks a threshold tau and splits
- * the edges still alive in two:
- *   - light (w <= tau): about `target` edges, the only ones sorted and read
- *     by Kruskal in this round;
- *   - heavy (w > tau): left for the next rounds, untouched.
- * Before the split, the edges whose ends already share a tree are dropped:
- * the trees built by the earlier rounds make most of the heavy edges
- * internal, so they are never sorted at all.
- */
-
-
-/*
- * Threshold tau of a round: the weight under which about `target` of the
- * `alive` edges lie. That is the quantile target / alive of their weights,
- * estimated on FILTER_SAMPLE random edges: the same fraction of the sample
- * lies below it, so tau is the sampled weight of that rank. Only that rank
- * is needed, so it is selected instead of sorting the sample.
+ * Filter-Kruskal as published (Osipov, Sanders, Singler, ALENEX 2009):
+ * quicksort with Kruskal moved inside it. A segment of the edge list is split
+ * around a pivot into a light and a heavy part. The light part is solved
+ * first, recursively; then the heavy part is filtered against the forest
+ * found so far (the edges whose ends already share a tree are dropped) and
+ * solved in turn. The filter runs before every heavy part, at every level of
+ * the recursion, always against the most complete forest: an edge that
+ * becomes internal is dropped by the next filter that meets it instead of
+ * being sorted. Segments of at most `base` edges are read directly.
  *
- * A wrong estimate costs time, never correctness. HUGE_VAL when the target
- * covers every alive edge: all of them are light and no sample is needed.
+ * On a StarEdgeList the split is stable: the edges of a star stay contiguous
+ * and in order, so every segment is a StarEdgeList itself and find(u) is
+ * computed once per star.
  */
-/* The weight of rank target / alive in a sample of the alive weights */
-double threshold_of_sample(sampled_weight* sample, size_t samples, size_t alive, size_t target)
+
+/* Segments of at most FS_BASE * n edges are read directly. The paper only
+ * asks for O(n) */
+#ifndef FS_BASE
+#define FS_BASE 0.25
+#endif
+
+/* A segment [lo, hi) of the edge list still to be solved. `filter`: drop its
+ * internal edges first (a heavy part, filtered once its light part is done) */
+typedef struct
 {
-    // RANK OF THE THRESHOLD IN THE SAMPLE: THE SAME FRACTION target / alive
-    size_t rank = (size_t)((double)target / (double)alive * (double)samples);
-    if (rank >= samples)
-    {
-        rank = samples - 1;
-    }
+    size_t lo, hi;
+    bool   filter;
+} fkr_task;
 
-    // QUICK_SELECT LEAVES THE ELEMENT OF THAT RANK IN ITS SORTED SLOT, sample[rank]
-    QUICK_SELECT(sample, (int)samples, 0, (int)samples - 1, (int)rank);
-    return sample[rank].w;
-}
-
-static double filter_threshold(const GraphEdge* edges, size_t alive, size_t target, uint64_t* rng)
+/* What the whole recursion shares */
+typedef struct
 {
-    if (target >= alive)
-    {
-        return HUGE_VAL;
-    }
+    GraphEdge*      edges;      /* the list, reordered in place                    */
+    GraphEdge*      aux;        /* the light part of a split, before it moves back */
+    int*            union_find; /* the forest found so far                         */
+    int*            comp;       /* root of every vertex, for a large filter        */
+    sampled_weight* sample;     /* pivot sample, sqrt(m) + 2 slots                 */
+    GraphEdge*      MST;
+    int*            mst_size;
+    int             n;
+    uint64_t        rng;
+} fkr_state;
 
-    sampled_weight sample[FILTER_SAMPLE];
-    size_t         samples = alive < FILTER_SAMPLE ? alive : FILTER_SAMPLE;
-
+/* Pivot of a segment: the median of a random sample of sqrt(k) of its
+ * weights (the paper, Section 3.2). *strict is set when the median is also
+ * the heaviest weight sampled: at least half of the segment may weigh
+ * exactly p, so the split puts the edges equal to p on the heavy side */
+static double fkr_pivot(const GraphEdge* edges, size_t lo, size_t hi, sampled_weight* sample,
+                        uint64_t* rng, bool* strict)
+{
+    size_t k       = hi - lo;
+    size_t samples = (size_t)sqrt((double)k);
+    samples        = samples < 1 ? 1 : samples;
+    double top     = -INFINITY;
     for (size_t i = 0; i < samples; i++)
     {
-        sample[i].w = edges[xorshift64(rng) % alive].w;
+        sample[i].w = edges[lo + xorshift64(rng) % k].w;
+        top         = sample[i].w > top ? sample[i].w : top;
     }
+    QUICK_SELECT(sample, (int)samples, 0, (int)samples - 1, (int)(samples / 2));
+    *strict = sample[samples / 2].w == top;
+    return sample[samples / 2].w;
+}
 
-    return threshold_of_sample(sample, samples, alive, target);
+/* Root of every vertex, before the filter of a large segment: no merge
+ * happens during a split, so the internal test becomes one load */
+static void fkr_snapshot(fkr_state* st)
+{
+    for (int v = 0; v < st->n; v++)
+    {
+        st->comp[v] = uf_find(st->union_find, v);
+    }
 }
 
 /*
- * One pass over the first *alive edges of the star list, in order:
- *   - an edge whose ends already share a tree is dropped: it can never join
- *     the forest, so it is never sorted;
- *   - one with w <= tau is copied to light[], to be sorted and read by Kruskal;
- *   - the others are compacted at the start of edges[], keeping their order,
- *     so the list stays grouped by source for the next round.
- * All the edges of a star share u: its root is found once per star, and the
- * pass costs one find(v) per edge. *alive becomes the number of edges kept;
- * returns the number of light edges.
+ * One pass over [lo, hi), in order:
+ *   - with `filter`, an edge whose ends already share a tree is dropped;
+ *   - a light edge (w <= p, or w < p when strict) is copied to aux;
+ *   - a heavy one is compacted at the start of the segment.
+ * The light edges then move back behind the heavy ones: [lo, *heavy_end) is
+ * the heavy part, [*heavy_end, returned end) the light part, both in their
+ * original order, so the stars stay grouped. find(u) once per star; `comp`,
+ * when not NULL, replaces the finds.
  */
-static size_t filter_pass(GraphEdge* edges, size_t* alive, GraphEdge* light, double tau,
-                          int* union_find, const int* comp)
+static size_t fkr_split(fkr_state* st, size_t lo, size_t hi, double p, bool strict, bool filter,
+                        const int* comp, size_t* heavy_end)
 {
-    size_t kept        = 0;
-    size_t light_count = 0;
-    int    current_u   = -1;
-    int    root_u      = -1;
+    GraphEdge* const e         = st->edges;
+    size_t           kept      = lo;
+    size_t           light     = 0;
+    int              current_u = -1;
+    int              root_u    = -1;
 
-    for (size_t i = 0; i < *alive; i++)
+    MST_STAT(fk_split_reads, hi - lo);
+    if (filter)
     {
-        GraphEdge edge = edges[i];
+        MST_STAT(fk_filter_tests, hi - lo);
+    }
+    for (size_t i = lo; i < hi; i++)
+    {
+        const GraphEdge edge = e[i];
 
-        // A NEW STAR STARTS: find(u) ONCE FOR ALL ITS EDGES
-        if (edge.u != current_u)
+        if (filter)
         {
-            current_u = edge.u;
-            root_u    = comp ? comp[edge.u] : uf_find(union_find, edge.u);
+            // A NEW STAR STARTS: find(u) ONCE FOR ALL ITS EDGES
+            if (edge.u != current_u)
+            {
+                current_u = edge.u;
+                root_u    = comp ? comp[edge.u] : uf_find(st->union_find, edge.u);
+            }
+
+            // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
+            if ((comp ? comp[edge.v] : uf_find(st->union_find, edge.v)) == root_u)
+            {
+                MST_STAT(fk_filter_drops, 1);
+                continue;
+            }
         }
 
-        // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if ((comp ? comp[edge.v] : uf_find(union_find, edge.v)) == root_u)
+        if (strict ? edge.w < p : edge.w <= p)
         {
-            continue;
-        }
-
-        if (edge.w <= tau)
-        {
-            light[light_count++] = edge;
+            st->aux[light++] = edge;
         }
         else
         {
             // COMPACT: kept <= i, SO NOTHING UNREAD IS OVERWRITTEN
-            edges[kept++] = edge;
+            e[kept++] = edge;
         }
     }
 
-    *alive = kept;
-    return light_count;
+    memcpy(e + kept, st->aux, sizeof(GraphEdge) * light);
+    *heavy_end = kept;
+    return kept + light;
 }
 
-/* The sequential pass: the whole list, the union-find with path compression */
-static size_t filter_pass_kbest(GraphEdge* edges, size_t* alive, GraphEdge** light,
-                                size_t* light_cap, double tau,
-                                int* union_find, const int* comp, kbest_star* stars,
-                                kbest_head* heads)
+/* Kruskal on [lo, hi) in the order it is in */
+static void fkr_scan(fkr_state* st, size_t lo, size_t hi)
 {
-    return filter_pass_kbest_with(edges, alive, light, light_cap, tau, union_find, comp, stars,
-                                  heads);
+    for (size_t i = lo; i < hi && *st->mst_size < st->n - 1; i++)
+    {
+        if (uf_union(st->union_find, st->edges[i].u, st->edges[i].v))
+        {
+            st->MST[(*st->mst_size)++] = st->edges[i];
+        }
+    }
+}
+
+/* Drops the internal edges of [lo, hi), compacting the rest in order;
+ * returns the new end */
+static size_t fkr_filter(fkr_state* st, size_t lo, size_t hi)
+{
+    size_t end;
+    // A SPLIT WHERE NOTHING IS LIGHT: ONLY THE FILTER AND THE COMPACTION
+    fkr_split(st, lo, hi, -INFINITY, true, true, NULL, &end);
+    return end;
+}
+
+/* Small segment, Filter-Kruskal: sort it, then Kruskal */
+static void fkr_read_sorted(fkr_state* st, size_t lo, size_t hi)
+{
+    MST_STAT(fk_sorted, hi - lo);
+    if (hi - lo > 1)
+    {
+        QUICK_SORT(st->edges + lo, (int)(hi - lo), 0, (int)(hi - lo) - 1);
+    }
+    fkr_scan(st, lo, hi);
 }
 
 /*
- * Starting size of the light part of a Filter-Kruskal round, in multiples
- * of n: doubled at every round. Overridable to compare it with the hybrid at
- * the same target (bench/mst_big.c)
+ * The recursion, as an explicit stack of segments of the one list: the light
+ * part is pushed last, so it is always solved before the heavy part, and the
+ * edges are consumed in Kruskal order. Returns false on allocation failure.
  */
-#ifndef FS_TARGET
-#define FS_TARGET 2
+static bool fkr_solve(fkr_state* st, size_t m, size_t base)
+{
+    size_t    cap   = 64;
+    size_t    top   = 0;
+    fkr_task* stack = (fkr_task*)malloc(sizeof(fkr_task) * cap);
+    bool      ok    = stack != NULL;
+
+    if (ok)
+    {
+        stack[top++] = (fkr_task){0, m, false};
+    }
+
+    while (ok && top > 0 && *st->mst_size < st->n - 1)
+    {
+        fkr_task task = stack[--top];
+        size_t   lo = task.lo, hi = task.hi;
+
+        // SMALL SEGMENT: FILTERED IF IT IS A HEAVY PART, THEN READ DIRECTLY
+        if (hi - lo <= base)
+        {
+            if (task.filter)
+            {
+                hi = fkr_filter(st, lo, hi);
+            }
+            fkr_read_sorted(st, lo, hi);
+            continue;
+        }
+
+        // A LARGE FILTER READS EVERY VERTEX ANYWAY: SNAPSHOT THE ROOTS ONCE
+        const int* comp = NULL;
+#if FS_SNAPSHOT
+        if (task.filter && hi - lo >= (size_t)st->n)
+        {
+            fkr_snapshot(st);
+            comp = st->comp;
+        }
 #endif
 
-/* Average degree below which the hybrid runs the plain full-sort Kruskal.
- * Measured on DC-SBM graphs with Jaccard weights kept apart from the bench
- * (n 100k, degree 4-24, with and without hubs): the hybrid loses to Kruskal
- * up to degree ~12 and wins from ~14-16 with hubs, ~20 without */
-#ifndef FKB_SPARSE_DEGREE
-#define FKB_SPARSE_DEGREE 16.0
-#endif
+        bool   strict;
+        double p = fkr_pivot(st->edges, lo, hi, st->sample, &st->rng, &strict);
+        size_t mid;
+        size_t end = fkr_split(st, lo, hi, p, strict, task.filter, comp, &mid);
 
-/* Ablation only: 1 sorts the light edges of a round whole instead of lazily */
-#ifndef FS_FULLSORT
-#define FS_FULLSORT 0
-#endif
+        // ONE SIDE EMPTY: SPLIT AGAIN WITH THE OTHER COMPARISON (THE FILTER IS DONE)
+        if (mid == lo || mid == end)
+        {
+            strict = !strict;
+            end    = fkr_split(st, lo, end, p, strict, false, NULL, &mid);
+        }
+
+        if (mid == lo || mid == end)
+        {
+            if (task.filter)
+            {
+                // p WAS SAMPLED BEFORE THE FILTER, WHICH MAY HAVE DROPPED EVERY EDGE
+                // OF WEIGHT p: SPLIT THE FILTERED SEGMENT AGAIN, AROUND ONE OF ITS OWN
+                stack[top++] = (fkr_task){lo, end, false};
+                continue;
+            }
+            // STILL ONE SIDE EMPTY AND p TAKEN FROM THESE VERY EDGES: EVERY WEIGHT
+            // IS p, SO ANY ORDER IS KRUSKAL ORDER
+            fkr_scan(st, lo, end);
+            continue;
+        }
+
+        if (top + 2 > cap)
+        {
+            cap *= 2;
+            fkr_task* grown = (fkr_task*)realloc(stack, sizeof(fkr_task) * cap);
+            if (grown == NULL)
+            {
+                ok = false;
+                break;
+            }
+            stack = grown;
+        }
+
+        // HEAVY PART [lo, mid) BELOW, LIGHT PART [mid, end) ON TOP: LIGHT FIRST
+        stack[top++] = (fkr_task){lo, mid, true};
+        stack[top++] = (fkr_task){mid, end, false};
+    }
+
+    free(stack);
+    return ok;
+}
+
+/* Allocates the state, runs the recursion, frees what is not the result */
+static GraphEdge* fkr_run(const Graph* g, StarEdgeList list, int* mst_size, double base_n,
+                          const char* name)
+{
+    const size_t m = list.count;
+    (void)name; // only the log macros read it, and they compile to nothing without DEBUG
+
+    *mst_size = 0;
+
+    size_t    max_edges = g->n > 1 ? (size_t)(g->n - 1) : 1;
+    size_t    base      = (size_t)(base_n * (double)g->n);
+    fkr_state st        = {
+        .edges      = list.edges,
+        .aux        = (GraphEdge*)malloc(sizeof(GraphEdge) * (m > 0 ? m : 1)),
+        .union_find = uf_create(g->n),
+        .comp       = (int*)malloc(sizeof(int) * ((size_t)g->n + 1)),
+        .sample     = (sampled_weight*)malloc(sizeof(sampled_weight) * ((size_t)sqrt((double)m) + 2)),
+        .MST      = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges),
+        .mst_size = mst_size,
+        .n        = g->n,
+        .rng      = 88172645463325252ULL,
+    };
+
+    if (st.aux == NULL || st.union_find == NULL || st.comp == NULL || st.sample == NULL ||
+        st.MST == NULL)
+    {
+        LOG_ERROR("%s allocation failed (n=%d, m=%zu)", name, g->n, m);
+        free(st.MST);
+        st.MST = NULL;
+    }
+    else if (!fkr_solve(&st, m, base > 16 ? base : 16))
+    {
+        LOG_ERROR("%s: allocation failed during the recursion", name);
+        free(st.MST);
+        st.MST = NULL;
+    }
+
+    LOG_DEBUG("%s: %d edges in the spanning forest", name, *mst_size);
+
+    if (st.union_find != NULL)
+        uf_free(st.union_find);
+    free(st.aux);
+    free(st.comp);
+    free(st.sample);
+    return st.MST;
+}
 
 /*
- * Filter-Kruskal in rounds on a list grouped by source. Each round picks a
- * threshold tau that leaves about `target` of the alive edges light, filters
- * the list (see filter_pass), then runs the usual Kruskal loop on the light
- * edges only, sorted lazily. The heavy edges are not touched again until the
- * next round, when the trees built meanwhile let the filter drop most of
- * them. `target` starts at FS_TARGET * n and doubles every round, so the early rounds
- * settle the forest on few edges. Every light edge weighs <= tau < every
- * edge kept, so the edges are consumed in Kruskal order.
- *
- * The list is reordered in place. NULL on error or directed g.
+ * Filter-Kruskal on a list grouped by source: the recursion above, small
+ * segments sorted and scanned. The list is reordered in place. NULL on error
+ * or directed g.
  */
 GraphEdge* graph_mst_filter_star_kruskal(const Graph* g, StarEdgeList list, int* mst_size)
 {
-    GraphEdge* const edges = list.edges;
-    const size_t     m     = list.count;
-
-    if (g == NULL || edges == NULL || mst_size == NULL || g->directed)
+    if (g == NULL || list.edges == NULL || mst_size == NULL || g->directed)
     {
         LOG_ERROR("Kruskal needs an undirected graph and non NULL arguments");
         return NULL;
     }
-
-    *mst_size = 0;
-
-    size_t            max_edges  = g->n > 1 ? (size_t)(g->n - 1) : 1;
-    size_t            capacity   = m > 0 ? m : 1;
-    GraphEdge*        MST        = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges);
-    GraphEdge*        light      = (GraphEdge*)malloc(sizeof(GraphEdge) * capacity);
-    quick_sort_frame* frames     = (quick_sort_frame*)malloc(sizeof(quick_sort_frame) * capacity);
-    int*              union_find = uf_create(g->n);
-    int*              comp       = (int*)malloc(sizeof(int) * ((size_t)g->n + 1));
-
-    if (MST == NULL || light == NULL || frames == NULL || union_find == NULL || comp == NULL)
-    {
-        LOG_ERROR("filter star Kruskal allocation failed (n=%d, m=%zu)", g->n, m);
-        free(MST);
-        MST = NULL;
-        goto cleanup;
-    }
-
-    uint64_t rng    = 88172645463325252ULL;
-    size_t   alive  = m;
-    size_t   target = (size_t)FS_TARGET * (size_t)g->n;
-
-    while (*mst_size < g->n - 1 && alive > 0)
-    {
-        double tau = filter_threshold(edges, alive, target, &rng);
-
-#if KB_FASTFIND
-        // SAME ROOT SNAPSHOT AS THE HYBRID: THE TWO SHARE AN IDENTICAL FILTER PASS
-        for (int v = 0; v < g->n; v++)
-        {
-            comp[v] = kb_find(union_find, v);
-        }
-#endif
-        size_t light_count =
-            filter_pass(edges, &alive, light, tau, union_find, KB_FASTFIND ? comp : NULL);
-
-#if FS_FULLSORT
-        // ABLATION: THE LIGHT EDGES SORTED WHOLE, THEN READ IN ORDER (NO LAZINESS)
-        if (light_count > 0)
-        {
-            QUICK_SORT(light, (int)light_count, 0, (int)light_count - 1);
-            for (size_t i = 0; i < light_count && *mst_size < g->n - 1; i++)
-            {
-                if (uf_union(union_find, light[i].u, light[i].v))
-                {
-                    MST[(*mst_size)++] = light[i];
-                }
-            }
-        }
-        target *= 2;
-        continue;
-#endif
-
-        // THE LIGHT EDGES COME OUT BY WEIGHT, SORTED ONLY AS FAR AS THE FOREST NEEDS
-        quick_sort_iter sorting;
-        if (light_count > 0 && QUICK_SORT_ITER_INIT(&sorting, light, (int)light_count, frames))
-        {
-            GraphEdge* min_edge;
-
-            while (*mst_size < g->n - 1 && (min_edge = QUICK_SORT_STEP(&sorting, light)) != NULL)
-            {
-                // A merge happens only if u and v were in different trees: no cycle
-                if (uf_union(union_find, min_edge->u, min_edge->v))
-                {
-                    MST[(*mst_size)++] = *min_edge;
-                }
-            }
-        }
-
-        target *= 2;
-    }
-
-    LOG_DEBUG("filter star Kruskal: %d edges in the spanning forest", *mst_size);
-
-cleanup:
-    if (union_find != NULL)
-        uf_free(union_find);
-    free(comp);
-    free(frames);
-    free(light);
-    return MST;
+    return fkr_run(g, list, mst_size, FS_BASE, "filter star Kruskal");
 }
-
-
-
-/**
-
- * Hybrid of Filter-Kruskal and K-best. The rounds are those of
- * graph_mst_filter_star_kruskal: a global threshold tau from a sample, one
- * filter_pass that drops the internal edges, moves the light ones (w <= tau)
- * to a buffer and compacts the heavy ones in place. The light buffer comes
- * out of the pass still grouped by source, so it is a StarEdgeList itself:
- * K-best reads it (one scan per star, a heap of heads) instead of a global
- * lazy quicksort. Every light edge weighs <= tau < every heavy one, so the
- * rounds consume the edges in Kruskal order. `target` starts at FKB_TARGET * n
- * and doubles every round.
- *
- * The list is reordered in place. NULL on error or directed g.
- * 
- * @author Gianluca Bianchi
- * @version 0.1.17
- */
-GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList list, int* mst_size)
-{
-    GraphEdge* const edges = list.edges;
-    const size_t     m     = list.count;
-
-    if (g == NULL || edges == NULL || mst_size == NULL || g->directed)
-    {
-        LOG_ERROR("Kruskal needs an undirected graph and non NULL arguments");
-        return NULL;
-    }
-
-    // SPARSE GRAPH: ALMOST EVERY EDGE READ JOINS THE FOREST, NONE BECOMES INTERNAL
-    // IN BULK, SO ROUNDS AND STARS ARE PURE OVERHEAD: ONE SORT AND KRUSKAL
-    if (g->n > 0 && 2.0 * (double)m < FKB_SPARSE_DEGREE * (double)g->n)
-    {
-        return graph_mst_kruskal(g, star_as_edge_list(list), mst_size);
-    }
-
-    *mst_size = 0;
-
-    size_t      max_edges  = g->n > 1 ? (size_t)(g->n - 1) : 1;
-    GraphEdge*  MST        = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges);
-    // THE LIGHT PART OF A ROUND IS ABOUT target EDGES: START AT TWICE THE FIRST
-    // target, NEVER ABOVE m, AND LET filter_pass_kbest GROW IT
-    size_t      light_cap  = (size_t)(2.0 * FKB_TARGET * (double)g->n);
-    light_cap              = light_cap < m ? light_cap : m;
-    light_cap              = light_cap > 0 ? light_cap : 1;
-    GraphEdge*  light      = (GraphEdge*)malloc(sizeof(GraphEdge) * light_cap);
-    kbest_head* init       = (kbest_head*)malloc(sizeof(kbest_head) * ((size_t)g->n + 1));
-    int*        union_find = uf_create(g->n);
-    kbest_star* stars      = kb_alloc(g->n);
-    int*        comp       = (int*)malloc(sizeof(int) * ((size_t)g->n + 1));
-
-    if (MST == NULL || light == NULL || init == NULL || union_find == NULL || stars == NULL ||
-        comp == NULL)
-    {
-        LOG_ERROR("filter K-best Kruskal allocation failed (n=%d, m=%zu)", g->n, m);
-        free(MST);
-        MST = NULL;
-        goto cleanup;
-    }
-
-    uint64_t rng    = 88172645463325252ULL;
-    size_t   alive  = m;
-    size_t   target = (size_t)(FKB_TARGET * (double)g->n);
-
-
-    while (*mst_size < g->n - 1 && alive > 0)
-    {
-        double tau = filter_threshold(edges, alive, target, &rng);
-
-        // THE LIGHT EDGES ARE STILL GROUPED BY SOURCE: K-BEST READS THEM AS STARS,
-        // LOADED BY THE FILTER PASS ITSELF
-#if KB_FASTFIND
-        // ROOT SNAPSHOT: NO MERGE HAPPENS DURING THE PASS, SO comp[v] STAYS EXACT
-        // AND THE INTERNAL TEST IS ONE LOAD INSTEAD OF A WALK
-        for (int v = 0; v < g->n; v++)
-        {
-            comp[v] = kb_find(union_find, v);
-        }
-#endif
-        size_t tops =
-            filter_pass_kbest(edges, &alive, &light, &light_cap, tau, union_find,
-                              KB_FASTFIND ? comp : NULL, stars, init);
-
-        if (tops == SIZE_MAX)
-        {
-            LOG_ERROR("filter K-best Kruskal: light buffer cannot grow past %zu edges", light_cap);
-            free(MST);
-            MST = NULL;
-            goto cleanup;
-        }
-
-        if (tops > 0)
-        {
-            kb_heapify(init, tops);
-            if (!kb_drain(stars, init, tops, light, union_find, g->n, MST, mst_size))
-            {
-                free(MST);
-                MST = NULL;
-                goto cleanup;
-            }
-        }
-
-        target *= 2;
-    }
-
-    LOG_DEBUG("filter K-best Kruskal: %d edges in the spanning forest", *mst_size);
-
-cleanup:
-    if (union_find != NULL)
-        uf_free(union_find);
-    free(stars);
-    free(init);
-    free(light);
-    free(comp);
-    return MST;
-}
-
 
 GraphEdge* graph_mst_quick_kruskal(const Graph* g, EdgeList list, int* mst_size)
 {
@@ -1099,6 +1064,7 @@ GraphEdge* graph_mst_quick_kruskal(const Graph* g, EdgeList list, int* mst_size)
         // The edges come out by weight, sorted only as far as the forest needs
         while (*mst_size < g->n - 1 && (min_edge_i = QUICK_SORT_STEP(&sorting, edges)) != NULL)
         {
+            MST_STAT(qk_extracted, 1);
             // A merge happens only if u and v were in different trees: no cycle
             if (uf_union(union_find, min_edge_i->u, min_edge_i->v))
             {
@@ -1163,9 +1129,9 @@ GraphEdge* graph_mst_kruskal(const Graph* g, EdgeList list, int* mst_size)
 /****************************************************************************************** */
 
 /*
- * Prim (Jarnik-Prim) with an indexed d-ary heap and decrease-key, on the
- * adjacency of g: the textbook O(m log n) baseline the Kruskal variants are
- * measured against.
+ * Prim (Jarnik-Prim) with an indexed d-ary heap and decrease-key, on the CSR
+ * of g (a GRAPH_STAR graph, built by the caller outside the timing): the
+ * textbook O(m log n) baseline the Kruskal variants are measured against.
  *
  * The heap holds one entry per vertex on the frontier, keyed by the lightest
  * edge known from the tree to it; key[] and parent[] mirror it outside the
@@ -1193,112 +1159,40 @@ enum
     PRIM_TREE     = 2
 };
 
-/* Working arrays of one Prim run, n entries each */
-typedef struct
-{
-    prim_node* heap;
-    double*    key;
-    int*       parent;
-    uint8_t*   state;
-} prim_state;
-
-static inline __attribute__((always_inline)) void prim_with(const Graph* g, prim_state* p,
-                                                             GraphEdge* MST, int* mst_size,
-                                                             IterOutFn expand, IterNextFn next)
-{
-    for (int root = 0; root < g->n; root++)
-    {
-        if (p->state[root] != PRIM_UNSEEN)
-        {
-            continue;
-        }
-
-        // A VERTEX NOT YET IN THE FOREST STARTS A NEW TREE: A DISCONNECTED g GIVES A FOREST
-        p->key[root]   = 0.0;
-        p->state[root] = PRIM_FRONTIER;
-        dheap_insert(p->heap, ((prim_node){0.0, root}), prim_cmp);
-
-        // THE FRONTIER VERTEX CLOSEST TO THE TREE MOVES IN, WITH THE EDGE THAT BROUGHT IT
-        prim_node top;
-        while (dheap_pop(p->heap, &top, prim_cmp) == DHEAP_OK)
-        {
-            int u       = top.id;
-            p->state[u] = PRIM_TREE;
-
-            // THE ROOT OF A TREE HAS NO EDGE
-            if (p->parent[u] >= 0)
-            {
-                MST[(*mst_size)++] = (GraphEdge){p->parent[u], u, p->key[u]};
-            }
-
-            GraphIter it;
-            expand(g, u, &it);
-
-            int    v;
-            double w;
-            while (next(&it, &v, &w))
-            {
-                uint8_t s = p->state[v];
-
-                // ONLY A LIGHTER EDGE TO A VERTEX OUTSIDE THE TREE MOVES IT
-                if (s == PRIM_TREE || (s == PRIM_FRONTIER && w >= p->key[v]))
-                {
-                    continue;
-                }
-
-                p->key[v]    = w;
-                p->parent[v] = u;
-
-                if (s == PRIM_UNSEEN)
-                {
-                    p->state[v] = PRIM_FRONTIER;
-                    dheap_insert(p->heap, ((prim_node){w, v}), prim_cmp);
-                }
-                else
-                {
-                    dheap_update(p->heap, ((prim_node){w, v}), prim_cmp);
-                }
-            }
-        }
-    }
-}
-
-/* Star instance: the CSR iterators are inline constants, no call per arc */
-static void prim_star(const Graph* g, prim_state* p, GraphEdge* MST, int* mst_size)
-{
-    prim_with(g, p, MST, mst_size, star_iter_out, star_iter_next);
-}
-
 /**
- * Minimum spanning forest of an undirected g by Prim, on its adjacency.
- * Fastest on a GRAPH_STAR graph; any other representation goes through its
- * vtable, one indirect call per arc. Returns a malloc'd array of the forest
- * edges, *mst_size receives its length. NULL on error or directed g.
+ * Minimum spanning forest of an undirected g by Prim, on its CSR. g must be
+ * a GRAPH_STAR graph. Returns a malloc'd array of the forest edges,
+ * *mst_size receives its length. NULL on error, directed g or another
+ * representation.
  *
  * @author Gianluca Bianchi
- * @version 0.1.18
+ * @version 0.2.0
  */
 GraphEdge* graph_mst_prim(const Graph* g, int* mst_size)
 {
-    if (g == NULL || mst_size == NULL || g->directed)
+    if (g == NULL || mst_size == NULL || g->directed || g->repr != GRAPH_STAR)
     {
-        LOG_ERROR("Prim needs an undirected graph and non NULL arguments");
+        LOG_ERROR("Prim needs an undirected GRAPH_STAR graph and non NULL arguments");
         return NULL;
     }
 
     *mst_size = 0;
 
+    // THE CSR: THE NEIGHBOURS OF u ARE to[heads[u] .. heads[u + 1]), WEIGHTS IN w[]
+    const Star*   star  = (const Star*)g->data;
+    const int*    heads = st_heads(star);
+    const int*    to    = st_to(star);
+    const double* w     = st_w(star);
+
     const int  n         = g->n;
     size_t     max_edges = n > 1 ? (size_t)(n - 1) : 1;
     GraphEdge* MST       = (GraphEdge*)malloc(sizeof(GraphEdge) * max_edges);
-    prim_state p         = {
-        .heap   = dheap_create((size_t)n, DHEAP_DEFAULT_D, prim_cmp, prim_node),
-        .key    = (double*)malloc(sizeof(double) * (size_t)n),
-        .parent = (int*)malloc(sizeof(int) * (size_t)n),
-        .state  = (uint8_t*)calloc((size_t)n, sizeof(uint8_t)),
-    };
+    prim_node* heap      = dheap_create((size_t)n, DHEAP_DEFAULT_D, prim_cmp, prim_node);
+    double*    key       = (double*)malloc(sizeof(double) * (size_t)n);
+    int*       parent    = (int*)malloc(sizeof(int) * (size_t)n);
+    uint8_t*   state     = (uint8_t*)calloc((size_t)n, sizeof(uint8_t));
 
-    if (MST == NULL || p.heap == NULL || p.key == NULL || p.parent == NULL || p.state == NULL)
+    if (MST == NULL || heap == NULL || key == NULL || parent == NULL || state == NULL)
     {
         LOG_ERROR("Prim allocation failed (n=%d)", n);
         free(MST);
@@ -1307,25 +1201,93 @@ GraphEdge* graph_mst_prim(const Graph* g, int* mst_size)
     }
 
     // 0xFF BYTES = -1: NO PARENT YET
-    memset(p.parent, 0xFF, sizeof(int) * (size_t)n);
+    memset(parent, 0xFF, sizeof(int) * (size_t)n);
 
-    // DISPATCH: ONCE PER CALL, NEVER PER ARC
-    if (g->repr == GRAPH_STAR)
+    for (int root = 0; root < n; root++)
     {
-        prim_star(g, &p, MST, mst_size);
-    }
-    else
-    {
-        prim_with(g, &p, MST, mst_size, g->ops->iter_out, g->ops->iter_next);
+        if (state[root] != PRIM_UNSEEN)
+        {
+            continue;
+        }
+
+        // A VERTEX NOT YET IN THE FOREST STARTS A NEW TREE: A DISCONNECTED g GIVES A FOREST
+        key[root]   = 0.0;
+        state[root] = PRIM_FRONTIER;
+        dheap_insert(heap, ((prim_node){0.0, root}), prim_cmp);
+
+        // THE FRONTIER VERTEX CLOSEST TO THE TREE MOVES IN, WITH THE EDGE THAT BROUGHT IT
+        prim_node top;
+        while (dheap_pop(heap, &top, prim_cmp) == DHEAP_OK)
+        {
+            int u    = top.id;
+            state[u] = PRIM_TREE;
+
+            // THE ROOT OF A TREE HAS NO EDGE
+            if (parent[u] >= 0)
+            {
+                MST[(*mst_size)++] = (GraphEdge){parent[u], u, key[u]};
+            }
+
+            for (int i = heads[u]; i < heads[u + 1]; i++)
+            {
+                int     v  = to[i];
+                double  wv = w[i];
+                uint8_t s  = state[v];
+
+                // ONLY A LIGHTER EDGE TO A VERTEX OUTSIDE THE TREE MOVES IT
+                if (s == PRIM_TREE || (s == PRIM_FRONTIER && wv >= key[v]))
+                {
+                    continue;
+                }
+
+                key[v]    = wv;
+                parent[v] = u;
+
+                if (s == PRIM_UNSEEN)
+                {
+                    state[v] = PRIM_FRONTIER;
+                    dheap_insert(heap, ((prim_node){wv, v}), prim_cmp);
+                }
+                else
+                {
+                    dheap_update(heap, ((prim_node){wv, v}), prim_cmp);
+                }
+            }
+        }
     }
 
     LOG_DEBUG("Prim: %d edges in the spanning forest", *mst_size);
 
 cleanup:
-    if (p.heap != NULL)
-        dheap_free(p.heap);
-    free(p.state);
-    free(p.parent);
-    free(p.key);
+    if (heap != NULL)
+        dheap_free(heap);
+    free(state);
+    free(parent);
+    free(key);
     return MST;
 }
+
+#ifdef MST_STATS
+MstStats mst_stats;
+
+void mst_stats_reset(void)
+{
+    memset(&mst_stats, 0, sizeof mst_stats);
+}
+
+/* One line, every count also divided by m */
+void mst_stats_print(FILE* out, const char* graph, const char* variant, size_t m)
+{
+    const MstStats* s = &mst_stats;
+    double          d = m ? (double)m : 1.0;
+    fprintf(out,
+            "STATS %s %s m=%zu kb_scan=%.3f kb_refills=%llu kb_refill_reads=%.3f "
+            "kb_refill_finds=%.3f kb_refill_kept=%.3f kb_skipped=%llu kb_pops=%llu "
+            "qk_k=%llu qk_k/m=%.4f fk_split=%.3f fk_filter_tests=%.3f fk_filter_drops=%.3f "
+            "fk_sorted=%.4f\n",
+            graph, variant, m, s->kb_scan / d, s->kb_refills, s->kb_refill_reads / d,
+            s->kb_refill_finds / d, s->kb_refill_kept / d, s->kb_skipped, s->kb_pops,
+            s->qk_extracted, s->qk_extracted / d, s->fk_split_reads / d, s->fk_filter_tests / d,
+            s->fk_filter_drops / d, s->fk_sorted / d);
+}
+#endif

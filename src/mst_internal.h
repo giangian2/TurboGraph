@@ -9,28 +9,27 @@
 #include <stdint.h>
 
 /*
- * Private to the library: what mst.c shares with mst_parallel.c, the
- * parallel hybrid reusing the K-best and Filter-Kruskal pieces.
+ * Private to the library: the K-best pieces of mst.c.
  */
-
-/*
- * Starting size of the light part of a hybrid round, in multiples of n
- * (Filter-Kruskal uses 2): doubled at every round
- */
-#ifndef FKB_TARGET
-#define FKB_TARGET 2
-#endif
 
 #define KB_FORCE_INLINE static inline __attribute__((always_inline))
+
+/* Operation counters (include/Mst.h): nothing at all without -DMST_STATS */
+#ifdef MST_STATS
+#include "../include/Mst.h"
+#define MST_STAT(field, amount) (mst_stats.field += (unsigned long long)(amount))
+#else
+#define MST_STAT(field, amount) ((void)0)
+#endif
 
 #ifndef KB_K
 #define KB_K 3 /* buffer slots per star: the star stays 64 bytes up to KB_K = 10 */
 #endif
 
-/* K-best finds through kb_find (no bounds check, path halving); the
- * sequential hybrid filters with a root snapshot comp[] per round */
-#ifndef KB_FASTFIND
-#define KB_FASTFIND 1
+/* The filter of a large Filter-Kruskal segment reads a root snapshot comp[]
+ * instead of calling find */
+#ifndef FS_SNAPSHOT
+#define FS_SNAPSHOT 1
 #endif
 
 /* (w, v) comparison without short circuit: no data dependent jumps */
@@ -73,9 +72,6 @@ typedef struct
     int    u; /* the star it belongs to */
 } kbest_head;
 
-// WEIGHTS SAMPLED TO PICK THE THRESHOLD OF A ROUND
-#define FILTER_SAMPLE 1024
-
 /* A sampled weight: Sorting.h works on any record with a double field w */
 typedef struct
 {
@@ -98,10 +94,9 @@ kbest_star* kb_alloc(int n);
 void        kb_heapify(kbest_head* heap, size_t size);
 bool        kb_drain(kbest_star* stars, kbest_head* heap, size_t size, GraphEdge* edges,
                      int* union_find, int n, GraphEdge* MST, int* mst_size);
-double      threshold_of_sample(sampled_weight* sample, size_t samples, size_t alive, size_t target);
 
 
-/* ---- per edge: forced inline in mst.c and in mst_parallel.c ------------------------------ */
+/* ---- per edge: forced inline in mst.c --------------------------------------------------- */
 
 /* (w, v) order of the edges of one star. Equal weights are broken by the far
  * end v, so no two edges of a star compare equal and the last edge extracted
@@ -113,31 +108,6 @@ KB_FORCE_INLINE bool kb_lighter(double w1, int v1, double w2, int v2)
     return (w1 < w2) | ((w1 == w2) & (v1 < v2));
 #else
     return w1 < w2 || (w1 == w2 && v1 < v2);
-#endif
-}
-
-/*
- * Root of u for the hot loops of K-best: the union-find pointer is parent[]
- * itself, every index is a vertex of the graph, so no bounds check. Path
- * halving: every node visited is hooked to its grandparent, one pass.
- */
-KB_FORCE_INLINE int kb_find(int* parent, int u)
-{
-#if KB_FASTFIND
-    while (parent[u] != UF_NULL_VALUE)
-    {
-        const int up = parent[u];
-        const int gp = parent[up];
-        if (gp == UF_NULL_VALUE)
-        {
-            return up;
-        }
-        parent[u] = gp;
-        u         = gp;
-    }
-    return u;
-#else
-    return uf_find(parent, u);
 #endif
 }
 
@@ -212,103 +182,5 @@ KB_FORCE_INLINE kbest_star* kb_open(kbest_star* stars, int u, size_t start, size
     return star;
 }
 
-/*
- * filter_pass for the hybrid, with the first K-best scan of every star
- * folded in: each light edge is offered to the buffer of its star while it
- * is copied to light[], so kb_load does not read the light edges again.
- * When the source changes, the star just closed is stored and its head goes
- * to heads[]. Same drops and same compaction as filter_pass.
- *
- * comp, when not NULL, holds the root of every vertex taken at the start of
- * the round, so the union-find is only read.
- *
- * The light buffer grows on demand: the light part of a round is a few
- * percent of m, so *light starts small (*light_cap edges) and doubles when a
- * round fills it. The stars record positions, not pointers, so a move is
- * harmless.
- *
- * *alive becomes the number of edges kept; returns the number of stars with
- * light edges (their heads are in heads[0 ..)), SIZE_MAX when the buffer
- * cannot grow (the list is then half filtered: the caller gives up).
- */
-KB_FORCE_INLINE size_t filter_pass_kbest_with(GraphEdge* edges, size_t* alive, GraphEdge** light,
-                                              size_t* light_cap, double tau, int* union_find,
-                                              const int* comp, kbest_star* stars,
-                                              kbest_head* heads)
-{
-    GraphEdge*   buffer_out  = *light;
-    size_t       kept        = 0;
-    size_t       light_count = 0;
-    size_t       star_start  = 0; // first light edge of the current star
-    size_t       count       = 0;
-    int          current_u   = -1;
-    int          root_u      = -1;
-    kbest_buffer buffer;
-
-    buffer.len = 0;
-    for (size_t i = 0; i < *alive; i++)
-    {
-        GraphEdge edge = edges[i];
-
-        // A NEW STAR STARTS: CLOSE THE PREVIOUS ONE, find(u) ONCE FOR ALL ITS EDGES
-        if (edge.u != current_u)
-        {
-            if (buffer.len > 0)
-            {
-                kbest_star* star =
-                    kb_open(stars, current_u, star_start, light_count - star_start);
-                kb_store(star, &buffer);
-                heads[count++] = (kbest_head){.w = buffer.w[0], .u = current_u};
-            }
-
-            current_u  = edge.u;
-            root_u     = comp ? comp[edge.u] : kb_find(union_find, edge.u);
-            star_start = light_count;
-            buffer.len = 0;
-        }
-
-        // INTERNAL EDGE: u AND v ARE IN THE SAME TREE ALREADY
-        if ((comp ? comp[edge.v] : kb_find(union_find, edge.v)) == root_u)
-        {
-            continue;
-        }
-
-        if (edge.w <= tau)
-        {
-            // POSITION INSIDE THE STAR, AS kb_scan_first WOULD GIVE IT
-            // FULL BUFFER: RARE, SO THE BRANCH IS PREDICTED
-            if (light_count == *light_cap)
-            {
-                size_t     cap   = 2 * *light_cap;
-                GraphEdge* grown = (GraphEdge*)realloc(buffer_out, sizeof(GraphEdge) * cap);
-                if (grown == NULL)
-                {
-                    return SIZE_MAX;
-                }
-                *light     = buffer_out = grown;
-                *light_cap = cap;
-            }
-
-            kb_buffer_offer(&buffer, (int)(light_count - star_start), edge.w, edge.v);
-            buffer_out[light_count++] = edge;
-        }
-        else
-        {
-            // COMPACT: kept <= i, SO NOTHING UNREAD IS OVERWRITTEN
-            edges[kept++] = edge;
-        }
-    }
-
-    // THE LAST STAR HAS NO SUCCESSOR TO CLOSE IT
-    if (buffer.len > 0)
-    {
-        kbest_star* star = kb_open(stars, current_u, star_start, light_count - star_start);
-        kb_store(star, &buffer);
-        heads[count++] = (kbest_head){.w = buffer.w[0], .u = current_u};
-    }
-
-    *alive = kept;
-    return count;
-}
 
 #endif /* GRAPH_MST_INTERNAL_H */

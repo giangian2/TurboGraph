@@ -109,32 +109,38 @@ static inline UF_TYPE uf__root(uf_header_t* uf_header, UF_TYPE u)
     return u;
 }
 
+/*
+ * Root of u, with path halving: one pass, every node visited is hooked to its
+ * grandparent. With union by rank it keeps the O(alpha(n)) amortized bound
+ * of full path compression (Tarjan, van Leeuwen 1984) without a second walk
+ * of the path. When the grandparent is already the root it returns without
+ * writing: the common case, the trees stay flat. The bounds check is
+ * compiled only with -DDEBUG: it costs a branch on every call.
+ */
 static inline UF_TYPE uf__find(uf_header_t* uf_header, UF_TYPE u)
 {
+#ifdef DEBUG
     if ((size_t)u >= uf_header->count)
     {
         printf("Union find index out of range!");
         return UF_NULL_VALUE;
     }
+#endif
 
     UF_TYPE* parent = uf__parent(uf_header);
-    UF_TYPE  root   = uf__root(uf_header, u);
 
-    // Fast path: u is the root or already hooked to it, nothing to compress
-    if (u == root || parent[u] == root)
+    while (parent[u] != UF_NULL_VALUE)
     {
-        return root;
+        const UF_TYPE up = parent[u];
+        const UF_TYPE gp = parent[up];
+        if (gp == UF_NULL_VALUE)
+        {
+            return up;
+        }
+        parent[u] = gp;
+        u         = gp;
     }
-
-    // Path compression: second pass hooks every node on the path directly to the root
-    while (u != root)
-    {
-        UF_TYPE next = parent[u];
-        parent[u]    = root;
-        u            = next;
-    }
-
-    return root;
+    return u;
 }
 
 static inline bool uf__union(uf_header_t* uf_header, UF_TYPE u, UF_TYPE v)
