@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Cache simulation of Filter-Kruskal and K-best (callgrind), with and without
+# the simulated hardware prefetcher (--simulate-hwpref), on mst_suite cases.
+# Run from the project root:
+#
+#   tools/cachesim.sh                                   the cases of the paper
+#   OUT=results/my-run tools/cachesim.sh jsbm/dense-40k
+#
+# Writes OUT/callgrind/<case>-<variant>-pref<yes|no>.out and appends the
+# totals to OUT/callgrind.csv. Slow: callgrind with cache simulation runs
+# ~50-100x slower than native; the jobs run 3 at a time on cores 0, 1, 3.
+set -euo pipefail
+
+OUT=${OUT:-results/$(hostname -s)-$(date +%Y%m%d)}
+mkdir -p "$OUT/callgrind"
+make --no-print-directory OPT=-O2 bin/mst_suite >/dev/null
+
+[[ $# -eq 0 ]] && set -- jsbm/dense-40k real/twitter-ego powerlaw/mid
+
+job() { # case variant function prefetch core
+    local tag
+    tag="$(echo "$1" | tr / _)-$2-pref$4"
+    taskset -c "$5" valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes \
+        --simulate-hwpref="$4" --toggle-collect="$3" \
+        --callgrind-out-file="$OUT/callgrind/$tag.out" bin/mst_suite "$1" 1 "$2" \
+        >"$OUT/callgrind/$tag.log" 2>&1
+}
+
+for c in "$@"; do
+    job "$c" filter graph_mst_filter_star_kruskal no 0 &
+    job "$c" kbest graph_mst_kbest_star_kruskal no 1 &
+    job "$c" filter graph_mst_filter_star_kruskal yes 3 &
+    wait
+    job "$c" kbest graph_mst_kbest_star_kruskal yes 0
+done
+
+# totals of every profile, one row each
+python3 -I - "$OUT" <<'PY'
+import glob, os, sys
+out = sys.argv[1]
+rows = []
+for f in sorted(glob.glob(os.path.join(out, "callgrind", "*.out"))):
+    ev = tot = None
+    for line in open(f):
+        if line.startswith("events:"):
+            ev = line.split()[1:]
+        elif line.startswith(("totals:", "summary:")):
+            tot = line.split()[1:]
+    if ev and tot:
+        case, variant, pref = os.path.basename(f)[:-4].rsplit("-", 2)
+        rows.append([case.replace("_", "/", 1), variant, pref[4:]] + tot)
+with open(os.path.join(out, "callgrind.csv"), "w") as w:
+    w.write(",".join(["graph", "variant", "hwpref"] + ev) + "\n")
+    for r in rows:
+        w.write(",".join(r) + "\n")
+print(f"{len(rows)} profiles -> {out}/callgrind.csv")
+PY

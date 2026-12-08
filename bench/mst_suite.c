@@ -23,11 +23,20 @@
  *              for the (w, v) threshold of K-best.
  *   edge       tiny correctness cases: disconnected, isolated vertices,
  *              all weights equal, a single vertex.
+ *   lollipop   a random graph with a path of n/2 vertices attached
+ *              (Osipov, Sanders, Singler 2009): the forest needs heavy edges.
+ *   badprim    weights falling with the lower endpoint: one decrease-key
+ *              per edge for Prim, nothing to filter for Filter-Kruskal
+ *              (Moret, Shapiro 1994).
  *   jsbm       block model with Jaccard weights (bench/jaccard.h): blocks of
  *              100, light edges inside communities, heavy bridges. The
  *              profile of the real social graphs, at any size.
  *   real       DOT and binary files of res/ and res/mst/
  *              (tools/fetch_mst_graphs.sh), skipped when missing.
+ *
+ * MST_CSV=<file> appends every run to a CSV (bench/record.h); when prim runs,
+ * the CSR build it is given for free is timed once as the pseudo variant
+ * "prim-csr".
  *
  * The edge list is restored outside the timer. Multi-edges may appear in the
  * random families: they do not change the forest weight.
@@ -36,8 +45,8 @@
 #include "../include/Graph.h"
 #include "../include/Importer.h"
 #include "../include/Mst.h"
-#include "../include/MstParallel.h"
 #include "jaccard.h"
+#include "record.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -283,6 +292,201 @@ static Graph* gen_ties(int n, double deg, int max_w)
     return build(n, &b);
 }
 
+/* Lollipop (Osipov, Sanders, Singler 2009): a G(n/2, m) random graph with
+ * random weights and a path of n/2 vertices hung from one of its vertices.
+ * The forest needs every path edge, about half of them among the heavier
+ * edges, so stopping early never pays */
+static Graph* gen_lollipop(int n, double deg)
+{
+    Edges  b    = {0};
+    int    half = n / 2;
+    size_t m    = (size_t)(half * deg / 2);
+    for (size_t i = 0; i < m; i++)
+    {
+        int u = rnd_int(half), v;
+        do
+            v = rnd_int(half);
+        while (v == u);
+        push(&b, u, v, rnd_unit());
+    }
+    push(&b, rnd_int(half), half, rnd_unit());
+    for (int u = half; u < n - 1; u++)
+        push(&b, u, u + 1, rnd_unit());
+    return build(n, &b);
+}
+
+/* Bad for Jarnik-Prim and filtering (Moret, Shapiro 1994, as used by
+ * Osipov, Sanders, Singler): random edges plus the path 0-1-...-n-1, weight
+ * decreasing in the lower endpoint, w(u, v) = (n - u) n + (v - u). Prim from
+ * vertex 0 takes the vertices in order and every new vertex lowers the key
+ * of all its larger neighbours: one decrease-key per edge. In Kruskal order
+ * the lower endpoint of a heavy edge is never in a tree yet, so the filter
+ * drops nothing. Weights are distinct integers, exact in a double */
+static Graph* gen_bad_prim(int n, double deg)
+{
+    Edges  b = {0};
+    size_t m = (size_t)(n * deg / 2);
+    for (int u = 0; u < n - 1; u++)
+        push(&b, u, u + 1, (double)(n - u) * n + 1);
+    for (size_t i = 0; i < m; i++)
+    {
+        int u = rnd_int(n), v;
+        do
+            v = rnd_int(n);
+        while (v == u);
+        if (u > v)
+        {
+            int t = u;
+            u     = v;
+            v     = t;
+        }
+        if (v != u + 1)
+            push(&b, u, v, (double)(n - u) * n + (v - u));
+    }
+    return build(n, &b);
+}
+
+/* Weights local to a vertex: w(u, v) = base(owner) + eps * noise, with
+ * u < v (u is the source of the star holding the edge). The owner is u in
+ * modes 0 and 1, v in mode 2; base is random per vertex in modes 0 and 2,
+ * falling with the vertex id in mode 1 (the order of badprim, without its
+ * path). Mode 3: w = max(base(u), base(v)) + eps * noise, base random,
+ * the model of HDBSCAN's mutual reachability. eps = 0: every edge of a vertex weighs the same; large eps: the
+ * weights are random */
+static Graph* gen_local(int n, double deg, double eps, int mode)
+{
+    Edges   b    = {0};
+    size_t  m    = (size_t)(n * deg / 2);
+    double* base = malloc(sizeof(double) * (size_t)n);
+    for (int u = 0; u < n; u++)
+        base[u] = mode == 1 ? (double)(n - u) / n : rnd_unit();
+    for (size_t i = 0; i < m; i++)
+    {
+        int u = rnd_int(n), v;
+        do
+            v = rnd_int(n);
+        while (v == u);
+        if (u > v)
+        {
+            int t = u;
+            u     = v;
+            v     = t;
+        }
+        double c = mode == 3 ? (base[u] > base[v] ? base[u] : base[v]) : base[mode == 2 ? v : u];
+        push(&b, u, v, c + eps * rnd_unit());
+    }
+    free(base);
+    return build(n, &b);
+}
+
+/* The graph HDBSCAN builds its tree on: n points in the unit square, in
+ * 20 Gaussian blobs of spreads from 0.002 to 0.05 plus 20% uniform noise;
+ * the k nearest neighbours of every point (a grid finds them), symmetrised;
+ * weight = mutual reachability, max(core(u), core(v), d(u, v)), with
+ * core(u) the distance to the minpts-th neighbour of u */
+static Graph* gen_hdbscan(int n, int k, int minpts)
+{
+    const int blobs = 20;
+    double    cx[20], cy[20], sd[20];
+    for (int c = 0; c < blobs; c++)
+    {
+        cx[c] = 0.1 + 0.8 * rnd_unit();
+        cy[c] = 0.1 + 0.8 * rnd_unit();
+        sd[c] = 0.002 * pow(25.0, rnd_unit()); // 0.002 .. 0.05, log-uniform
+    }
+    double *x = malloc(sizeof(double) * (size_t)n), *y = malloc(sizeof(double) * (size_t)n);
+    for (int i = 0; i < n; i++)
+    {
+        if (rnd_unit() < 0.2)
+        {
+            x[i] = rnd_unit();
+            y[i] = rnd_unit();
+            continue;
+        }
+        int    c = rnd_int(blobs);
+        double r = sqrt(-2.0 * log(1.0 - rnd_unit())), a = 2.0 * 3.14159265358979323846 * rnd_unit();
+        x[i]     = fmin(1.0, fmax(0.0, cx[c] + sd[c] * r * cos(a)));
+        y[i]     = fmin(1.0, fmax(0.0, cy[c] + sd[c] * r * sin(a)));
+    }
+
+    // GRID OF ~4 POINTS PER CELL
+    int  cells = (int)sqrt(n / 4.0);
+    if (cells < 1)
+        cells = 1;
+    int *head = malloc(sizeof(int) * (size_t)cells * cells), *next = malloc(sizeof(int) * (size_t)n);
+    for (int c = 0; c < cells * cells; c++)
+        head[c] = -1;
+    for (int i = 0; i < n; i++)
+    {
+        int gx = (int)(x[i] * cells), gy = (int)(y[i] * cells);
+        gx = gx >= cells ? cells - 1 : gx, gy = gy >= cells ? cells - 1 : gy;
+        next[i]               = head[gy * cells + gx];
+        head[gy * cells + gx] = i;
+    }
+
+    // k NEAREST NEIGHBOURS: RINGS OF CELLS UNTIL THE RING IS FARTHER THAN THE k-th
+    int*    nb = malloc(sizeof(int) * (size_t)n * k);
+    double* nd = malloc(sizeof(double) * (size_t)n * k);
+    for (int i = 0; i < n; i++)
+    {
+        int*    bi = nb + (size_t)i * k;
+        double* di = nd + (size_t)i * k;
+        int     found = 0;
+        int     gx = (int)(x[i] * cells), gy = (int)(y[i] * cells);
+        gx = gx >= cells ? cells - 1 : gx, gy = gy >= cells ? cells - 1 : gy;
+        for (int ring = 0; ring <= cells; ring++)
+        {
+            if (found == k && (ring - 1) / (double)cells > di[k - 1])
+                break;
+            for (int dy = -ring; dy <= ring; dy++)
+                for (int dx = -ring; dx <= ring; dx++)
+                {
+                    if (abs(dx) != ring && abs(dy) != ring)
+                        continue;
+                    int qx = gx + dx, qy = gy + dy;
+                    if (qx < 0 || qy < 0 || qx >= cells || qy >= cells)
+                        continue;
+                    for (int j = head[qy * cells + qx]; j >= 0; j = next[j])
+                    {
+                        if (j == i)
+                            continue;
+                        double d = hypot(x[i] - x[j], y[i] - y[j]);
+                        if (found == k && d >= di[k - 1])
+                            continue;
+                        int at = found < k ? found++ : k - 1;
+                        while (at > 0 && di[at - 1] > d)
+                        {
+                            di[at] = di[at - 1];
+                            bi[at] = bi[at - 1];
+                            at--;
+                        }
+                        di[at] = d;
+                        bi[at] = j;
+                    }
+                }
+        }
+    }
+
+    Edges b = {0};
+    for (int i = 0; i < n; i++)
+        for (int t = 0; t < k; t++)
+        {
+            int j = nb[(size_t)i * k + t];
+            // AN EDGE IN BOTH LISTS IS PUSHED ONCE, BY ITS SMALLER END
+            bool mutual = false;
+            for (int s2 = 0; s2 < k && !mutual; s2++)
+                mutual = nb[(size_t)j * k + s2] == i;
+            if (mutual && j < i)
+                continue;
+            double d  = nd[(size_t)i * k + t];
+            double ci = nd[(size_t)i * k + minpts - 1], cj = nd[(size_t)j * k + minpts - 1];
+            double w  = fmax(d, fmax(ci, cj));
+            push(&b, i, j, w > 0 ? w : 1e-12);
+        }
+    free(x), free(y), free(head), free(next), free(nb), free(nd);
+    return build(n, &b);
+}
+
 /* Two cliques of 6 with no edge between them, plus 3 isolated vertices */
 static Graph* gen_disconnected(void)
 {
@@ -334,12 +538,6 @@ static GraphEdge* run_prim(const Graph* g, StarEdgeList l, int* s)
     return graph_mst_prim(g, s);
 }
 
-/* Borůvka on one thread: a sequential rival like the others */
-static GraphEdge* run_boruvka(const Graph* g, StarEdgeList l, int* s)
-{
-    return graph_mst_boruvka_parallel(g, l, s, 1);
-}
-
 static const struct
 {
     const char* name;
@@ -350,9 +548,7 @@ static const struct
     {"q-star", graph_mst_quick_star_kruskal},
     {"filter", graph_mst_filter_star_kruskal},
     {"kbest", graph_mst_kbest_star_kruskal},
-    {"hybrid", graph_mst_filter_kbest_kruskal},
     {"prim", run_prim},
-    {"boruvka", run_boruvka},
 };
 enum
 {
@@ -406,6 +602,26 @@ static Graph* mk_ties(const void* p)
 {
     const Params* q = p;
     return gen_ties(q->n, q->a, q->k);
+}
+static Graph* mk_lollipop(const void* p)
+{
+    const Params* q = p;
+    return gen_lollipop(q->n, q->a);
+}
+static Graph* mk_bad_prim(const void* p)
+{
+    const Params* q = p;
+    return gen_bad_prim(q->n, q->a);
+}
+static Graph* mk_local(const void* p)
+{
+    const Params* q = p;
+    return gen_local(q->n, q->a, q->b, q->k);
+}
+static Graph* mk_hdbscan(const void* p)
+{
+    const Params* q = p;
+    return gen_hdbscan(q->n, q->k, (int)q->a);
 }
 static Graph* mk_dot(const void* p)
 {
@@ -464,6 +680,12 @@ static const Case CASES[] = {
     {"geometric/sparse", "n 200k, deg 12, w = distance", mk_geometric, P(.n = 200000, .a = 12)},
     {"geometric/dense", "n 10k, deg 200, w = distance", mk_geometric, P(.n = 10000, .a = 200)},
 
+    // the instances of Osipov, Sanders, Singler (2009), n = 2^16
+    {"lollipop/sparse", "G(2^15) deg 16 + path of 2^15", mk_lollipop, P(.n = 65536, .a = 16)},
+    {"lollipop/dense", "G(2^15) deg 256 + path of 2^15", mk_lollipop, P(.n = 65536, .a = 256)},
+    {"badprim/sparse", "n 2^16, deg 16, w falls with min(u, v)", mk_bad_prim, P(.n = 65536, .a = 16)},
+    {"badprim/dense", "n 2^16, deg 128, w falls with min(u, v)", mk_bad_prim, P(.n = 65536, .a = 128)},
+
     {"ties/dense", "n 2k, deg 500, w in 1..100", mk_ties, P(.n = 2000, .a = 500, .k = 100)},
     {"ties/sparse", "n 100k, deg 20, w in 1..100", mk_ties, P(.n = 100000, .a = 20, .k = 100)},
 
@@ -472,6 +694,80 @@ static const Case CASES[] = {
     {"jsbm/400k", "n 400k, same profile", mk_jsbm, P(.n = 400000, .k = 100, .a = 30, .b = 3)},
     {"jsbm/dense-4k", "n 4k, blocks 250, in 200 out 10", mk_jsbm, P(.n = 4000, .k = 250, .a = 200, .b = 10)},
     {"jsbm/dense-40k", "n 40k, same profile", mk_jsbm, P(.n = 40000, .k = 250, .a = 200, .b = 10)},
+
+    /* Sweeps over the average degree. Run
+     * only when asked by name ("sweep/"), never by the whole suite */
+    {"sweep/uniform-10k-d16", "n 10k, deg 16", mk_uniform, P(.n = 10000, .a = 16)},
+    {"sweep/uniform-10k-d24", "n 10k, deg 24", mk_uniform, P(.n = 10000, .a = 24)},
+    {"sweep/uniform-10k-d32", "n 10k, deg 32", mk_uniform, P(.n = 10000, .a = 32)},
+    {"sweep/uniform-10k-d48", "n 10k, deg 48", mk_uniform, P(.n = 10000, .a = 48)},
+    {"sweep/uniform-10k-d64", "n 10k, deg 64", mk_uniform, P(.n = 10000, .a = 64)},
+    {"sweep/uniform-10k-d128", "n 10k, deg 128", mk_uniform, P(.n = 10000, .a = 128)},
+    {"sweep/uniform-10k-d256", "n 10k, deg 256", mk_uniform, P(.n = 10000, .a = 256)},
+    {"sweep/uniform-10k-d512", "n 10k, deg 512", mk_uniform, P(.n = 10000, .a = 512)},
+    {"sweep/uniform-10k-d1024", "n 10k, deg 1024", mk_uniform, P(.n = 10000, .a = 1024)},
+    {"sweep/uniform-100k-d16", "n 100k, deg 16", mk_uniform, P(.n = 100000, .a = 16)},
+    {"sweep/uniform-100k-d24", "n 100k, deg 24", mk_uniform, P(.n = 100000, .a = 24)},
+    {"sweep/uniform-100k-d32", "n 100k, deg 32", mk_uniform, P(.n = 100000, .a = 32)},
+    {"sweep/uniform-100k-d48", "n 100k, deg 48", mk_uniform, P(.n = 100000, .a = 48)},
+    {"sweep/uniform-100k-d64", "n 100k, deg 64", mk_uniform, P(.n = 100000, .a = 64)},
+    {"sweep/uniform-100k-d128", "n 100k, deg 128", mk_uniform, P(.n = 100000, .a = 128)},
+    {"sweep/uniform-100k-d256", "n 100k, deg 256", mk_uniform, P(.n = 100000, .a = 256)},
+    {"sweep/powerlaw-100k-d16", "n 100k, deg 16, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 16, .b = 2.3)},
+    {"sweep/powerlaw-100k-d24", "n 100k, deg 24, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 24, .b = 2.3)},
+    {"sweep/powerlaw-100k-d32", "n 100k, deg 32, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 32, .b = 2.3)},
+    {"sweep/powerlaw-100k-d48", "n 100k, deg 48, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 48, .b = 2.3)},
+    {"sweep/powerlaw-100k-d64", "n 100k, deg 64, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 64, .b = 2.3)},
+    {"sweep/powerlaw-100k-d128", "n 100k, deg 128, gamma 2.3", mk_powerlaw, P(.n = 100000, .a = 128, .b = 2.3)},
+    {"sweep/badprim-64k-d16", "n 2^16, deg 16", mk_bad_prim, P(.n = 65536, .a = 16)},
+    {"sweep/badprim-64k-d24", "n 2^16, deg 24", mk_bad_prim, P(.n = 65536, .a = 24)},
+    {"sweep/badprim-64k-d32", "n 2^16, deg 32", mk_bad_prim, P(.n = 65536, .a = 32)},
+    {"sweep/badprim-64k-d48", "n 2^16, deg 48", mk_bad_prim, P(.n = 65536, .a = 48)},
+    {"sweep/badprim-64k-d64", "n 2^16, deg 64", mk_bad_prim, P(.n = 65536, .a = 64)},
+    {"sweep/badprim-64k-d128", "n 2^16, deg 128", mk_bad_prim, P(.n = 65536, .a = 128)},
+    {"sweep/badprim-64k-d256", "n 2^16, deg 256", mk_bad_prim, P(.n = 65536, .a = 256)},
+    {"sweep/jsbm-40k-d16", "n 40k, blocks 250, in 16 out 1", mk_jsbm, P(.n = 40000, .k = 250, .a = 16, .b = 1)},
+    {"sweep/jsbm-40k-d32", "n 40k, blocks 250, in 32 out 1", mk_jsbm, P(.n = 40000, .k = 250, .a = 32, .b = 1)},
+    {"sweep/jsbm-40k-d64", "n 40k, blocks 250, in 64 out 3", mk_jsbm, P(.n = 40000, .k = 250, .a = 64, .b = 3)},
+    {"sweep/jsbm-40k-d128", "n 40k, blocks 250, in 128 out 6", mk_jsbm, P(.n = 40000, .k = 250, .a = 128, .b = 6)},
+
+    {"sweep/local-src-random-e0", "n 64k, deg 64, owner src-random, eps 0", mk_local, P(.n = 65536, .a = 64, .b = 0, .k = 0)},
+    {"sweep/local-src-random-e1e-4", "n 64k, deg 64, owner src-random, eps 1e-4", mk_local, P(.n = 65536, .a = 64, .b = 0.0001, .k = 0)},
+    {"sweep/local-src-random-e1e-3", "n 64k, deg 64, owner src-random, eps 1e-3", mk_local, P(.n = 65536, .a = 64, .b = 0.001, .k = 0)},
+    {"sweep/local-src-random-e1e-2", "n 64k, deg 64, owner src-random, eps 1e-2", mk_local, P(.n = 65536, .a = 64, .b = 0.01, .k = 0)},
+    {"sweep/local-src-random-e1e-1", "n 64k, deg 64, owner src-random, eps 1e-1", mk_local, P(.n = 65536, .a = 64, .b = 0.1, .k = 0)},
+    {"sweep/local-src-random-e1", "n 64k, deg 64, owner src-random, eps 1", mk_local, P(.n = 65536, .a = 64, .b = 1, .k = 0)},
+    {"sweep/local-src-random-e10", "n 64k, deg 64, owner src-random, eps 10", mk_local, P(.n = 65536, .a = 64, .b = 10, .k = 0)},
+    {"sweep/local-src-ordered-e0", "n 64k, deg 64, owner src-ordered, eps 0", mk_local, P(.n = 65536, .a = 64, .b = 0, .k = 1)},
+    {"sweep/local-src-ordered-e1e-4", "n 64k, deg 64, owner src-ordered, eps 1e-4", mk_local, P(.n = 65536, .a = 64, .b = 0.0001, .k = 1)},
+    {"sweep/local-src-ordered-e1e-3", "n 64k, deg 64, owner src-ordered, eps 1e-3", mk_local, P(.n = 65536, .a = 64, .b = 0.001, .k = 1)},
+    {"sweep/local-src-ordered-e1e-2", "n 64k, deg 64, owner src-ordered, eps 1e-2", mk_local, P(.n = 65536, .a = 64, .b = 0.01, .k = 1)},
+    {"sweep/local-src-ordered-e1e-1", "n 64k, deg 64, owner src-ordered, eps 1e-1", mk_local, P(.n = 65536, .a = 64, .b = 0.1, .k = 1)},
+    {"sweep/local-src-ordered-e1", "n 64k, deg 64, owner src-ordered, eps 1", mk_local, P(.n = 65536, .a = 64, .b = 1, .k = 1)},
+    {"sweep/local-src-ordered-e10", "n 64k, deg 64, owner src-ordered, eps 10", mk_local, P(.n = 65536, .a = 64, .b = 10, .k = 1)},
+    {"sweep/local-far-random-e0", "n 64k, deg 64, owner far-random, eps 0", mk_local, P(.n = 65536, .a = 64, .b = 0, .k = 2)},
+    {"sweep/local-far-random-e1e-4", "n 64k, deg 64, owner far-random, eps 1e-4", mk_local, P(.n = 65536, .a = 64, .b = 0.0001, .k = 2)},
+    {"sweep/local-far-random-e1e-3", "n 64k, deg 64, owner far-random, eps 1e-3", mk_local, P(.n = 65536, .a = 64, .b = 0.001, .k = 2)},
+    {"sweep/local-far-random-e1e-2", "n 64k, deg 64, owner far-random, eps 1e-2", mk_local, P(.n = 65536, .a = 64, .b = 0.01, .k = 2)},
+    {"sweep/local-far-random-e1e-1", "n 64k, deg 64, owner far-random, eps 1e-1", mk_local, P(.n = 65536, .a = 64, .b = 0.1, .k = 2)},
+    {"sweep/local-far-random-e1", "n 64k, deg 64, owner far-random, eps 1", mk_local, P(.n = 65536, .a = 64, .b = 1, .k = 2)},
+    {"sweep/local-far-random-e10", "n 64k, deg 64, owner far-random, eps 10", mk_local, P(.n = 65536, .a = 64, .b = 10, .k = 2)},
+
+    {"sweep/local-max-random-e0", "n 64k, deg 64, w = max(c(u), c(v)), eps 0", mk_local, P(.n = 65536, .a = 64, .b = 0, .k = 3)},
+    {"sweep/local-max-random-e1e-4", "n 64k, deg 64, w = max(c(u), c(v)), eps 1e-4", mk_local, P(.n = 65536, .a = 64, .b = 0.0001, .k = 3)},
+    {"sweep/local-max-random-e1e-3", "n 64k, deg 64, w = max(c(u), c(v)), eps 1e-3", mk_local, P(.n = 65536, .a = 64, .b = 0.001, .k = 3)},
+    {"sweep/local-max-random-e1e-2", "n 64k, deg 64, w = max(c(u), c(v)), eps 1e-2", mk_local, P(.n = 65536, .a = 64, .b = 0.01, .k = 3)},
+    {"sweep/local-max-random-e1e-1", "n 64k, deg 64, w = max(c(u), c(v)), eps 1e-1", mk_local, P(.n = 65536, .a = 64, .b = 0.1, .k = 3)},
+    {"sweep/local-max-random-e1", "n 64k, deg 64, w = max(c(u), c(v)), eps 1", mk_local, P(.n = 65536, .a = 64, .b = 1, .k = 3)},
+    {"sweep/local-max-random-e10", "n 64k, deg 64, w = max(c(u), c(v)), eps 10", mk_local, P(.n = 65536, .a = 64, .b = 10, .k = 3)},
+
+    {"sweep/hdbscan-100k-k16", "2D blobs + noise, 16-NN, minpts 10", mk_hdbscan, P(.n = 100000, .k = 16, .a = 10)},
+    {"sweep/hdbscan-100k-k32", "2D blobs + noise, 32-NN, minpts 10", mk_hdbscan, P(.n = 100000, .k = 32, .a = 10)},
+    {"sweep/hdbscan-1m-k16", "2D blobs + noise, 16-NN, minpts 10", mk_hdbscan, P(.n = 1000000, .k = 16, .a = 10)},
+    {"sweep/hdbscan-100k-k10m10", "2D blobs + noise, 10-NN, minpts 10", mk_hdbscan, P(.n = 100000, .k = 10, .a = 10)},
+    {"sweep/hdbscan-100k-k32m32", "2D blobs + noise, 32-NN, minpts 32", mk_hdbscan, P(.n = 100000, .k = 32, .a = 32)},
+    {"sweep/hdbscan-1m-k10m10", "2D blobs + noise, 10-NN, minpts 10", mk_hdbscan, P(.n = 1000000, .k = 10, .a = 10)},
+    {"sweep/hdbscan-1m-k32m32", "2D blobs + noise, 32-NN, minpts 32", mk_hdbscan, P(.n = 1000000, .k = 32, .a = 32)},
 
     {"real/email-eu", "e-mail, departments", mk_dot, "res/mst/email-eu.dot"},
     {"real/facebook", "ego networks, communities", mk_dot, "res/mst/facebook.dot"},
@@ -510,7 +806,7 @@ static bool file_exists(const char* path)
 }
 
 /* Runs every variant on one case; returns the number of mismatches */
-/* Variants to run, as in bench/mst_big.c ("kbest,hybrid"); NULL: all. The
+/* Variants to run, as in bench/mst_big.c ("filter,kbest"); NULL: all. The
  * full-sort reference always runs, the others are checked against it. */
 static const char* only_variants;
 
@@ -543,8 +839,20 @@ static int run_case(const Case* c, int runs)
     printf("%-22s %-34s n %8d  m %9zu  deg %6.1f |", c->name, c->what, g->n, m,
            g->n ? 2.0 * (double)m / g->n : 0.0);
 
+    StarShape shape = star_shape(star.edges, m, g->n);
+    if (!only_variants || strstr(only_variants, "prim"))
+    {
+        double t0  = now_ms();
+        Graph* csr = graph_from_edges(g->n, false, star.edges, m, GRAPH_STAR);
+        record_run("suite", c->name, "prim-csr", 0, now_ms() - t0, csr != NULL, g->n, m, &shape);
+        if (csr)
+            graph_free(csr);
+    }
+
     int    ref_size = -1, bad = 0;
-    double ref_w    = 0, best[N_VARIANTS];
+    double ref_w    = 0, best[N_VARIANTS], times[64];
+    if (runs > 64)
+        runs = 64;
 
     for (int v = 0; v < N_VARIANTS; v++)
     {
@@ -561,9 +869,17 @@ static int run_case(const Case* c, int runs)
             free(mst);
             if (m)
                 memcpy(work, star.edges, bytes);
+#ifdef MST_STATS
+            mst_stats_reset();
+#endif
             double t0 = now_ms();
             mst       = VARIANTS[v].fn(g, (StarEdgeList){m ? work : NULL, m}, &size);
             double dt = now_ms() - t0;
+#ifdef MST_STATS
+            if (r == 0)
+                mst_stats_print(stderr, c->name, VARIANTS[v].name, m);
+#endif
+            times[r]  = dt;
             if (dt < best[v])
                 best[v] = dt;
         }
@@ -579,6 +895,8 @@ static int run_case(const Case* c, int runs)
         bool ok = s == ref_size && fabs(w - ref_w) <= 1e-9 * fabs(ref_w);
         bad += !ok;
         printf(" %9.2f%s", best[v], ok ? " " : "!");
+        for (int r = 0; r < runs; r++)
+            record_run("suite", c->name, VARIANTS[v].name, r, times[r], ok, g->n, m, &shape);
     }
 
     // the fastest variant, the full-sort reference excluded
@@ -611,7 +929,8 @@ int main(int argc, char** argv)
 
     int bad = 0;
     for (int i = 0; i < N_CASES; i++)
-        if (strstr(CASES[i].name, filter))
+        if (strstr(CASES[i].name, filter) &&
+            (strncmp(CASES[i].name, "sweep/", 6) != 0 || strstr(filter, "sweep") != NULL))
             bad += run_case(&CASES[i], runs);
 
     printf("\n%s\n", bad ? "MISMATCHES FOUND" : "all forests agree with the reference");
