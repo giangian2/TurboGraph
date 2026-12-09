@@ -111,10 +111,10 @@ $k\approx\frac12n\ln n$ Kruskal stops long before it would reach those edges:
 \qk{} leaves them, unsorted, in the right halves of its first partitions.
 Dropping an edge is worth something only if the algorithm would otherwise
 sort it, that is, only when $k$ is a large share of $m$. That is family 2,
-where \kbest{} beats \qk{} by up to $5.8\times$.
+where \kbest{} is faster than \qk{} by up to $5.8\times$.
 
 \paragraph{Against \fk{} on family 2: locality.} Here the counts are close
-(\cref{tab:ops}), and the previous subsections explain who wins: \fk{} reads
+(\cref{tab:ops}), and the previous subsections explain the difference in time: \fk{} reads
 and writes more, but in sequential sweeps the prefetcher serves, while every
 extraction of \kbest{} jumps to an unpredictable star, and every refill
 rereads from DRAM a star last touched long ago. The size of the gap follows
@@ -134,4 +134,4 @@ comparisons and writes, is cheap. The work it adds, jumps between stars and
 rereads of stars, is the expensive kind on a modern core, because a stream
 prefetcher makes sequential traffic almost free and leaves random traffic at
 DRAM latency. \fk{} is built entirely out of sequential traffic, and that is
-why it wins.
+why it is faster.

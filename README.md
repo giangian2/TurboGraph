@@ -6,9 +6,9 @@ every star, only its **K lightest edges** in an insertion-sorted buffer?
 
 On paper the answer is yes on dense graphs and on graphs with hubs. In
 practice the per-star variant does about as much work as Filter-Kruskal but
-loses to it on memory locality: Filter-Kruskal streams through contiguous
-arrays, while K-best jumps between stars in heap order and defeats the
-hardware prefetcher. The paper is in [`docs/paper/`](docs/paper/).
+is slower because of memory locality: Filter-Kruskal streams through contiguous
+arrays, while K-best jumps between stars in heap order which the
+hardware prefetcher cannot follow. The paper is in [`docs/paper/`](docs/paper/).
 
 ## Algorithms
 

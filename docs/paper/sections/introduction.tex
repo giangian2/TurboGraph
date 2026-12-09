@@ -34,25 +34,26 @@ order the $i$-th edge enters the buffer with probability $\approx K/i$. A
 global heap holds the head of every star. A star is scanned again only when
 its buffer is exhausted, and the rescan also drops the edges that have become
 internal since the last scan, at the cost of one \find{} each, without sorting
-them. A first, rough count of operations suggested that this should beat
-\qk{} on dense graphs and \fk{} on graphs with \emph{hubs}, whose long stars
+them. A first, rough count of operations suggested that this should be faster than
+\qk{} on dense graphs and than \fk{} on graphs with \emph{hubs}, whose long stars
 become internal in bulk.
 
 \paragraph{Outcome.} A complete count, line by line of the algorithm,
-corrects the rough one. \kbest{} should beat \qk{} only where \qk{} must sort
+corrects the rough one. \kbest{} can be faster than \qk{} only where \qk{} must sort
 most of the edges, which with Jaccard weights is every graph we measure: there
-it wins on every large graph, by up to $3.5\times$. Where \qk{} stops early
-(uniform random weights) it executes 2.8 times fewer instructions and wins.
+it is faster on every large graph, by up to $3.5\times$. Where \qk{} stops early
+(uniform random weights), \qk{} executes 2.8 times fewer instructions and is
+faster.
 Against \fk{} the complete count predicts at best a tie, even on hubs with
 linked neighbourhoods, because \fk{} drops the same internal edges with its
-filter. The ties go to \fk{}: \kbest{} is slower on 28 of 31 graphs, with a
+filter. Where the counts tie, \fk{} is faster in practice: \kbest{} is slower on 28 of 31 graphs, with a
 median gap of $1.67\times$ that grows with the size of the graph, and
 $1.6$--$1.9\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a
 sequence of scans and partitions of contiguous arrays, which the hardware
 stream prefetcher serves at bandwidth. \kbest{} jumps to a different star at
 every heap extraction, at an address that depends on the comparison just made,
-and reads a star from DRAM again on every rescan. It wins only on dense
-uniform graphs without hubs.
+and reads a star from DRAM again on every rescan. It is faster only on
+dense uniform graphs without hubs.
 
 \paragraph{Contributions.}
 \begin{itemize}

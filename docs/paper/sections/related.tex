@@ -91,8 +91,8 @@ $O(m\,\alpha(m,n))$, by Chazelle~\cite{chazelle2000mst}.
 
 \paragraph{Caches and priority queues.} The cost of a heap on real hardware is
 dominated by cache misses, not by comparisons. LaMarca and
-Ladner~\cite{lamarca1996heaps} showed that aligned $d$-ary heaps beat binary
-heaps for this reason. Sanders~\cite{sanders2000sequence} designed sequence
+Ladner~\cite{lamarca1996heaps} showed that aligned $d$-ary heaps are faster than
+binary heaps for this reason. Sanders~\cite{sanders2000sequence} designed sequence
 heaps around the external-memory model~\cite{aggarwal1988io}, in which a scan of
 $N$ items costs $N/B$ transfers while a random access costs a whole transfer.
 Since Kruskal's extractions are monotone, a radix

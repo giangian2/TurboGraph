@@ -4,29 +4,29 @@
 We tried to improve \qk{} and \fk{} by working per star: one read-only scan
 and an insertion sort keep the $K$ lightest edges of every star, a heap merges
 the stars, and lazy rescans drop in bulk the edges that have become internal.
-A rough count of operations suggested that the idea should win on dense
-graphs and on graphs with hubs.
+A rough count of operations suggested that the idea should be faster than
+\qk{} on dense graphs and than \fk{} on graphs with hubs.
 
-Half of the prediction holds. \kbest{} beats \qk{} on every large graph, by up
+Half of the prediction holds. \kbest{} is faster than \qk{} on every large graph, by up
 to $3.5\times$: with Jaccard weights Kruskal reads almost every edge, and
 \qk{} has to sort them, while \kbest{} drops the internal ones in bulk. The
-complete count of \cref{sec:analysis} also says where it should not win, and
-it does not: with uniform random weights \qk{} stops after about $\frac12
+complete count of \cref{sec:analysis} also says where it should not be faster,
+and it is not: with uniform random weights \qk{} stops after about $\frac12
 n\ln n$ edges, the internal edges are never reached, and the \find{} that
 \kbest{} pays to drop them is wasted. The other half fails. Against a
 faithful implementation of \fk{}, \kbest{} is slower on 28 of 31 graphs, and
-it is hubs that make it worse, not better. It wins only on very dense graphs
-without hubs. Here too the complete count is right: it predicts a tie at
+it is hubs that make it worse, not better. It is faster only on very dense
+graphs without hubs. Here too the complete count is right: it predicts a tie at
 best, even on hubs whose neighbourhoods are linked, because \fk{} drops the
-same internal edges with its filter, and on real hardware the ties go to the
-algorithm that streams.
+same internal edges with its filter, and where the counts tie, the algorithm that
+streams is faster on real hardware.
 
 A cache simulation finds two causes. The first is where the work goes in
 memory, not how much of it there is. \fk{} spends its work on sequential
 passes over contiguous arrays, which the hardware prefetcher hides. \kbest{}
 moves from star to star in the order of the heap, to addresses no prefetcher
 can predict. It misses the cache less often than \fk{}, and without a
-prefetcher it would win on a dense block model, but its misses cannot be hidden.
+prefetcher it would be faster on a dense block model, but its misses cannot be hidden.
 The second cause is algorithmic: when the neighbours of a hub are not linked
 among themselves, its long star never becomes internal in bulk, and the
 refills reread it again and again, up to ten times the whole edge list on a
