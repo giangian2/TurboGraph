@@ -227,10 +227,12 @@ reads $59.2\,m$, and \kbest{} takes 50\,s where \fk{} takes 2.3\,s. The
 Chung--Lu graph is the same case: the neighbours of its hubs are mostly
 low-degree vertices that are not linked, and the refills read $10.2\,m$.
 
-\paragraph{Vertex numbering.} The quadratic cost requires the edges of the
-hub to sit in the star of the hub, that is, the hub must have a smaller id
-than its neighbours. If it has a larger one, each edge sits in the star of a
-neighbour, a star of size about one, and the cost disappears. The cost of
+\paragraph{Vertex numbering.} The quadratic cost of family~3 requires the
+edges of the hub to sit in the star of the hub, that is, the hub must have a
+smaller id than its neighbours. If it has a larger one, each of its edges sits
+in the star of a neighbour $x$, a star of at most $\deg(x)$ edges, and the
+quadratic term disappears, but so does the bulk discard of a linked
+neighbourhood (family~2). The cost of
 \kbest{} depends on the numbering of the vertices; \fk{} and \qk{} do not.
 
 \subsection{The baselines on the same families}
