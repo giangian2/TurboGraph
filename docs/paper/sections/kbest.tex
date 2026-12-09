@@ -29,7 +29,7 @@ inserted from the right, shifting heavier entries one slot: search and shift
 are the same loop, and with $K\le16$ the slots fit in one cache line. The scan
 never writes to the star.
 
-\begin{algorithm}[t]
+\begin{algorithm}[tbp]
 \caption{\kbest{}: the driver. $b_u$ is the buffer of $S(u)$, $\mathit{nx}_u$
 its read index, $\mathit{rd}_u$ the number of valid slots, $t_u=(w_t,v_t)$
 its threshold and $d_u$ the current size of the star.}
@@ -56,7 +56,7 @@ its threshold and $d_u$ the current size of the star.}
 \end{algorithmic}
 \end{algorithm}
 
-\begin{algorithm}[t]
+\begin{algorithm}[tbp]
 \caption{Scan of $S(u)$. Without \emph{filter} (the first scan) it only
 selects the $K$ lightest edges. With \emph{filter} (a refill) it also drops
 the edges at or below the threshold and the internal ones, and compacts the
@@ -91,7 +91,7 @@ others at the start of the star.}
 \end{algorithmic}
 \end{algorithm}
 
-\begin{algorithm}[t]
+\begin{algorithm}[tbp]
 \caption{Skip of the internal edges left in the buffer of $S(u)$.}
 \label{alg:skip}
 \begin{algorithmic}[1]
