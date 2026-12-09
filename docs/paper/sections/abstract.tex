@@ -1,37 +1,30 @@
 \begin{abstract}
 Two practical refinements of Kruskal's algorithm avoid sorting the whole edge
-list. \qk{}~\cite{navarro2010sorting} sorts incrementally and stops as soon as
-the forest is complete. \fk{}~\cite{osipov2009filter} additionally discards
-edges whose endpoints already share a tree, before they are sorted. Both treat
-the edge list as one flat sequence. We try to improve on them by working
-\emph{per star}: the edges are grouped by source vertex, and for every star we
-keep only its $K$ lightest edges, found with one read-only scan and an
-insertion sort into a buffer of $K\le 16$ slots. A global heap of star heads
-produces the edges in Kruskal order, and a star is scanned again only when its
-buffer runs out. The rescan also drops, in bulk, the edges that have become
-internal in the meantime. In terms of operation counts the idea should beat
-both baselines on dense graphs, where Kruskal reads only $O(\log n)$ edges of
-each star, and on graphs with hubs, whose long stars become internal in bulk.
-We implement the idea (\kbest{}) in C and compare it with Kruskal, \qk{},
-\fk{} and Prim on 31 synthetic and real graphs and on 10 graphs of up to 151M
-edges. A complete operation count, checked against counters, predicts that
-\kbest{} beats \qk{} only where \qk{} must sort most of the edges, and ties
-with \fk{} at best. \kbest{} beats \qk{} on every large graph, by up to
-$3.5\times$, but loses to it under uniform random weights, where \qk{} stops
-after 1\% of the edges.
-Against a faithful \fk{} it loses on 28 of 31 graphs (median $1.67\times$),
-and hubs make it worse, not better. The gap grows with the size of the graph,
-and a cache simulation shows two causes. The first is the memory access
-pattern. \kbest{} misses the cache less often than \fk{}, and without a
-hardware prefetcher it would be 25\% faster on a dense block model; the
-prefetcher removes 69--77\% of the misses of \fk{} but only 37--51\% of those
-of \kbest{}. \fk{} streams
-through contiguous arrays, which the hardware prefetcher follows. \kbest{}
-moves from star to star in heap order, to addresses the prefetcher cannot
-predict, and reads every star from DRAM again when it rescans it. The second
-cause is the hubs whose neighbours are not linked among themselves: their long
-stars never become internal in bulk, and the refills reread them, up to ten
-times the whole edge list. When the neighbours are linked the refills are
-linear, as predicted, and \kbest{} is still $1.6$--$1.9\times$ slower than
-\fk{}.
+list: \qk{}~\cite{navarro2010sorting} sorts incrementally and stops once the
+forest is complete, and \fk{}~\cite{osipov2009filter} also discards, before
+sorting, the edges whose endpoints already share a tree. We study a per-star
+alternative, \kbest{}: for every vertex it keeps the $K\le 16$ lightest edges
+of its star in a small buffer, merges the stars through a heap, and rescans a
+star only when its buffer runs out, dropping in bulk the edges that have
+become internal. A first operation count suggested that \kbest{} would be
+faster than \qk{} on dense graphs, where Kruskal reads only $O(\log n)$ edges
+of each star under random weights, and faster than \fk{} as well on dense
+graphs with large hubs, whose long stars become internal in bulk and are
+discarded in one sequential pass, while \fk{} partitions and filters their
+edges repeatedly. A complete count, checked against instrumented counters,
+revises this expectation: a rescan still pays one \find{} per discarded edge,
+as the filter of \fk{} does, so \kbest{} can at best match \fk{}, and it can
+gain over \qk{} only where \qk{} sorts most of the edges. We compare
+\kbest{} with Kruskal, \qk{}, \fk{} and Prim on 31 synthetic and real graphs
+and on ten graphs of up to 151M edges. \kbest{} is faster than \qk{} on all
+ten large graphs, by up to $3.5\times$, but slower on 18 of the 31, including
+every graph with uniform weights, where \qk{} may stop after 1\% of the edges.
+It is slower than \fk{} on 28 of the 31 (median $1.67\times$), and hubs widen
+the gap. A cache simulation identifies two causes. Without prefetching,
+\kbest{} incurs fewer last-level misses than \fk{}, but the prefetcher hides
+54--77\% of the misses of \fk{}, which streams through contiguous arrays, and
+only 37--56\% of those of \kbest{}, which jumps between stars in heap order.
+Moreover, the stars of hubs whose neighbours are not adjacent never become
+internal in bulk, so refills reread up to ten times the edge list, and 59
+times under uniform weights.
 \end{abstract}
