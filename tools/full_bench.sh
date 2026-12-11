@@ -18,13 +18,19 @@
 #                K-best at K 3 and K 8, Prim, qKruskal
 #   engineering  K-best with one optimization off at a time: radix heap
 #                (-DKB_RADIX=0: the 4-ary heap), prefetch
+#   hubs         mst_big on the hub family (tools/gen_mst_hubs.sh):
+#                filter, K-best, qKruskal, Prim
+#   ops          operation counters (-DMST_STATS, one untimed run) on the
+#                graphs of the operation-count table: OUT/ops_suite.txt and
+#                OUT/ops_hubs.txt instead of a CSV
 #
 # Environment:
 #   RUNS   timed runs per variant (default 7; the notebook takes the median)
 #   CORE   core(s) for taskset (default 2)
 #   OUT    output directory (default results/<host>-<yyyymmdd-hhmm>)
 #
-# Inputs: tools/fetch_mst_graphs.sh (and `big`), tools/gen_mst_grid.sh.
+# Inputs: tools/fetch_mst_graphs.sh (and `big`), tools/gen_mst_grid.sh,
+# tools/gen_mst_hubs.sh.
 # Missing graphs are skipped by the benches, so a partial set still runs.
 set -euo pipefail
 
@@ -140,7 +146,33 @@ exp_engineering() {
     run engineering mst_suite "${ENGINEERING_BUILDS[@]}" -- jsbm/dense-40k real/facebook real/twitter-ego
 }
 
-ALL=(robust big grid density engineering)
+HUB_GRAPHS=(hubs/d50k-g1 hubs/d50k-g10 hubs/d50k-g10-link hubs/d50k-g1000
+    hubs/d50k-g1000-link hubs/d50k-g1-unif)
+
+exp_hubs() {
+    run hubs mst_big "base|filter,kbest,quick,prim|" -- "${HUB_GRAPHS[@]}"
+}
+
+# The counters go to stderr, one STATS line per (graph, variant).
+OPS_SUITE=(uniform/complete uniform/dense uniform/mid sbm/dense jsbm/dense-4k
+    jsbm/dense-40k jsbm/40k real/facebook real/gplus-ego real/twitter-ego powerlaw/mid)
+exp_ops() {
+    build mst_suite stats -DMST_STATS >/dev/null
+    build mst_big stats -DMST_STATS >/dev/null
+    local g
+    for g in "${OPS_SUITE[@]}"; do
+        echo "[ops] $g" >&2
+        bin/mst_suite_stats "$g" 1 kruskal,quick,filter,kbest 2>&1 >/dev/null |
+            grep '^STATS' >>"$OUT/ops_suite.txt"
+    done
+    for g in "${HUB_GRAPHS[@]}"; do
+        echo "[ops] $g" >&2
+        bin/mst_big_stats "$g\$" 1 quick,filter,kbest 2>&1 >/dev/null |
+            grep '^STATS' >>"$OUT/ops_hubs.txt"
+    done
+}
+
+ALL=(robust big grid density engineering hubs ops)
 [[ $# -eq 0 ]] && {
     sed -n '2,/^set -e/p' "$0" | sed '$d; s/^# \{0,1\}//'
     exit 1
