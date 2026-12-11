@@ -11,13 +11,13 @@ than \qk{} on dense graphs, where Kruskal reads only $O(\log n)$ edges per
 star, and than \fk{} on graphs with large hubs, whose long stars become
 internal in bulk. A complete count, checked against instrumented counters,
 revises this: a rescan pays one \find{} per discarded edge, as the filter of
-\fk{} does, so on hubs \kbest{} can at best match \fk{}. It can gain over
-\fk{} only on homogeneous graphs with random weights, and over \qk{} only
-where \qk{} sorts most of the edges. On 31 synthetic and real graphs and ten
+\fk{} does, so on hubs \kbest{} can at best match \fk{}. It predicts an
+advantage over \fk{} only on homogeneous graphs with random weights, and over
+\qk{} only where \qk{} sorts most of the edges. On 31 synthetic and real graphs and ten
 graphs of up to 151M edges, \kbest{} is faster than \qk{} on all ten large
-graphs, by up to $3.5\times$, but slower on 18 of the 31, including every
-graph with uniform weights. It is slower than \fk{} on 28 of the 31 (median
-$1.67\times$), faster only on three dense graphs with random weights. A cache
+graphs, by up to $4.8\times$, but slower on 13 of the 31, the sparse and
+power-law ones among them. It is slower than \fk{} on 27 of the 31 (median
+$1.61\times$), faster only on dense graphs without hubs. A cache
 simulation explains the gap: the hardware prefetcher hides the sequential
 passes of \fk{} but not the jumps of \kbest{} between stars, and the refills
 of hubs whose neighbours are not adjacent reread the edge list up to 59 times.

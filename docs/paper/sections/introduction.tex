@@ -41,20 +41,20 @@ become internal in bulk.
 \paragraph{Outcome.} A complete count, line by line of the algorithm,
 corrects the rough one. \kbest{} can be faster than \qk{} only where \qk{} must sort
 most of the edges, which with Jaccard weights is every graph we measure: there
-it is faster on every large graph, by up to $3.5\times$. Where \qk{} stops early
-(uniform random weights), \qk{} executes 2.8 times fewer instructions and is
-faster.
+it is faster on every large graph, by up to $4.8\times$. Where \qk{} stops early
+(uniform random weights) the count predicts a tie: \qk{} executes 2.8 times
+fewer instructions, and which of the two is faster depends on the machine.
 Against \fk{} the complete count leaves a possible advantage only on
 homogeneous graphs with random weights, and predicts at best a tie on hubs,
 even with linked neighbourhoods, because \fk{} drops the same internal edges with its
-filter. Where the counts tie, \fk{} is faster in practice: \kbest{} is slower on 28 of 31 graphs, with a
-median gap of $1.67\times$ that grows with the size of the graph, and
-$1.6$--$1.9\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a
+filter. Where the counts tie, \fk{} is faster in practice: \kbest{} is slower on 27 of 31 graphs, with a
+median gap of $1.61\times$ that grows with the size of the graph, and
+$1.7$--$1.8\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a
 sequence of scans and partitions of contiguous arrays, which the hardware
 stream prefetcher serves at bandwidth. \kbest{} jumps to a different star at
 every heap extraction, at an address that depends on the comparison just made,
 and reads a star from DRAM again on every rescan. It is faster only on
-dense uniform graphs without hubs.
+dense graphs without hubs.
 
 \paragraph{Contributions.}
 \begin{itemize}

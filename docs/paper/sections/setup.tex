@@ -36,14 +36,17 @@ distance between the two neighbourhoods~\cite{jaccard1912}: light inside a
 community and $1$ on a bridge with nothing in common. This is the weight
 profile of weighted social graphs.
 
-\paragraph{Machine.} \todo{final runs on a dedicated machine.} The numbers
-below were taken on an Intel Core i5-7200U (2 cores, 32\,KiB L1d and 256\,KiB
-L2 per core, 3\,MiB L3, 16\,GiB of RAM) under WSL2, with \texttt{taskset} on one
-core, reporting the median of 3 runs. Two identical runs on this machine differ
-by up to 15--20\%, so we treat ratios below $1.15\times$ as ties. Cache
-behaviour is measured with Cachegrind's simulated
-hierarchy~\cite{nethercote2007valgrind}, because hardware counters are not
-available under WSL2.
+\paragraph{Machine.} The times were taken on an AMD EPYC 9124 (Zen~4,
+16 cores, 32\,KiB L1d and 1\,MiB L2 per core, 16\,MiB of L3 shared by the four
+cores of each CCD, DDR5), in a container on a shared host, under Linux 6.8
+with \texttt{gcc} 13.3. Every process is pinned with \texttt{taskset} to the
+least loaded physical core of the host, and every number is the median of 9
+runs. Over the suite the slowest of the 9 runs is within 7\% of the fastest
+for the median graph, and within 25\% at the 90th percentile, on graphs that
+take a few milliseconds; we treat ratios within 10\% of 1 as ties. The
+container gives no access to the hardware performance counters, so cache
+behaviour is simulated with Callgrind~\cite{nethercote2007valgrind}, with the
+geometry of this core given explicitly (\cref{sec:locality}).
 
 \paragraph{Reproducing.} \texttt{tools/fetch\_mst\_graphs.sh} downloads and
 converts the real graphs, and \texttt{tools/gen\_mst\_grid.sh} generates the

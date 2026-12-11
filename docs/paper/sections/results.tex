@@ -1,7 +1,7 @@
 \section{Results}
 \label{sec:results}
 
-All numbers are medians of 3 runs, from \texttt{results/laptop-20261207}
+All numbers are medians of 9 runs, from \texttt{results/epyc9124-20261211}
 (\cref{sec:setup}). The notebook \texttt{docs/paper/analysis.ipynb} shows every
 graph and every variant, with the spread of the runs. Every forest agrees with
 the full-sort Kruskal.
@@ -10,10 +10,10 @@ the full-sort Kruskal.
 
 \Cref{tab:robust} divides, on each of the 31 graphs of the suite, the time of
 every variant by the best time on that graph. \fk{} is the most robust choice:
-it is the fastest on 16 graphs and never more than $3.5\times$ from the best.
-\kbest{} is never the fastest. Its geometric mean ($2.13\times$) is close to
-that of \qk{} ($2.07\times$), far from \fk{} ($1.18\times$). Prim, which gets
-its CSR for free, is the fastest on 8 graphs, all dense.
+it is the fastest on 17 graphs and never more than $3.3\times$ from the best.
+\kbest{} is never the fastest. Its geometric mean ($1.91\times$) is lower than
+that of \qk{} ($2.48\times$) and far from that of \fk{} ($1.18\times$). Prim,
+which gets its CSR for free, is the fastest on 12 graphs, all dense.
 
 \begin{table}[t]
 \centering
@@ -25,30 +25,35 @@ graphs of the suite (the tiny correctness cases excluded).}
 
 \subsection{\kbest{} against \qk{}}
 
-\Cref{sec:prediction} expects \kbest{} to be faster than \qk{} where \qk{} has to sort
-most of the list (family 2), and gives it no advantage where \qk{} stops early
-(family 1). Both halves hold. On the 10 large graphs, all with Jaccard weights
-and $k\approx m$, \kbest{} is faster than \qk{} on all 10, by
-$1.2$--$3.5\times$ (\cref{tab:big}). In the suite it is faster by $3.75\times$ on
-gplus-ego (395 against 1483\,ms), $2.7\times$ on jsbm dense-40k, and
-$5.8\times$ on the block model with light in-block edges, where \qk{} extracts
-98\% of the edges. With uniform weights the order reverses: \qk{} stops after
-0.4--9\% of the edges and is $1.12\times$ faster on $K_{2000}$, $1.44\times$
-on the dense $G(n,m)$, $1.62\times$ at degree 100, and $3.7\times$ on the
-block model whose weights do not depend on the blocks. \kbest{} is also slower on
-sparse graphs, where stars hold two or three edges and the heap costs more
-than the scan saves: $2\times$ slower on the BayArea road network and
-$1.7\times$ on Amazon.
+\Cref{sec:prediction} expects \kbest{} to be faster than \qk{} where \qk{} has
+to sort most of the list (family 2), and a tie where \qk{} stops early
+(family 1). On the 10 large graphs, all with Jaccard weights and $k\approx m$,
+\kbest{} is faster than \qk{} on all 10, by $1.5$--$4.8\times$
+(\cref{tab:big}). In the suite it is faster by $4.9\times$ on gplus-ego,
+$3.4\times$ on jsbm dense-40k, and $8.5\times$ on the block model with light
+in-block edges, where \qk{} extracts 98\% of the edges. With uniform weights
+\qk{} stops after 0.4--9\% of the edges, and the two are within 5\% on the
+dense $G(n,m)$ and at degree 100. \kbest{} is $1.65\times$ faster on
+$K_{2000}$, and $3.3\times$ slower on the block model whose weights do not
+depend on the blocks, where \qk{} stops after 2\% of the edges. On the laptop
+of an earlier run (Intel i5-7200U) \qk{} was faster on all four, by
+$1.1$--$3.7\times$: on family 1 the tie of the count is broken by the machine,
+not by the algorithm (\cref{sec:ties}). \kbest{} is slower on sparse graphs,
+where stars hold two or three edges and the heap costs more than the scan
+saves: $1.6\times$ on the BayArea road network and $1.5\times$ on Amazon. In
+total it is slower than \qk{} on 13 of the 31 graphs: the sparse ones, the
+power-law ones (family 3), and the block model above.
 
 \subsection{\kbest{} against \fk{}}
 
-The operation count predicts a tie on families 1 and 2 and a higher cost for \kbest{} on
-family 3. Where the counts tie, \fk{} is faster on real hardware. \kbest{} is slower than \fk{} on 28
-of the 31 graphs of the suite (median ratio $1.67$) and on 9 of the 10 large
-graphs (median $1.67$, \cref{tab:big}). It is faster only on uniform graphs of
-degree 500--2000 (up to $1.55\times$ on $K_{2000}$), ties on the 300k block
-model of degree 269 without hubs ($0.98$), and ties on the two block models
-of \cref{tab:ops} whose bridges are heavy ($1.02$ and $1.06$).
+The operation count leaves \kbest{} a possible advantage on family 1, a tie
+on family 2 and a higher cost on family 3. \kbest{} is slower than \fk{} on 27
+of the 31 graphs of the suite (median ratio $1.61$) and on 9 of the 10 large
+graphs (median $1.64$, \cref{tab:big}). It is faster on three graphs with random
+weights of degree 500--2000, by up to $2.2\times$ on $K_{2000}$, and on the block
+model with light in-block edges ($0.91$); it ties on the two block models of
+\cref{tab:ops} whose bridges are heavy ($1.02$ and $1.03$) and on the 300k
+block model of degree 269 without hubs ($0.93$).
 
 \begin{table}[t]
 \centering
@@ -61,18 +66,20 @@ the 1\% largest stars, a measure of the hubs. Sorted by it.}
 
 The hubs make it \emph{worse}, not better. \Cref{fig:grid} isolates the two
 factors on the DC-SBM grid, which varies the degree and the hub strength one at
-a time. Without hubs the ratio falls as the degree grows, from $1.2$ at degree
-96 to $0.93$ at degree 302. With hubs it stays at $1.8$--$2.2$ at every
+a time. Without hubs the ratio falls as the degree grows, from $1.17$ at degree
+96 to $0.94$ at degree 302, and on five denser graphs without hubs, of degree
+240--1300, \kbest{} is faster than \fk{} on all five ($0.65$--$0.98$), although
+Prim is faster still. With hubs the ratio stays at $1.7$--$2.0$ at every
 degree, and the size of the hub stars does not help. Taking $K=8$ instead of 3
-does not help either: it is slightly slower almost everywhere. The large graphs agree: the two synthetic graphs with hubs are
-$1.9$--$2.1\times$ slower, their twins without hubs $0.98$--$1.36\times$.
-The only real graph with hubs that comes close is indochina ($1.06$), whose
-hubs link pages of the same site: exactly the clustered neighbourhoods of
-\cref{sec:analysis}.
+does not help either: it is slightly slower almost everywhere. The large graphs
+agree: the two synthetic graphs with hubs are $1.8\times$ slower, their twins
+without hubs $0.93$--$1.22\times$. The real graph with hubs that comes closest
+is indochina ($1.14$), whose hubs link pages of the same site: exactly the
+clustered neighbourhoods of \cref{sec:analysis}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{laptop-20261207/fig/grid.pdf}
+\includegraphics[width=\linewidth]{epyc9124-20261211/fig/grid.pdf}
 \caption{DC-SBM grid: \kbest{} time over \fk{} time, against the average
 degree (left) and the mean size of the 1\% largest stars (right). Blue: no
 hubs; red: power-law hubs.}
@@ -87,10 +94,10 @@ controls it directly, at $30$--$35$M edges (\cref{tab:hubs}). With Jaccard
 weights the refills behave as family 2 predicts: $1.3$--$1.4\,m$ reads when
 the neighbourhood of each hub is one piece, or several pieces chained by light
 edges, and $2.3\,m$ with 1000 unchained pieces. The bulk drop works. Yet
-\kbest{} is $1.6$--$1.9\times$ slower than \fk{} on all five graphs, and ties
-with \qk{} ($0.93$--$1.04$), although \qk{} sorts 96--100\% of the edges.
+\kbest{} is $1.7$--$1.9\times$ slower than \fk{} on all five graphs, and only
+4--11\% faster than \qk{}, although \qk{} sorts 96--100\% of the edges.
 With the same structure and uniform weights the hubs fall into family 3:
-$59\,m$ refill reads, as computed in \cref{sec:families}, and $21\times$ the
+$59\,m$ refill reads, as computed in \cref{sec:families}, and $16\times$ the
 time of \fk{}.
 
 \begin{table}[t]
@@ -98,7 +105,7 @@ time of \fk{}.
 \caption{Hub family (\texttt{tools/gen\_mst\_hubs.sh}): 3M vertices, 50 hubs
 of degree 50k whose neighbourhood is $\gamma$ groups (g$\gamma$), chained by
 light edges or not (link), Jaccard weights except the last row (uniform).
-Median time in ms of 3 runs, and edges read by the refills of \kbest{}.}
+Median time in ms of 9 runs, and edges read by the refills of \kbest{}.}
 \label{tab:hubs}
 \small
 \resizebox{\linewidth}{!}{\input{sections/tab_hubs}}
@@ -107,7 +114,7 @@ Median time in ms of 3 runs, and edges read by the refills of \kbest{}.}
 \subsection{Is it the size of the graph?}
 
 On the jsbm family, with the same profile at three sizes, the ratio grows with
-$n$: $1.30$ at 4k vertices, $1.52$ at 40k, $1.71$ at 400k. The algorithm does
+$n$: $1.27$ at 4k vertices, $1.32$ at 40k, $1.61$ at 400k. The algorithm does
 not change with $n$, while the share of the working set that fits in cache
 does. This is the first hint that the gap is a matter of memory, not of
 operations.
@@ -115,9 +122,10 @@ operations.
 \subsection{Engineering}
 
 \Cref{tab:engineering} disables one optimization of \kbest{} at a time. The
-radix heap is worth 6--52\% over the 4-ary heap, and the software prefetch of
-the next star 7--50\%. Both are largest on the 60k-vertex graphs of the grid,
-with or without hubs. Both are attempts to hide the latency of jumping from star to star, and neither closes
+radix heap is worth 19--56\% over the 4-ary heap, and the software prefetch
+of the next star 3--52\%. The radix heap matters most on twitter-ego, the
+prefetch on the 60k-vertex grid graph of degree 200 without hubs. Both are
+attempts to hide the latency of jumping from star to star, and neither closes
 the gap with \fk{}.
 
 \begin{table}[t]

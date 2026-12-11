@@ -1,17 +1,20 @@
-% generated from results/laptop-20261207/callgrind.csv
+% generated from results/epyc9124-20261211/callgrind.csv (docs/paper/tables.py)
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
 graph & & Ir & Dr & \multicolumn{2}{c}{LL misses} & \multicolumn{2}{c}{est. cycles} \\
 \cmidrule(lr){5-6}\cmidrule(lr){7-8}
  & & & & no pref. & pref. & no pref. & pref. \\
 \midrule
-jsbm dense-40k & \fk{} & 192 & 29 & 5.05 & 1.18 & 808 & 421 \\
- & \kbest{} & 263 & 66 & 2.41 & 1.19 & 603 & 481 \\
+jsbm dense-40k & \fk{} & 192 & 29 & 4.08 & 0.80 & 711 & 383 \\
+ & \kbest{} & 263 & 66 & 2.09 & 0.97 & 572 & 460 \\
 \addlinespace
-twitter-ego & \fk{} & 134 & 24 & 2.27 & 0.70 & 452 & 294 \\
- & \kbest{} & 212 & 52 & 1.80 & 1.14 & 499 & 433 \\
+twitter-ego & \fk{} & 134 & 24 & 1.34 & 0.33 & 358 & 258 \\
+ & \kbest{} & 212 & 52 & 1.08 & 0.58 & 427 & 377 \\
 \addlinespace
-powerlaw mid & \fk{} & 55 & 10 & 1.40 & 0.64 & 235 & 159 \\
- & \kbest{} & 424 & 93 & 1.19 & 0.53 & 720 & 654 \\
+powerlaw mid & \fk{} & 55 & 10 & 0.50 & 0.21 & 145 & 116 \\
+ & \kbest{} & 424 & 93 & 0.52 & 0.16 & 653 & 617 \\
+\addlinespace
+uniform dense & \fk{} & 76 & 11 & 1.92 & 0.78 & 331 & 216 \\
+ & \kbest{} & 111 & 27 & 1.01 & 0.10 & 243 & 153 \\
 \bottomrule
 \end{tabular}

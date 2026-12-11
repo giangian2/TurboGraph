@@ -8,16 +8,17 @@ A rough count of operations suggested that the idea should be faster than
 \qk{} on dense graphs and than \fk{} on graphs with hubs.
 
 Half of the prediction holds. \kbest{} is faster than \qk{} on every large graph, by up
-to $3.5\times$: with Jaccard weights Kruskal reads almost every edge, and
+to $4.8\times$: with Jaccard weights Kruskal reads almost every edge, and
 \qk{} has to sort them, while \kbest{} drops the internal ones in bulk. The
-complete count of \cref{sec:analysis} also says where it should not be faster,
-and it is not: with uniform random weights \qk{} stops after about $\frac12
+complete count of \cref{sec:analysis} also says where it has no advantage of
+its own: with uniform random weights \qk{} stops after about $\frac12
 n\ln n$ edges, the internal edges are never reached, and the \find{} that
-\kbest{} pays to drop them is wasted. The other half fails. Against a
-faithful implementation of \fk{}, \kbest{} is slower on 28 of 31 graphs, and
-it is hubs that make it worse, not better. It is faster only on very dense
-graphs with random weights and without hubs, the one case where the complete
-count leaves it an advantage. On hubs the count predicts a tie at best, even
+\kbest{} pays to drop them is wasted. There the two tie, and the machine
+decides: \qk{} executes fewer instructions, \kbest{} mispredicts fewer
+branches. The other half fails. Against a
+faithful implementation of \fk{}, \kbest{} is slower on 27 of 31 graphs, and
+it is hubs that make it worse, not better. It is faster only on dense graphs
+without hubs, where its long stars are read in long sequential scans. On hubs the count predicts a tie at best, even
 when their neighbourhoods are linked, because \fk{} drops the
 same internal edges with its filter, and where the counts tie, the algorithm that
 streams is faster on real hardware.
@@ -32,7 +33,7 @@ The second cause is algorithmic: when the neighbours of a hub are not linked
 among themselves, its long star never becomes internal in bulk, and the
 refills reread it again and again, up to ten times the whole edge list on a
 power-law graph. A radix heap and an explicit software prefetch recover up to
-50\% each, but not the gap.
+56\% and 52\%, but not the gap.
 
 Two lessons generalise. First, an operation count that ignores the access
 pattern can rank algorithms in the wrong order: two algorithms with the same
