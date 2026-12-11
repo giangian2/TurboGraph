@@ -3,28 +3,22 @@ Two practical refinements of Kruskal's algorithm avoid sorting the whole edge
 list: \qk{}~\cite{navarro2010sorting} sorts incrementally and stops once the
 forest is complete, and \fk{}~\cite{osipov2009filter} also discards, before
 sorting, the edges whose endpoints already share a tree. We study a per-star
-alternative, \kbest{}: for every vertex it keeps the $K\le 16$ lightest edges
-of its star in a small buffer, merges the stars through a heap, and rescans a
-star only when its buffer runs out, dropping in bulk the edges that have
-become internal. A first operation count suggested that \kbest{} would be
-faster than \qk{} on dense graphs, where Kruskal reads only $O(\log n)$ edges
-of each star under random weights, and faster than \fk{} as well on dense
-graphs with large hubs, whose long stars become internal in bulk and are
-discarded in one sequential pass, while \fk{} partitions and filters their
-edges repeatedly. A complete count, checked against instrumented counters,
-revises this expectation: a rescan still pays one \find{} per discarded edge,
-as the filter of \fk{} does, so \kbest{} can at best match \fk{}, and it can
-gain over \qk{} only where \qk{} sorts most of the edges. We compare
-\kbest{} with Kruskal, \qk{}, \fk{} and Prim on 31 synthetic and real graphs
-and on ten graphs of up to 151M edges. \kbest{} is faster than \qk{} on all
-ten large graphs, by up to $3.5\times$, but slower on 18 of the 31, including
-every graph with uniform weights, where \qk{} may stop after 1\% of the edges.
-It is slower than \fk{} on 28 of the 31 (median $1.67\times$), and hubs widen
-the gap. A cache simulation identifies two causes. Without prefetching,
-\kbest{} incurs fewer last-level misses than \fk{}, but the prefetcher hides
-54--77\% of the misses of \fk{}, which streams through contiguous arrays, and
-only 37--56\% of those of \kbest{}, which jumps between stars in heap order.
-Moreover, the stars of hubs whose neighbours are not adjacent never become
-internal in bulk, so refills reread up to ten times the edge list, and 59
-times under uniform weights.
+alternative, \kbest{}: every vertex keeps the $K\le 16$ lightest edges of its
+star in a small buffer, a heap merges the stars, and a star is rescanned only
+when its buffer runs out, dropping in bulk the edges that have become
+internal. A first operation count suggested that \kbest{} would be faster
+than \qk{} on dense graphs, where Kruskal reads only $O(\log n)$ edges per
+star, and than \fk{} on graphs with large hubs, whose long stars become
+internal in bulk. A complete count, checked against instrumented counters,
+revises this: a rescan pays one \find{} per discarded edge, as the filter of
+\fk{} does, so on hubs \kbest{} can at best match \fk{}. It can gain over
+\fk{} only on homogeneous graphs with random weights, and over \qk{} only
+where \qk{} sorts most of the edges. On 31 synthetic and real graphs and ten
+graphs of up to 151M edges, \kbest{} is faster than \qk{} on all ten large
+graphs, by up to $3.5\times$, but slower on 18 of the 31, including every
+graph with uniform weights. It is slower than \fk{} on 28 of the 31 (median
+$1.67\times$), faster only on three dense graphs with random weights. A cache
+simulation explains the gap: the hardware prefetcher hides the sequential
+passes of \fk{} but not the jumps of \kbest{} between stars, and the refills
+of hubs whose neighbours are not adjacent reread the edge list up to 59 times.
 \end{abstract}

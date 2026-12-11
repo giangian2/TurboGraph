@@ -44,8 +44,9 @@ most of the edges, which with Jaccard weights is every graph we measure: there
 it is faster on every large graph, by up to $3.5\times$. Where \qk{} stops early
 (uniform random weights), \qk{} executes 2.8 times fewer instructions and is
 faster.
-Against \fk{} the complete count predicts at best a tie, even on hubs with
-linked neighbourhoods, because \fk{} drops the same internal edges with its
+Against \fk{} the complete count leaves a possible advantage only on
+homogeneous graphs with random weights, and predicts at best a tie on hubs,
+even with linked neighbourhoods, because \fk{} drops the same internal edges with its
 filter. Where the counts tie, \fk{} is faster in practice: \kbest{} is slower on 28 of 31 graphs, with a
 median gap of $1.67\times$ that grows with the size of the graph, and
 $1.6$--$1.9\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a

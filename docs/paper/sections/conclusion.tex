@@ -16,8 +16,9 @@ n\ln n$ edges, the internal edges are never reached, and the \find{} that
 \kbest{} pays to drop them is wasted. The other half fails. Against a
 faithful implementation of \fk{}, \kbest{} is slower on 28 of 31 graphs, and
 it is hubs that make it worse, not better. It is faster only on very dense
-graphs without hubs. Here too the complete count is right: it predicts a tie at
-best, even on hubs whose neighbourhoods are linked, because \fk{} drops the
+graphs with random weights and without hubs, the one case where the complete
+count leaves it an advantage. On hubs the count predicts a tie at best, even
+when their neighbourhoods are linked, because \fk{} drops the
 same internal edges with its filter, and where the counts tie, the algorithm that
 streams is faster on real hardware.
 

@@ -272,8 +272,8 @@ Putting the three costs side by side:
         swaps but no \find{}; \fk{} reads it about twice and writes it about
         twice. The three bounds are linear in $m$, and the count gives no
         reason for \kbest{} to be faster than \qk{}. It may be faster than \fk{},
-        which writes
-        what \kbest{} only reads.
+        which writes twice what \kbest{} only reads, although \kbest{} pays
+        one \find{} per edge for it.
   \item \emph{Family 2.} \qk{} sorts almost every edge, \kbest{} and \fk{} do
         not: both drop the edges that become internal without sorting them,
         \kbest{} in a refill and \fk{} in a filter. \kbest{} should be faster than
@@ -283,7 +283,9 @@ Putting the three costs side by side:
   \item \emph{Family 3.} \kbest{} pays $d^2/(K\delta)$ per hub and is slower
         than both.
 \end{itemize}
-The count predicts no family in which \kbest{} is clearly faster than \fk{}. The
+The count leaves \kbest{} a possible advantage over \fk{} only in family 1,
+where it trades two sequential writes per edge for one \find{}, and over \qk{}
+only in family 2. The
 original motivation of this work, that hubs with clustered neighbourhoods
 would favour \kbest{}, turns out to give a tie at best: \fk{} drops the same
 internal edges with its filter. \Cref{sec:results,sec:locality} show how the
