@@ -1,0 +1,36 @@
+==11395== Callgrind, a call-graph generating cache profiler
+==11395== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==11395== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==11395== Command: bin/mst_suite uniform/dense 1 kbest
+==11395== 
+--11395-- warning: L3 cache found, using its data for the LL simulation.
+==11395== For interactive control, run 'callgrind_control -h'.
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/dense          n 4k, deg 1000                     n     4000  m   2000000  deg 1000.0 |  10452.95          -          -          -    2694.08          -  | kbest
+
+all forests agree with the reference
+==11395== 
+==11395== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==11395== Collected : 110754808 27441732 2083061 122 1182721 29683 120 95802 8196 25967444 1303344 7908 61
+==11395== 
+==11395== I   refs:      110,754,808
+==11395== I1  misses:            122
+==11395== LLi misses:            120
+==11395== I1  miss rate:        0.00%
+==11395== LLi miss rate:        0.00%
+==11395== 
+==11395== D   refs:       29,524,793  (27,441,732 rd + 2,083,061 wr)
+==11395== D1  misses:      1,212,404  ( 1,182,721 rd +    29,683 wr)
+==11395== LLd misses:        103,998  (    95,802 rd +     8,196 wr)
+==11395== D1  miss rate:         4.1% (       4.3%   +       1.4%  )
+==11395== LLd miss rate:         0.4% (       0.3%   +       0.4%  )
+==11395== 
+==11395== LL refs:         1,212,526  ( 1,182,843 rd +    29,683 wr)
+==11395== LL misses:         104,118  (    95,922 rd +     8,196 wr)
+==11395== LL miss rate:          0.1% (       0.1%   +       0.4%  )
+==11395== 
+==11395== Branches:       25,975,352  (25,967,444 cond +     7,908 ind)
+==11395== Mispredicts:     1,303,405  ( 1,303,344 cond +        61 ind)
+==11395== Mispred rate:          5.0% (       5.0%     +       0.8%   )

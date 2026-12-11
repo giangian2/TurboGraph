@@ -1,0 +1,71 @@
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/dense          n 4k, deg 1000                     n     4000  m   2000000  deg 1000.0 |    207.76      18.85      20.71      22.01      17.97      14.53  | prim
+uniform/complete       K2000                              n     2000  m   1999000  deg 1999.0 |    206.25      16.14      17.89      20.98       9.68       6.43  | prim
+uniform/mid            n 10k, deg 100                     n    10000  m    500000  deg  100.0 |     48.13       7.63      10.34       6.60       7.76       6.56  | prim
+uniform/sparse         n 1M, deg 16                       n  1000000  m   8000000  deg   16.0 |    955.62     913.26    1599.45     317.41     960.81     948.70  | filter
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+sbm/dense              n 4k, 16 blocks, in 400 out 10     n     4000  m    820000  deg  410.0 |     81.67       2.84       9.49       8.99       8.36       6.91  | quick
+sbm/dense-light-in     same, light in-block               n     4000  m    820000  deg  410.0 |     82.37      80.77      11.60      10.38       8.68       7.14  | prim
+sbm/sparse             n 200k, blocks of 100, in 12 out 2 n   200000  m   1400000  deg   14.0 |    150.85     152.68     204.06      47.96     135.67      95.91  | filter
+sbm/sparse-light-in    same, light in-block               n   200000  m   1400000  deg   14.0 |    149.24     143.37     227.56      54.72     151.20      82.34  | filter
+jsbm/4k                n 4k, blocks 100, in 30 out 3      n     4000  m     57841  deg   28.9 |      3.26       3.13       2.77       1.20       1.51       1.30  | filter
+jsbm/40k               n 40k, same profile                n    40000  m    577632  deg   28.9 |     34.01      33.35      36.59      12.46      16.24      14.90  | filter
+jsbm/400k              n 400k, same profile               n   400000  m   5776481  deg   28.9 |    348.98     347.99     585.16     154.86     240.14     166.95  | filter
+jsbm/dense-4k          n 4k, blocks 250, in 200 out 10    n     4000  m    295140  deg  147.6 |     19.58      18.45       6.55       4.21       4.52       3.29  | prim
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |    194.70     186.80      92.67      53.11      54.59      36.72  | prim
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+powerlaw/mid           n 20k, deg 100, gamma 2.3          n    20000  m    998398  deg   99.8 |    100.80      33.32      20.12      14.10      65.55      13.43  | prim
+powerlaw/sparse        n 200k, deg 16, gamma 2.3          n   200000  m   1599218  deg   16.0 |    172.18     176.50     147.33      48.81     325.54      95.26  | filter
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+geometric/sparse       n 200k, deg 12, w = distance       n   200000  m   1195615  deg   12.0 |    131.61     138.72     221.13      49.89     153.76      84.27  | filter
+geometric/dense        n 10k, deg 200, w = distance       n    10000  m    934094  deg  186.8 |     92.21      12.74      18.81      10.88      17.56      12.61  | filter
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+ties/dense             n 2k, deg 500, w in 1..100         n     2000  m    500000  deg  500.0 |     25.98       4.04       5.10       5.44       3.51       3.70  | kbest
+ties/sparse            n 100k, deg 20, w in 1..100        n   100000  m   1000000  deg   20.0 |     55.08      39.29      86.45      21.67      36.54      49.28  | filter
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+jsbm/4k                n 4k, blocks 100, in 30 out 3      n     4000  m     57841  deg   28.9 |      3.22       3.11       2.77       1.19       1.52       1.31  | filter
+jsbm/40k               n 40k, same profile                n    40000  m    577632  deg   28.9 |     34.01      33.35      36.77      12.48      16.31      14.78  | filter
+jsbm/400k              n 400k, same profile               n   400000  m   5776481  deg   28.9 |    348.54     351.21     585.83     154.36     241.64     167.15  | filter
+jsbm/dense-4k          n 4k, blocks 250, in 200 out 10    n     4000  m    295140  deg  147.6 |     19.59      18.48       7.75       4.87       5.50       3.86  | prim
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |    194.52     186.76      95.09      53.58      55.36      36.47  | prim
+
+all forests agree with the reference
+times in ms, best of 9; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/email-eu          e-mail, departments                n      986  m     16064  deg   32.6 |      1.16       1.18       0.61       0.23       0.49       0.14  | prim
+real/facebook          ego networks, communities          n     4039  m     88234  deg   43.7 |      6.88       6.99       4.09       1.99       2.76       1.66  | prim
+real/bitcoin-otc       trust ratings, int weights         n     5881  m     21492  deg    7.3 |      0.77       0.82       1.00       0.53       0.92       0.68  | filter
+real/astroph           co-authorship, cliques             n    18771  m    198050  deg   21.1 |     14.91      15.21      13.66       6.22       7.30       6.07  | prim
+real/amazon            co-purchase, communities           n   334863  m    925872  deg    5.5 |     59.69      66.83     188.92      56.03      95.99     100.96  | filter
+real/dblp              co-authorship, power-law           n   317080  m   1049866  deg    6.6 |     70.93      77.25     152.19      56.52      79.84     105.46  | filter
+real/bayarea           roads, w = distance                n   321271  m    397415  deg    2.5 |     35.22      38.97     132.76      38.03      53.78      43.40  | filter
+real/artist            Facebook artist pages              n    50515  m    819090  deg   32.4 |     59.88      59.88      49.83      18.99      32.09      22.57  | filter
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |    112.20     121.15     104.00      30.92      64.95      44.34  | filter
+real/gplus-ego         Google+ ego networks, dense        n   107614  m  12238285  deg  227.4 |   1315.17    1328.51     340.51     206.69     267.44     159.25  | prim
+real/pokec             Pokec social network               n  1632803  m  22301964  deg   27.3 |   1491.69    1683.78    2339.98     664.73    1147.98    1395.14  | filter
+real/youtube           YouTube, sparse control            n  1134890  m   2987624  deg    5.3 |    186.68     205.67     273.81     110.37     324.85     239.85  | filter
+
+all forests agree with the reference

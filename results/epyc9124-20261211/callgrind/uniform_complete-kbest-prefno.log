@@ -1,0 +1,36 @@
+==11720== Callgrind, a call-graph generating cache profiler
+==11720== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==11720== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==11720== Command: bin/mst_suite uniform/complete 1 kbest
+==11720== 
+--11720-- warning: L3 cache found, using its data for the LL simulation.
+==11720== For interactive control, run 'callgrind_control -h'.
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/complete       K2000                              n     2000  m   1999000  deg 1999.0 |  16196.16          -          -          -    3410.55          -  | kbest
+
+all forests agree with the reference
+==11720== 
+==11720== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==11720== Collected : 96181525 25838635 1393707 128 1108994 16402 128 952590 6839 23721535 462657 3986 50
+==11720== 
+==11720== I   refs:      96,181,525
+==11720== I1  misses:           128
+==11720== LLi misses:           128
+==11720== I1  miss rate:       0.00%
+==11720== LLi miss rate:       0.00%
+==11720== 
+==11720== D   refs:      27,232,342  (25,838,635 rd + 1,393,707 wr)
+==11720== D1  misses:     1,125,396  ( 1,108,994 rd +    16,402 wr)
+==11720== LLd misses:       959,429  (   952,590 rd +     6,839 wr)
+==11720== D1  miss rate:        4.1% (       4.3%   +       1.2%  )
+==11720== LLd miss rate:        3.5% (       3.7%   +       0.5%  )
+==11720== 
+==11720== LL refs:        1,125,524  ( 1,109,122 rd +    16,402 wr)
+==11720== LL misses:        959,557  (   952,718 rd +     6,839 wr)
+==11720== LL miss rate:         0.8% (       0.8%   +       0.5%  )
+==11720== 
+==11720== Branches:      23,725,521  (23,721,535 cond +     3,986 ind)
+==11720== Mispredicts:      462,707  (   462,657 cond +        50 ind)
+==11720== Mispred rate:         2.0% (       2.0%     +       1.3%   )

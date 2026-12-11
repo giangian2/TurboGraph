@@ -1,0 +1,39 @@
+==8959== Callgrind, a call-graph generating cache profiler
+==8959== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==8959== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==8959== Command: bin/mst_suite jsbm/dense-40k 1 kbest
+==8959== 
+--8959-- warning: L3 cache found, using its data for the LL simulation.
+==8959== For interactive control, run 'callgrind_control -h'.
+==8959== brk segment overflow in thread #1: can't grow to 0x57ca000
+==8959== (see section Limitations in user manual)
+==8959== NOTE: further instances of this message will not be shown
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+jsbm/dense-40k         n 40k, same profile                n    40000  m   2951219  deg  147.6 |  30327.62          -          -          -   11809.24          -  | kbest
+
+all forests agree with the reference
+==8959== 
+==8959== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==8959== Collected : 263461254 65962205 18163998 125 3915793 341551 125 1926081 168542 54768394 3781407 123942 172
+==8959== 
+==8959== I   refs:      263,461,254
+==8959== I1  misses:            125
+==8959== LLi misses:            125
+==8959== I1  miss rate:        0.00%
+==8959== LLi miss rate:        0.00%
+==8959== 
+==8959== D   refs:       84,126,203  (65,962,205 rd + 18,163,998 wr)
+==8959== D1  misses:      4,257,344  ( 3,915,793 rd +    341,551 wr)
+==8959== LLd misses:      2,094,623  ( 1,926,081 rd +    168,542 wr)
+==8959== D1  miss rate:         5.1% (       5.9%   +        1.9%  )
+==8959== LLd miss rate:         2.5% (       2.9%   +        0.9%  )
+==8959== 
+==8959== LL refs:         4,257,469  ( 3,915,918 rd +    341,551 wr)
+==8959== LL misses:       2,094,748  ( 1,926,206 rd +    168,542 wr)
+==8959== LL miss rate:          0.6% (       0.6%   +        0.9%  )
+==8959== 
+==8959== Branches:       54,892,336  (54,768,394 cond +    123,942 ind)
+==8959== Mispredicts:     3,781,579  ( 3,781,407 cond +        172 ind)
+==8959== Mispred rate:          6.9% (       6.9%     +        0.1%   )

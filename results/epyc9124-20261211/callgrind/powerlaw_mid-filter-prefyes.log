@@ -1,0 +1,39 @@
+==11099== Callgrind, a call-graph generating cache profiler
+==11099== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==11099== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==11099== Command: bin/mst_suite powerlaw/mid 1 filter
+==11099== 
+--11099-- warning: L3 cache found, using its data for the LL simulation.
+==11099== For interactive control, run 'callgrind_control -h'.
+==11099== brk segment overflow in thread #1: can't grow to 0x4f98000
+==11099== (see section Limitations in user manual)
+==11099== NOTE: further instances of this message will not be shown
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+powerlaw/mid           n 20k, deg 100, gamma 2.3          n    20000  m    998398  deg   99.8 |   8057.10          -          -    2558.87          -          -  | filter
+
+all forests agree with the reference
+==11099== 
+==11099== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==11099== Collected : 55339844 9643302 7073097 71 1216672 769917 63 169320 39404 14088198 1304075 57 1
+==11099== 
+==11099== I   refs:      55,339,844
+==11099== I1  misses:            71
+==11099== LLi misses:            63
+==11099== I1  miss rate:       0.00%
+==11099== LLi miss rate:       0.00%
+==11099== 
+==11099== D   refs:      16,716,399  ( 9,643,302 rd + 7,073,097 wr)
+==11099== D1  misses:     1,986,589  ( 1,216,672 rd +   769,917 wr)
+==11099== LLd misses:       208,724  (   169,320 rd +    39,404 wr)
+==11099== D1  miss rate:       11.9% (      12.6%   +      10.9%  )
+==11099== LLd miss rate:        1.2% (       1.8%   +       0.6%  )
+==11099== 
+==11099== LL refs:        1,986,660  ( 1,216,743 rd +   769,917 wr)
+==11099== LL misses:        208,787  (   169,383 rd +    39,404 wr)
+==11099== LL miss rate:         0.3% (       0.3%   +       0.6%  )
+==11099== 
+==11099== Branches:      14,088,255  (14,088,198 cond +        57 ind)
+==11099== Mispredicts:    1,304,076  ( 1,304,075 cond +         1 ind)
+==11099== Mispred rate:         9.3% (       9.3%     +       1.8%   )

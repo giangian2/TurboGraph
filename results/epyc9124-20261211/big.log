@@ -1,0 +1,100 @@
+median of 9 [min-max], times in ms, build flags: ""
+
+syn/c1m-d120             DC-SBM n 1M, blocks 1k, in 100 out 20, no hubs
+  n 1000000, m 57521327, avg degree 115.0 (loaded in 423 ms)
+  stars 991302, largest 159, max degree 168, top 1% of stars hold 2.2% of the edges (mean size 128), E[s^2]/E[s] 78
+  CSR for prim built in 1869 ms (not in its time)
+  filter 1294.4 [1268-1337]   kbest 1578.9 [1522-1604]   q-star 3188.2 [3056-3303]   quick 3755.4 [3716-3949]   kruskal 3563.0 [3546-3697]   prim 1682.8 [1642-1856]   
+RESULT syn/c1m-d120 115.0 2.2 78 1294.4 1578.9 3188.2 3755.4 3563.0 1682.8
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+syn/c1m-d120-hub         same, hubs (gamma 2.5)
+  n 1000000, m 44383320, avg degree 88.8 (loaded in 344 ms)
+  stars 983045, largest 27867, max degree 57227, top 1% of stars hold 12.8% of the edges (mean size 578), E[s^2]/E[s] 224
+  CSR for prim built in 1404 ms (not in its time)
+  filter 1154.6 [1145-1175]   kbest 2117.0 [2068-2205]   q-star 3539.8 [3409-3679]   quick 3402.6 [3313-3439]   kruskal 3357.8 [3339-3392]   prim 1757.7 [1699-1927]   
+RESULT syn/c1m-d120-hub 88.8 12.8 224 1154.6 2117.0 3539.8 3402.6 3357.8 1757.7
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+syn/c300k-d300           DC-SBM n 300k, blocks 1k, in 260 out 40, no hubs
+  n 300000, m 40283728, avg degree 268.6 (loaded in 314 ms)
+  stars 298902, largest 326, max degree 339, top 1% of stars hold 2.1% of the edges (mean size 284), E[s^2]/E[s] 180
+  CSR for prim built in 1246 ms (not in its time)
+  filter 829.0 [818-880]   kbest 774.0 [760-795]   q-star 1337.8 [1313-1356]   quick 2732.7 [2717-2758]   kruskal 2727.6 [2709-2894]   prim 713.3 [676-776]   
+RESULT syn/c300k-d300 268.6 2.1 180 829.0 774.0 1337.8 2732.7 2727.6 713.3
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+syn/c300k-d300-hub       same, hubs (gamma 2.5)
+  n 300000, m 28342377, avg degree 188.9 (loaded in 225 ms)
+  stars 297821, largest 40998, max degree 45341, top 1% of stars hold 10.3% of the edges (mean size 981), E[s^2]/E[s] 360
+  CSR for prim built in 870 ms (not in its time)
+  filter 659.2 [650-739]   kbest 1178.7 [1151-1299]   q-star 1532.1 [1457-1585]   quick 2200.7 [2182-2262]   kruskal 2303.0 [2295-2408]   prim 679.5 [655-841]   
+RESULT syn/c300k-d300-hub 188.9 10.3 360 659.2 1178.7 1532.1 2200.7 2303.0 679.5
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+real/gplus-ego           Google+ ego networks
+  n 107614, m 12238285, avg degree 227.4 (loaded in 100 ms)
+  stars 100158, largest 11438, max degree 20127, top 1% of stars hold 22.1% of the edges (mean size 2699), E[s^2]/E[s] 1146
+  CSR for prim built in 326 ms (not in its time)
+  filter 210.2 [207-217]   kbest 281.5 [276-293]   q-star 356.1 [345-378]   quick 1358.3 [1345-1417]   kruskal 1267.8 [1261-1299]   prim 175.5 [170-206]   
+RESULT real/gplus-ego 227.4 22.1 1146 210.2 281.5 356.1 1358.3 1267.8 175.5
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+real/pokec               Pokec social network
+  n 1632803, m 22301964, avg degree 27.3 (loaded in 187 ms)
+  stars 1151281, largest 14734, max degree 14854, top 1% of stars hold 11.5% of the edges (mean size 223), E[s^2]/E[s] 96
+  CSR for prim built in 752 ms (not in its time)
+  filter 682.6 [654-713]   kbest 1187.6 [1137-1376]   q-star 2460.2 [2342-3017]   quick 1774.9 [1729-2190]   kruskal 1465.4 [1451-1625]   prim 1516.9 [1425-1591]   
+RESULT real/pokec 27.3 11.5 96 682.6 1187.6 2460.2 1774.9 1465.4 1516.9
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+real/orkut               Orkut social network
+  n 3072441, m 117185083, avg degree 76.3 (loaded in 912 ms)
+  stars 2723360, largest 33007, max degree 33313, top 1% of stars hold 16.7% of the edges (mean size 719), E[s^2]/E[s] 488
+  CSR for prim built in 4039 ms (not in its time)
+  filter 2662.8 [2607-2741]   kbest 5141.6 [4974-5596]   q-star 10471.2 [10221-11127]   quick 11968.2 [11719-12688]   kruskal 9943.4 [9788-11186]   prim 5238.2 [5160-5860]   
+RESULT real/orkut 76.3 16.7 488 2662.8 5141.6 10471.2 11968.2 9943.4 5238.2
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hub/wiki-topcats         Wikipedia links, hubs up to deg 238k
+  n 1791489, m 25444207, avg degree 28.4 (loaded in 209 ms)
+  stars 1617103, largest 202336, max degree 238342, top 1% of stars hold 29.7% of the edges (mean size 468), E[s^2]/E[s] 2936
+  CSR for prim built in 777 ms (not in its time)
+  filter 672.7 [662-689]   kbest 1316.2 [1263-1422]   q-star 3046.3 [2904-3297]   quick 2447.1 [2360-2550]   kruskal 2022.2 [2004-2096]   prim 1609.5 [1504-1712]   
+RESULT hub/wiki-topcats 28.4 29.7 2936 672.7 1316.2 3046.3 2447.1 2022.2 1609.5
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hub/hollywood            actor collaborations, deg ~99, 20k hubs
+  n 1139905, m 56375711, avg degree 98.9 (loaded in 449 ms)
+  stars 1061019, largest 6227, max degree 11467, top 1% of stars hold 20.7% of the edges (mean size 1102), E[s^2]/E[s] 416
+  CSR for prim built in 1345 ms (not in its time)
+  filter 1311.7 [1296-1397]   kbest 2012.4 [1995-2198]   q-star 4149.7 [4097-4711]   quick 5808.0 [5720-6499]   kruskal 5173.2 [5151-5509]   prim 1030.6 [968-1074]   
+RESULT hub/hollywood 98.9 20.7 416 1311.7 2012.4 4149.7 5808.0 5173.2 1030.6
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hub/indochina            web crawl, hubs up to deg 256k
+  n 7414768, m 150984819, avg degree 40.7 (loaded in 1218 ms)
+  stars 5946106, largest 167115, max degree 256425, top 1% of stars hold 45.5% of the edges (mean size 1157), E[s^2]/E[s] 2113
+  CSR for prim built in 2744 ms (not in its time)
+  filter 3729.6 [3690-3769]   kbest 4251.6 [4143-4401]   q-star 9338.4 [9213-9685]   quick 10741.5 [10631-10866]   kruskal 9895.9 [9814-10257]   prim 2316.5 [2287-2463]   
+RESULT hub/indochina 40.7 45.5 2113 3729.6 4251.6 9338.4 10741.5 9895.9 2316.5
+
+all forests agree

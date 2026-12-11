@@ -1,0 +1,15 @@
+Times, operation counts and meta.txt come from the EPYC 9124 server.
+
+The callgrind profiles in this directory were regenerated on the laptop
+(i5-7200U, same gcc 13.3.0, same commit) with the Zen 4 geometry given
+explicitly:
+
+  CACHE="--I1=32768,8,64 --D1=32768,8,64 --LL=16777216,16,64" tools/cachesim.sh
+  CACHE=... tools/cachesim.sh uniform/dense uniform/complete
+  plus qKruskal (graph_mst_quick_kruskal, --simulate-hwpref=yes) on
+  uniform/dense and uniform/complete: *-quick-prefyes.out
+
+On the server valgrind read the L3 of the EPYC 9124 as one 64 MiB
+direct-mapped cache, so those profiles were discarded. The simulation does
+not depend on the host: the instruction counts (Ir) match the server run to
+the unit.

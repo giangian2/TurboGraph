@@ -1,0 +1,60 @@
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g1             hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 35493280, avg degree 23.7 (loaded in 288 ms)
+  stars 2863743, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3536
+  CSR for prim built in 1331 ms (not in its time)
+  filter 1290.2 [1271-1342]   kbest 2347.0 [2320-2445]   quick 2496.5 [2440-2538]   prim 2550.3 [2527-2596]   
+RESULT hubs/d50k-g1 23.7 9.5 3536 1290.2 2347.0 -1.0 2496.5 -1.0 2550.3
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g10            hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 35434371, avg degree 23.6 (loaded in 277 ms)
+  stars 2863251, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3542
+  CSR for prim built in 1326 ms (not in its time)
+  filter 1398.1 [1389-1451]   kbest 2491.7 [2472-2569]   quick 2804.6 [2722-2819]   prim 2928.4 [2907-2986]   
+RESULT hubs/d50k-g10 23.6 9.5 3542 1398.1 2491.7 -1.0 2804.6 -1.0 2928.4
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g10-link       hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 35435271, avg degree 23.6 (loaded in 268 ms)
+  stars 2863252, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3542
+  CSR for prim built in 1330 ms (not in its time)
+  filter 1453.4 [1400-1542]   kbest 2461.2 [2442-2528]   quick 2702.9 [2681-2808]   prim 2896.4 [2870-2976]   
+RESULT hubs/d50k-g10-link 23.6 9.5 3542 1453.4 2461.2 -1.0 2702.9 -1.0 2896.4
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g1000          hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 29729383, avg degree 19.8 (loaded in 235 ms)
+  stars 2838010, largest 50000, max degree 50000, top 1% of stars hold 10.7% of the edges (mean size 112), E[s^2]/E[s] 4216
+  CSR for prim built in 1178 ms (not in its time)
+  filter 1293.9 [1276-1343]   kbest 2449.6 [2411-2500]   quick 2544.3 [2512-2626]   prim 2832.6 [2789-2882]   
+RESULT hubs/d50k-g1000 19.8 10.7 4216 1293.9 2449.6 -1.0 2544.3 -1.0 2832.6
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g1000-link     hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 29829265, avg degree 19.9 (loaded in 229 ms)
+  stars 2838588, largest 50000, max degree 50000, top 1% of stars hold 10.7% of the edges (mean size 112), E[s^2]/E[s] 4202
+  CSR for prim built in 1093 ms (not in its time)
+  filter 1299.4 [1274-1376]   kbest 2312.3 [2241-2360]   quick 2603.1 [2544-2671]   prim 2703.0 [2679-2768]   
+RESULT hubs/d50k-g1000-link 19.9 10.7 4202 1299.4 2312.3 -1.0 2603.1 -1.0 2703.0
+
+all forests agree
+median of 9 [min-max], times in ms, build flags: ""
+
+hubs/d50k-g1-unif        hubs with grouped neighbourhoods (tools/gen_mst_hubs.sh)
+  n 3000050, m 35493280, avg degree 23.7 (loaded in 278 ms)
+  stars 2863743, largest 50000, max degree 50000, top 1% of stars hold 9.5% of the edges (mean size 117), E[s^2]/E[s] 3536
+  CSR for prim built in 1354 ms (not in its time)
+  filter 1305.5 [1298-1346]   kbest 21349.6 [21226-23322]   quick 3780.5 [3749-3837]   prim 4020.7 [3922-4043]   
+RESULT hubs/d50k-g1-unif 23.7 9.5 3536 1305.5 21349.6 -1.0 3780.5 -1.0 4020.7
+
+all forests agree
