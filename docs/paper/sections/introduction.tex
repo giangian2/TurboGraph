@@ -28,7 +28,7 @@ before the forest is complete. Sorting a star, even lazily, prepares hundreds
 of edges for a handful of reads.
 
 \paragraph{Idea.} For every star we keep a small sorted buffer of its $K$
-lightest edges. We fill it with one sequential, read-only scan and an
+lightest edges. We fill it with one sequential read-only scan and an
 insertion sort, which is the cheapest way to select a few minima: on a random
 order the $i$-th edge enters the buffer with probability $\approx K/i$. A
 global heap holds the head of every star. A star is scanned again only when
@@ -38,21 +38,21 @@ them. A first, rough count of operations suggested that this should be faster th
 \qk{} on dense graphs and than \fk{} on graphs with \emph{hubs}, whose long stars
 become internal in bulk.
 
-\paragraph{Outcome.} A complete count, line by line of the algorithm,
+\paragraph{Outcome.} A complete count line by line of the algorithm,
 corrects the rough one. \kbest{} can be faster than \qk{} only where \qk{} must sort
 most of the edges, which with Jaccard weights is every graph we measure: there
 it is faster on every large graph, by up to $4.8\times$. Where \qk{} stops early
 (uniform random weights) the count predicts a tie: \qk{} executes 2.8 times
 fewer instructions, and which of the two is faster depends on the machine.
 Against \fk{} the complete count leaves a possible advantage only on
-homogeneous graphs with random weights, and predicts at best a tie on hubs,
+homogeneous graphs with random weights and predicts at best a tie on hubs,
 even with linked neighbourhoods, because \fk{} drops the same internal edges with its
 filter. Where the counts tie, \fk{} is faster in practice: \kbest{} is slower on 27 of 31 graphs, with a
 median gap of $1.61\times$ that grows with the size of the graph, and
 $1.7$--$1.8\times$ slower on hubs whose neighbourhoods are linked. \fk{} is a
 sequence of scans and partitions of contiguous arrays, which the hardware
 stream prefetcher serves at bandwidth. \kbest{} jumps to a different star at
-every heap extraction, at an address that depends on the comparison just made,
+every heap extraction, at an address that depends on the comparison just made
 and reads a star from DRAM again on every rescan. It is faster only on
 dense graphs without hubs.
 
@@ -63,13 +63,13 @@ dense graphs without hubs.
         order total when weights tie, lazy rescans that filter and compact
         the star, and a 16-byte heap of star heads.
   \item A complete operation-count analysis of \kbest{}, with its full
-        pseudocode, evaluated in closed form on three families of graphs and
+        pseudocode evaluated in closed form on three families of graphs and
         checked against operation counters: refills cost about $m$ on
         homogeneous graphs, $d\gamma/(2K)$ per hub whose neighbourhood is
         $\gamma$ linked pieces, and $d^2/(K\delta)$ per hub whose
         neighbourhood is linked too late (\cref{sec:analysis}).
   \item Measurements against Kruskal, \qk{}, quick star, \fk{} and Prim on
-        31 graphs, on 10 graphs of up to 151M edges, and on a family of
+        31 graphs, on 10 graphs of up to 151M edges and on a family of
         30--35M edges with controlled hub neighbourhoods (\cref{sec:results}).
   \item An explanation of the gap based on memory locality, supported by
         instruction counts and cache simulation (\cref{sec:locality}).
