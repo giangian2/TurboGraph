@@ -31,10 +31,10 @@ to sort most of the list (family 2), and a tie where \qk{} stops early
 \kbest{} is faster than \qk{} on all 10, by $1.5$--$4.8\times$
 (\cref{tab:big}). In the suite it is faster by $4.9\times$ on gplus-ego,
 $3.4\times$ on jsbm dense-40k, and $8.5\times$ on the block model with light
-in-block edges, where \qk{} extracts 98\% of the edges. With uniform weights
+in-block edges, where \qk{} extracts 98\% of the edges (\cref{tab:ops}). With uniform weights
 \qk{} stops after 0.4--9\% of the edges, and the two are within 5\% on the
 dense $G(n,m)$ and at degree 100. \kbest{} is $1.65\times$ faster on
-$K_{2000}$, and $3.3\times$ slower on the block model whose weights do not
+$K_{2000}$ (\cref{tab:ops}, family 1), and $3.3\times$ slower on the block model whose weights do not
 depend on the blocks, where \qk{} stops after 2\% of the edges. On a laptop
 (Intel i5-7200U) \qk{} was faster on all four, by
 $1.1$--$3.7\times$: on family 1 the tie of the count is broken by the machine,
@@ -51,9 +51,10 @@ on family 2 and a higher cost on family 3. \kbest{} is slower than \fk{} on 27
 of the 31 graphs of the suite (median ratio $1.61$) and on 9 of the 10 large
 graphs (median $1.64$, \cref{tab:big}). It is faster on three graphs with random
 weights of degree 500--2000, by up to $2.2\times$ on $K_{2000}$, and on the block
-model with light in-block edges ($0.91$); it ties on the two block models of
-\cref{tab:ops} whose bridges are heavy ($1.02$ and $1.03$) and on the 300k
-block model of degree 269 without hubs ($0.93$).
+model with light in-block edges ($0.91$, \cref{tab:ops}). It ties on the dense
+block model with uniform weights ($1.02$), on the dense one with Jaccard weights
+($1.03$, \cref{tab:ops}) and on the 300k block model of degree 269 without hubs
+($0.93$, \cref{tab:big}).
 
 \begin{table}[t]
 \centering
@@ -72,7 +73,7 @@ a time. Without hubs the ratio falls as the degree grows, from $1.17$ at degree
 Prim is faster still. With hubs the ratio stays at $1.7$--$2.0$ at every
 degree, and the size of the hub stars does not help. Taking $K=8$ instead of 3
 does not help either: it is slightly slower almost everywhere. The large graphs
-agree: the two synthetic graphs with hubs are $1.8\times$ slower, their twins
+of \cref{tab:big} agree: the two synthetic graphs with hubs are $1.8\times$ slower, their twins
 without hubs $0.93$--$1.22\times$. The real graph with hubs that comes closest
 is indochina ($1.14$), whose hubs link pages of the same site: exactly the
 clustered neighbourhoods of \cref{sec:analysis}.
@@ -98,7 +99,7 @@ edges, and $2.3\,m$ with 1000 unchained pieces. The bulk drop works. Yet
 4--11\% faster than \qk{}, although \qk{} sorts 96--100\% of the edges.
 With the same structure and uniform weights the hubs fall into family 3:
 $59\,m$ refill reads, as computed in \cref{sec:families}, and $16\times$ the
-time of \fk{}.
+time of \fk{} (last row of \cref{tab:hubs}).
 
 \begin{table}[t]
 \centering

@@ -17,7 +17,7 @@ cycles as $I_r + 10\,(\text{L1 misses}) + 100\,(\text{LL misses}) +
 four graphs: a dense block model without hubs, a real ego network, a
 Chung--Lu power-law graph with hubs, and the dense uniform $G(n,m)$. The
 script is \texttt{tools/cachesim.sh}. On the first three the measured
-\kbest{}/\fk{} time ratios are $1.03$, $2.00$ and $4.63$, and the cycle
+\kbest{}/\fk{} time ratios are $1.03$, $2.00$ and $4.63$ (\cref{tab:ops}), and the cycle
 estimates with the prefetcher rank them in the same order ($1.20$, $1.46$,
 $5.33$).
 
@@ -34,7 +34,7 @@ the simulated hardware prefetcher.}
 \subsection{Cause 1: the prefetcher serves \fk{}, not \kbest{}}
 
 On the dense block model \kbest{} executes 38\% more instructions than \fk{}
-and reads $2.25\times$ as much data. In the operation counts of
+and reads $2.25\times$ as much data (\cref{tab:cachesim}). In the operation counts of
 \cref{sec:analysis} this is the price of the heap and of the rescans. Yet it
 misses the last-level cache \emph{less} often: 2.09M misses against 4.08M.
 Without a prefetcher, the estimate puts \kbest{} 20\% \emph{ahead} (572M against
@@ -48,7 +48,7 @@ The dense uniform graph is the counter-example that confirms the mechanism.
 There \kbest{} pops 0.4\% of the edges, and almost all its work is the first
 scan and the refills, each a sequential pass over one star. The prefetcher
 then removes 90\% of its misses, more than the 60\% it removes from \fk{}, and
-\kbest{} stays ahead with it (153M against 216M cycles; measured, $0.77$).
+\kbest{} stays ahead with it (153M against 216M cycles; the measured time ratio is $0.77$, \cref{tab:ops}).
 
 The reason lies in the access patterns. Every pass of \fk{}, the split around a
 pivot, the filter and the sort of a small segment, walks a contiguous range of
@@ -71,10 +71,12 @@ while each sequential one is still served by the prefetcher.
 
 On the power-law graph the picture is different. \kbest{} misses the cache
 about as often as \fk{} without the prefetcher and less with it, yet it
-executes $7.7\times$ the instructions and is $4.6\times$ slower. The annotated
+executes $7.7\times$ the instructions (\cref{tab:cachesim}) and is $4.6\times$
+slower (\cref{tab:ops}). The annotated
 profile shows that 94\% of the instructions are in the drain loop, and most of
 those in the refills. The refills read the edge list $10.2$ times over, against
-$1.5$ times on the block model and $1.9$ times on twitter.\footnote{Reads of
+$1.5$ times on the block model and $1.9$ times on twitter
+(\cref{tab:ops}).\footnote{Reads of
 \texttt{star\_edges[i]} in the refill loop, divided by $m$.}
 
 This is the second case of the hub analysis in \cref{sec:analysis}. In a
@@ -117,7 +119,7 @@ branches is larger, 1.70M against 0.46M. Our cycle estimate, at 15 cycles per
 misprediction, puts \qk{} ahead on both graphs (88M against 153M cycles on
 $G(n,m)$), and so did the laptop. The Zen~4 core does not: the two tie on
 $G(n,m)$ (19.0 against 18.1\,ms) and \kbest{} is $1.65\times$ faster on
-$K_{2000}$, the graph where it saves the most mispredictions. Where the count
+$K_{2000}$ (\cref{tab:ops}), the graph where it saves the most mispredictions. Where the count
 of instructions favours one algorithm and the count of mispredictions the
 other, the winner depends on what a misprediction costs relative to an
 instruction on the core at hand, and the operation count cannot decide it.
@@ -128,7 +130,7 @@ $k\approx\frac12n\ln n$ Kruskal stops long before it would reach those edges:
 \qk{} leaves them, unsorted, in the right halves of its first partitions.
 Dropping an edge is worth something only if the algorithm would otherwise
 sort it, that is, only when $k$ is a large share of $m$. That is family 2,
-where \kbest{} is faster than \qk{} by up to $8.5\times$.
+where \kbest{} is faster than \qk{} by up to $8.5\times$ (\cref{tab:ops}).
 
 \paragraph{Against \fk{} on family 2: locality.} Here the counts are close
 (\cref{tab:ops}), and the previous subsections explain the difference in time: \fk{} reads
@@ -139,7 +141,7 @@ the amount of this random work. \kbest{} ties or is slightly faster where it
 pops at most 4\% of the edges and its refills read at most $1.5\,m$ (the two
 block models, $0.91$ and $1.03$). It is $1.29\times$ slower on gplus-ego
 (refills $2.25\,m$), $2.00\times$ on twitter-ego (15\% of the edges popped),
-and $1.7$--$1.9\times$ on the hub family, where it pops a quarter of the
+and $1.7$--$1.9\times$ on the hub family (\cref{tab:hubs}), where it pops a quarter of the
 edges. The same random work explains why, on the hub family, it is only
 4--11\% faster than \qk{}, which sorts every edge but does it in sequential
 passes.

@@ -48,7 +48,7 @@ $\Pr[G_i\text{ connected}]\to e^{-e^{-c}}$~\cite{erdos1959random}. Hence
 independently of $m$. This is the source of the bound of \qk{}. On $K_{2000}$
 the prediction is $\frac12\,2000\,(\ln 2000+0.58)\approx 8{,}200$ (0.58 is the
 mean of the limit law of $c$), and \qk{} extracts $7{,}397$ edges, $0.4\%$ of
-$m$. A dense $G(n,m)$ behaves the same way, since a uniform subset of a
+$m$ (\cref{tab:ops}, row \texttt{uniform/complete}). A dense $G(n,m)$ behaves the same way, since a uniform subset of a
 uniform random graph is again uniform.
 
 \paragraph{Other graphs.} The same computation for a vertex of degree
@@ -67,7 +67,8 @@ about $m\,L/(L+1)$. A bridge between two dense parts has the same effect.
 bridge between communities at the top of the order ($w=1$), and the forest
 needs those bridges, so Kruskal reads almost the whole list:
 $k/m=0.93$--$1.00$ on every Jaccard graph of \cref{tab:ops}, and $0.98$ on the
-block model whose in-block edges are lighter than its bridges. The
+block model whose in-block edges are lighter than its bridges (row
+\texttt{sbm/dense-light-in}). The
 $\Theta(n\log n)$ regime is the exception among the graphs we measure, not the
 rule.
 
@@ -286,33 +287,31 @@ and the first refills add $\mathbb{E}[m]$.
 
 The proof only requires a star to have fewer than $n$ edges. Storing every edge
 in both stars would double the constant and leave the order unchanged. The
-constant itself is loose, mainly because we use probability $1$ up to
-$\lambda=8$ and allow one refill per extraction. On the three uniform graphs of
-\cref{tab:ops} the counters read $1.05$--$1.11\,m$, with about one \find{} per
-edge read. Almost all of these reads belong to the first refill of each star,
-since a refill keeps only $18$--$20\%$ of the edges it reads.
+constant is loose for two reasons. The proof treats $u$ and $v$ as not connected
+until $\lambda=8$, although they are usually connected much earlier, and it
+counts one refill per extraction. On the three uniform graphs of \cref{tab:ops}
+the refills read only $1.05$--$1.11\,m$ edges, with about one \find{} per edge
+read. Most of these reads belong to the first refill of each star, because all
+the refills together keep only $0.18$--$0.20\,m$ edges for the later ones to
+read.
 
-The only other term that can exceed $m$ is the heap, whose cost depends on the
-number $P$ of extractions.
+It remains to bound the cost of the heap, which depends on the number $P$ of
+extractions.
 
 \begin{corollary}
 \label{cor:uniform}
 On $G(n,\rho)$ with independent uniform weights and constant $K$,
-$\mathbb{E}[T]=O(\mathbb{E}[m]+n\log^2n)$ for every $\rho\in(0,1]$.
+$\mathbb{E}[T]=O(\mathbb{E}[m]+n\log^2n)$ for every $\rho\in(0,1]$, the bound of
+\qk{}.
 \end{corollary}
 \begin{proof}
-We first show that $\mathbb{E}[P]=O(n\log n)$. No edge is extracted twice, so
-$P\le m$. If $n\rho\le4\ln n$, then
-$\mathbb{E}[P]\le\mathbb{E}[m]\le\rho n^2/2\le2n\ln n$. If $n\rho>4\ln n$, take the
-weight $w_0=4\ln n/(n\rho)<1$, for which $\lambda=4\ln n$. The previous proof
-bounds the probability that a given vertex lies in a component
-of at most $n/2$ vertices by $e^{1-\lambda/2}/0.6$ when $\lambda\ge8$, which
-holds for $n\ge8$. If $G^{w_0}$ is not connected, some vertex does, so this
-happens with probability at most $n\,e^{1-2\ln n}/0.6=O(1/n)$. In that case we
-use $P\le m\le n^2/2$, which adds $O(n)$ to the expectation. Otherwise the tree
-is complete at weight $w_0$, every extracted edge is in $G^{w_0}$, and
-$G^{w_0}$ has at most $\rho w_0n^2/2=2n\ln n$ edges in expectation. In both
-cases $\mathbb{E}[P]\le2n\ln n+O(n)$.
+\kbest{} extracts at most the $k$ edges that Kruskal reads. On $K_n$ we have
+$\mathbb{E}[k]=\frac12n\ln n+O(n)$, the value on which the bound of \qk{} also
+rests~\cite{navarro2010sorting}. This is an upper bound for every $\rho$.
+Keeping only the edges of $K_n$ of weight at most $\rho$ gives $G(n,\rho)$ with
+the weights in the same order, so Kruskal reads the same edges on both graphs and
+stops at the same point, or earlier if the edges of $G(n,\rho)$ run out. Hence
+$\mathbb{E}[P]=O(n\log n)$, and the heap costs $O(n\log^2n)$.
 
 By \cref{prop:kbest,prop:uniform},
 \[
@@ -325,11 +324,10 @@ By \cref{prop:kbest,prop:uniform},
 The insertions are $O(nK^2\ln\frac{m}{nK})=O(n\log n)$ because $m<n^2$.
 \end{proof}
 
-On a dense graph, $m=\Theta(n^2)$, the heap term vanishes against $m$ and
-$T=\Theta(m)$: about two reads and one \find{} per edge. On $K_{2000}$,
-$m\approx2\cdot10^6$ while $k\log_2n\approx8\cdot10^4$, $4\%$ of $m$. The heap
-term matters only when $m=O(n\log^2n)$, that is, for an average degree of
-$O(\log^2n)$.
+On a dense graph $m=\Theta(n^2)$, so the heap term vanishes against $m$ and
+$T=\Theta(m)$, with about two reads and one \find{} per edge. On $K_{2000}$,
+$m\approx2\cdot10^6$ while $k\log_2n\approx8\cdot10^4$, $4\%$ of $m$
+(\cref{tab:ops}).
 
 \paragraph{Family 2: hubs whose neighbourhood is linked first.} Let $h$ be a hub
 with a star of $d$ edges, and suppose that its neighbours form $\gamma$ groups of
@@ -351,7 +349,7 @@ We test this estimate on graphs of 3M vertices divided into groups, with 20
 inside edges and one random bridge per vertex, to which we add 50 hubs of degree
 $d=50{,}000$, each linked to all the vertices of $\gamma$ groups
 (\texttt{tools/gen\_mst\_hubs.c}). The refills read $1.31$--$1.39\,m$ for
-$\gamma=1$ and $\gamma=10$. For $\gamma=1000$ they read $2.27\,m$, well below the
+$\gamma=1$ and $\gamma=10$ (\cref{tab:hubs}). For $\gamma=1000$ they read $2.27\,m$, well below the
 estimate of about $14\,m$, because a bridge between two groups of the same hub
 also has the hub as a common neighbour and merges the groups before the hub
 reaches them. The real Jaccard graphs of \cref{tab:ops} lie in the same range,
@@ -378,8 +376,9 @@ $d/(K\delta)$ refills that read about $d$ edges each, and
 The hub family with $\gamma=1$ and uniform weights falls into this case. With 50
 hubs of degree $d=50{,}000$, $\delta=20$ and $K=3$ the estimate is $58.7\,m$ and
 the counter reads $59.2\,m$. \kbest{} takes 21\,s on this graph and \fk{} takes
-1.3\,s. On the Chung--Lu graph, whose hubs have mostly unlinked neighbours, the
-refills read $10.2\,m$.
+1.3\,s (\cref{tab:hubs}, last row). On the Chung--Lu graph, whose hubs have
+mostly unlinked neighbours, the refills read $10.2\,m$ (\cref{tab:ops}, row
+\texttt{powerlaw/mid}).
 
 \paragraph{Vertex numbering.} Both estimates assume that the edges of the hub are
 stored in its own star, which requires the hub to have a smaller id than its
@@ -399,8 +398,8 @@ where $k\approx m$, it sorts the whole list: $O(m\log m)$.
 \paragraph{\fk{}.} Its bound, $O(m+n\log n\log\frac mn)$, holds on every
 graph with random weights, because the survival argument of
 \cref{sec:related} uses only the fact that a graph on $n$ vertices has at most
-$n-1$ bridges. It does not depend on $k$ or on the hubs. The counters show
-$2.0$--$4.2\,m$ edges read by the splits, each copied once or twice, and
+$n-1$ bridges. It does not depend on $k$ or on the hubs. The counters of
+\cref{tab:ops} show $2.0$--$4.2\,m$ edges read by the splits, each copied once or twice, and
 $0.005$--$1.4\,m$ filter tests.
 
 \begin{table}[t]
@@ -423,8 +422,9 @@ Putting the three costs side by side:
   % writes: results/ops-writes-20261217/ops_uniform.txt (build with -DMST_STATS, one run)
   \item \emph{Family 1.} On dense graphs the three bounds are linear in $m$, so
         the constants decide. All three read the list about twice (\qk{}
-        $3.5\,m$ on the graph of lowest degree). They differ in writes and \find{} calls. On the three uniform graphs of
-        \cref{tab:ops} \kbest{} writes $0.2\,m$ edges, since its first scan
+        $3.5\,m$ on the graph of lowest degree). They differ in writes
+        and \find{} calls. On the three uniform graphs of \cref{tab:ops}, where
+        we also counted the writes, \kbest{} writes $0.2\,m$ edges, since its first scan
         writes nothing and a refill writes only what it keeps, \qk{} writes
         $0.9$--$1.5\,m$ with its swaps, and \fk{} about $3\,m$, because a split
         copies the light edges out and back. In exchange \kbest{} makes about
@@ -439,7 +439,7 @@ Putting the three costs side by side:
         \kbest{} in a refill and \fk{} in a filter. \kbest{} should be faster than
         \qk{} by a logarithmic factor, and tie with \fk{}: $2.2$--$3.3\,m$ reads and
         $0.9$--$2.2\,m$ \find{} calls against $3$--$4\,m$ reads with copies
-        and $1$--$1.4\,m$ \find{} calls.
+        and $1$--$1.4\,m$ \find{} calls (\cref{tab:ops}).
   \item \emph{Family 3.} \kbest{} pays $d^2/(K\delta)$ per hub and is slower
         than both.
 \end{itemize}
