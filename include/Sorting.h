@@ -53,6 +53,14 @@ typedef struct
 #define QUICK__CHECK_W(a) ((void)sizeof(&(a)->w - (double*)0))
 // Offset in bytes of w inside the element, computed from the pointer (nothing is read)
 #define QUICK__W_OFF(a) ((size_t)((char*)&(a)->w - (char*)(a)))
+
+/* Operation counts: a source file that wants them defines this hook before
+ * including the header. It is called once per partition with the elements
+ * read and the swaps done (each writes two elements). Nothing by default. */
+#ifndef QUICK_ON_PARTITION
+#define QUICK_ON_PARTITION(reads, swaps) ((void)(swaps))
+#endif
+
 #define QUICK__FORCE_INLINE static inline __attribute__((always_inline))
 
 /* Split point of edges[p..q] (see quick__partition), -1 on a bad range */
@@ -117,6 +125,7 @@ QUICK__FORCE_INLINE int quick__partition(void* a, size_t es, size_t w_off, int c
     // SORTED EITHER WAY (A LIST GROUPED BY SOURCE CAN BE). THE MEDIAN OF
     // edges[p], edges[mid], edges[q] MOVES TO p AND IS THE PIVOT, SO THE SPLIT
     // POINT KEEPS ITS GUARANTEE j < q
+    size_t swaps = 0; // only for QUICK_ON_PARTITION, dead code otherwise
     if (q - p >= 2)
     {
         int    mid = p + (q - p) / 2;
@@ -128,7 +137,10 @@ QUICK__FORCE_INLINE int quick__partition(void* a, size_t es, size_t w_off, int c
         else
             median = wp < wq ? p : (wm < wq ? q : mid);
         if (median != p)
+        {
             quick__swap(a, es, p, median);
+            swaps++;
+        }
     }
 
     double pivot   = quick__w(a, es, w_off, p);
@@ -149,10 +161,12 @@ QUICK__FORCE_INLINE int quick__partition(void* a, size_t es, size_t w_off, int c
 
         if (e_minus >= e_plus)
         {
+            QUICK_ON_PARTITION((size_t)(q - p) + 1, swaps);
             return e_plus;
         }
 
         quick__swap(a, es, e_minus, e_plus);
+        swaps++;
     }
 }
 

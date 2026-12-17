@@ -48,6 +48,9 @@ typedef struct
     unsigned long long fk_filter_tests; /* edges tested by a filter                        */
     unsigned long long fk_filter_drops; /* edges a filter dropped                          */
     unsigned long long fk_sorted;       /* edges sorted in the base segments               */
+    unsigned long long fk_writes;       /* edges written by the splits and their copy back */
+    unsigned long long qs_reads;        /* any quicksort: elements read by the partitions  */
+    unsigned long long qs_writes;       /* elements written by their swaps, two per swap   */
 } MstStats;
 
 extern MstStats mst_stats;
