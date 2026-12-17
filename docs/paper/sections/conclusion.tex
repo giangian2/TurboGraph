@@ -35,13 +35,10 @@ refills reread it again and again, up to ten times the whole edge list on a
 power-law graph. A radix heap and an explicit software prefetch recover up to
 56\% and 52\%, but not the gap.
 
-Two lessons generalise. First, an operation count that ignores the access
-pattern can rank algorithms in the wrong order: two algorithms with the same
-bound and the same instruction count can differ by $2\times$ because one
-streams and the other jumps. Second, a baseline must be implemented as
-published. An earlier version of our \fk{}, which ran in rounds with one filter
-per round, made \kbest{} look competitive. Only the recursive algorithm, which
-filters before every heavy part, showed the real gap.
+One lesson generalises. An operation count that ignores the access pattern can
+rank algorithms in the wrong order, since two algorithms with the same bound and
+the same instruction count can differ by $2\times$ because one streams and the
+other jumps.
 
 \paragraph{Future work.} \kbest{} needs a memory layout in which the stars it
 visits next are close to the one it visits now: for instance, renumbering the

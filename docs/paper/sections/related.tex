@@ -49,8 +49,7 @@ n\log^2 n)$ expected time. The bound rests on this value of $k$, which does
 not hold on every graph: one vertex of degree one is enough to make $k\ge
 m/2$ in expectation (\cref{sec:k}). We use IQS twice: as the \qk{} baseline,
 and as a lazy quicksort per star (\emph{quick star}), whose minima are merged
-through a $d$-ary heap. Quick star was the first form of the per-star idea, and
-the one that \kbest{} replaces.
+through a $d$-ary heap.
 
 \paragraph{\fk{}.} Osipov, Sanders and Singler~\cite{osipov2009filter} split
 the edges around a pivot as in quicksort, solve the light side first, and then
@@ -74,23 +73,16 @@ as published: the pivot is the median of a random sample of $\sqrt{k}$ weights
 of a segment of $k$ edges, the light part is solved before the heavy one, the
 heavy part is filtered against the forest built so far, and segments of at
 most $n/4$ edges are sorted and scanned directly. The split is stable, so every
-segment stays grouped by source and \find$(u)$ is computed once per star. An
-earlier version of ours ran \fk{} in rounds, with a sampled threshold and one
-global light buffer per round. That version filters only once per round, and
-it made \kbest{} look better than it is.
+segment stays grouped by source and \find$(u)$ is computed once per star.
 
 \paragraph{Filtering and sampling.} Katriel, Sanders and
 Träff~\cite{katriel2003cycle} filter with the cycle property: they compute an
-MSF of a random sample and discard the edges it proves heavy. The idea goes
-back to the linear-time randomised algorithm of Karger, Klein and
-Tarjan~\cite{karger1995randomized}.
+MSF of a random sample and discard the edges it proves heavy.
 
 \paragraph{Caches and priority queues.} The cost of a heap on real hardware is
 dominated by cache misses, not by comparisons. LaMarca and
 Ladner~\cite{lamarca1996heaps} showed that aligned $d$-ary heaps are faster than
-binary heaps for this reason. Sanders~\cite{sanders2000sequence} designed sequence
-heaps to reduce cache misses.
-Since Kruskal's extractions are monotone, a radix
+binary heaps for this reason. Since Kruskal's extractions are monotone, a radix
 heap~\cite{ahuja1990radix} can replace the comparison heap. These works study
 the priority queue on its own. Our results show the same effect one level up:
 the access pattern of the \emph{whole} algorithm decides its speed, not the
