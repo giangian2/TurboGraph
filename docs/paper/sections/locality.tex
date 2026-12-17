@@ -6,7 +6,7 @@ machine with Callgrind~\cite{nethercote2007valgrind}. We count only the two
 functions under study, and run every profile twice: with and without the
 simulated hardware prefetcher (\texttt{--simulate-hwpref}), which detects
 streams of ascending or descending addresses, as the stream prefetchers of real
-cores do~\cite{intel2023optimization}. Callgrind models two levels; we give it
+cores do. Callgrind models two levels; we give it
 the geometry of one Zen~4 core, a 32\,KiB 8-way L1 and, as the last level, the
 16\,MiB 16-way L3 of its CCD. We set it explicitly because Valgrind reads the
 L3 of this processor as a single 64\,MiB direct-mapped cache. The simulation

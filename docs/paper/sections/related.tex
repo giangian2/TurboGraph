@@ -14,19 +14,16 @@ are kept in a union-find structure, and with union by rank and path compression
 each operation costs $O(\alpha(m,n))$ amortised~\cite{tarjan1975union}.
 All our variants share one union-find with union by rank and \emph{path
 halving}, which keeps the same bound with a single pass over the
-path~\cite{tarjan1984setunion}. The sort
-dominates, and the total is $O(m\log m)$. Our sorts are Hoare
-quicksorts~\cite{hoare1962quicksort}.
+path~\cite{tarjan1984setunion}. The sort dominates, and the total is $O(m\log m)$. Our sorts are
+quicksorts with Hoare's partition.
 
-\paragraph{Prim.} Prim~\cite{prim1957,jarnik1930} grows a single tree from a
+\paragraph{Prim.} Prim~\cite{prim1957} grows a single tree from a
 root and always adds the lightest edge leaving it. It needs a priority queue
-with decrease-key. The cost is $O(m\log n)$ with a binary heap,
-$O(m\log_{m/n} n)$ with a $d$-ary heap~\cite{johnson1975heaps} where
-$d=\max(2,m/n)$, and $O(m+n\log n)$ with a Fibonacci
-heap~\cite{fredman1987fibonacci}. Prim works on an adjacency structure (CSR),
+with decrease-key, and costs $O(m\log n)$ with the $d$-ary heap of constant $d$
+that we use. Prim works on an adjacency structure (CSR),
 not on an edge list, and building that structure has a cost of its own.
 
-\paragraph{Borůvka.} Borůvka~\cite{boruvka1926,nesetril2001boruvka} works in
+\paragraph{Borůvka.} Borůvka~\cite{boruvka1926} works in
 rounds. In each round every component selects its lightest incident edge, and
 all selected edges are contracted, in $O(m\log n)$ total. We do not measure it.
 It is related to our idea because its per-vertex minimum is the special case
@@ -86,15 +83,13 @@ it made \kbest{} look better than it is.
 Träff~\cite{katriel2003cycle} filter with the cycle property: they compute an
 MSF of a random sample and discard the edges it proves heavy. The idea goes
 back to the linear-time randomised algorithm of Karger, Klein and
-Tarjan~\cite{karger1995randomized}. The best deterministic bound is
-$O(m\,\alpha(m,n))$, by Chazelle~\cite{chazelle2000mst}.
+Tarjan~\cite{karger1995randomized}.
 
 \paragraph{Caches and priority queues.} The cost of a heap on real hardware is
 dominated by cache misses, not by comparisons. LaMarca and
 Ladner~\cite{lamarca1996heaps} showed that aligned $d$-ary heaps are faster than
 binary heaps for this reason. Sanders~\cite{sanders2000sequence} designed sequence
-heaps around the external-memory model~\cite{aggarwal1988io}, in which a scan of
-$N$ items costs $N/B$ transfers while a random access costs a whole transfer.
+heaps to reduce cache misses.
 Since Kruskal's extractions are monotone, a radix
 heap~\cite{ahuja1990radix} can replace the comparison heap. These works study
 the priority queue on its own. Our results show the same effect one level up:

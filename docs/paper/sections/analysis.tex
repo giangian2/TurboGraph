@@ -38,7 +38,7 @@ belongs to $n-1$ of the $\binom n2$ edges, so a random edge touches it with
 probability $2/n$, and $v$ is still isolated in $G_i$ with probability
 $(1-2/n)^i\approx e^{-2i/n}$. The expected number of isolated vertices,
 $n\,e^{-2i/n}$, drops below one at $i\approx\frac12 n\ln n$. Before that point
-$G_i$ cannot be connected; after it, it is, because a set of $s\ge2$
+$G_i$ cannot be connected. After it, it is, because a set of $s\ge2$
 vertices is cut off with probability about $e^{-2i\,s(n-s)/n^2}$, far smaller
 than for $s=1$. Erdős and Rényi made this exact: for $i=\frac12n(\ln n+c)$,
 $\Pr[G_i\text{ connected}]\to e^{-e^{-c}}$~\cite{erdos1959random}. Hence
@@ -125,6 +125,8 @@ has become internal. So $d_{r+1}(u)\le d_r(u)-K$, and
   \quad\text{and}\quad
   T_E\le\sum_u\Big(\frac{d(u)^2}{2K}+d(u)\Big).
 \]
+We write $T_E(u)=\sum_{r\ge1}d_r(u)$ for the refill reads of one star, so that
+$T_E=\sum_uT_E(u)$.
 
 \begin{proposition}
 \label{prop:kbest}
@@ -133,15 +135,15 @@ With random weights, \kbest{} costs
   T=m+O\Big(nK^2\ln\frac{m}{nK}\Big)+O\big((n+P)\log n\big)+T_E,
 \]
 where each of the $T_E$ refill reads also costs at most one \find{}. If no
-star is extracted from more than $K$ times, $T_E=0$. If moreover
+buffer runs out before the forest is complete, $T_E=0$. If moreover
 $k=O(n\log n)$ and $K=O(1)$, then $P\le k$ and $T=O(m+n\log^2 n)$, the bound
 of \qk{}.
 \end{proposition}
 
 The proposition is exact but leaves $T_E$ open, and $T_E$ is where the three
 families differ. The condition $T_E=0$ almost never holds: on a homogeneous
-graph each vertex is extracted from about $\frac12\ln n$ times, which exceeds
-$K=3$ as soon as $n>e^6\approx400$.
+graph each star is extracted from up to about $\frac12\ln n$ times on average,
+and the slots skipped as internal empty the buffer even sooner.
 
 \subsection{Three families of graphs}
 \label{sec:families}
@@ -149,91 +151,242 @@ $K=3$ as soon as $n>e^6\approx400$.
 What decides $T_E$ is whether the edges of a star have become internal by
 the time the star is refilled. That depends on two things: whether the far
 ends of the star are linked among themselves, and whether those links are
-lighter than the edges of the star.
+lighter than the edges of the star. For the first family we prove a bound on
+$T_E$. The other two contain hubs, which is where we expected \kbest{} to gain
+or lose the most, and for them we estimate the refill reads $T_E(h)$ of a single
+hub $h$.
 
-\paragraph{Family 1: homogeneous graphs, random weights.} Take a star of size
-$d$. Its $K$-th lightest edge has weight about $K/(d+1)$, and when Kruskal
-reaches that weight it has read about $mK/d$ edges. For a star of average
-size, $d\approx m/n$, that is $Kn$ edges: a random graph of average degree
-$2K=6$. A random graph of average degree $c$ has a giant component holding a
-fraction $\theta$ of the vertices, with $\theta=1-e^{-c\theta}$; for $c=6$,
-$\theta=0.9975$. So at its first refill almost every far end of the star is
-already in the tree of $u$, and the refill drops almost the whole star.
-Larger stars are refilled earlier: in $K_n$ the star of a vertex with a small
-id holds about $n$ edges and is refilled after $Kn/2$ edges, at average
-degree $K$, where $\theta=0.94$. If a refill keeps a fraction $q$ of the star,
-the refills read $d+qd+q^2d+\dots=d/(1-q)$, and with $q$ small,
+\paragraph{Family 1: homogeneous graphs, random weights.} We model this
+family with the random graph $G(n,\rho)$, in which each of the $\binom n2$
+possible edges among $n$ vertices is present independently with probability
+$\rho$. The expected number of edges is $\mathbb{E}[m]=\rho\binom n2$, and
+$\rho=1$ gives the complete graph $K_n$. We show that the refills read $O(m)$
+edges in expectation at every density.
+
+The moment at which a star is refilled is hard to predict. A single extraction
+from $S(u)$ can connect $u$ to the far ends of all the other buffered edges,
+which are then skipped, so a refill does not have to wait for $K$ extractions.
+The bound therefore relies only on two facts that always hold. Every refill of
+$S(u)$ directly follows an extraction from $S(u)$, so there is at most one refill
+per extraction. The first refill of $S(u)$ reads $d(u)$ edges, while each later
+one reads only the edges kept by the previous refill, which were external at
+that time.
+
+It follows that an edge $(u,v)$ is read again only while $u$ and $v$ are not
+connected, and at most once for each edge that leaves $S(u)$ during that time. A
+star has about $n\rho$ edges at most, and we show that two vertices become
+connected on average within a fraction $9/(n\rho)$ of the weight range. Hence
+about nine edges leave the star while $(u,v)$ is external. In a sparser graph
+the stars are shorter but the vertices take longer to connect, and the two
+effects cancel.
+
+Only the order of the weights matters, so we take them independent and uniform
+in $[0,1]$. Let $G^{w}$ be the graph of the edges of weight at most $w$. The
+\emph{bottleneck} $B(u,v)$ is the smallest $w$ for which $G^{w}$ connects $u$
+and $v$, or $1$ if they are never connected. When Kruskal has reached weight
+$w$, the edge $(u,v)$ is external exactly when $w<B(u,v)$. We write $v\in S(u)$
+for $(u,v)\in S(u)$.
+
+\begin{lemma}
+\label{lem:refill}
+On any graph with independent uniform weights,
 \[
-  T_E\approx m,\qquad T\approx 2m\ \text{reads}+m\ \find{}+O(k\log n)
-  =O(m+n\log^2n).
+  \mathbb{E}[T_E]\;\le\; m+\sum_u d(u)\sum_{v\in S(u)}\mathbb{E}[B(u,v)].
 \]
-The counters agree: the refills read $1.05$--$1.11\,m$ on the three uniform
-graphs of \cref{tab:ops}, with one \find{} per edge read. They keep 18--20\% of
-what they read, more than $1-\theta$, because a star whose own vertex is still
-outside the giant keeps almost all of its edges; but the forest is complete
-before most of them are read a second time.
-
-\paragraph{Family 2: hubs whose neighbourhood is linked first.} Let a hub $h$
-own a star of $d$ edges, and let its neighbourhood $N(h)$ be split into
-$\gamma$ pieces, each connected by edges lighter than the edges of $h$. When
-the edges of $h$ come, every piece is already one tree. Extracting one edge
-of $h$ into a piece joins the whole piece to the tree of $h$, and the next
-refill drops every other edge of $h$ into it. With pieces of $d/\gamma$
-vertices, a refill therefore removes about $K\,d/\gamma$ edges, and
+\end{lemma}
+\begin{proof}
+The first refills read at most $\sum_ud(u)=m$ edges, and each later refill reads
+only edges kept by the previous one, so it remains to bound the number of edges
+kept. A refill that follows the extraction of $e\in S(u)$, of weight $w(e)$,
+keeps only edges $(u,v)$ whose ends are not connected in $G^{w(e)}$. Let
+$I(u,e,v)$ be $1$ if $u$ and $v$ are not connected in $G^{w(e)}$ and $0$
+otherwise. Since each extraction is followed by at most one refill, all the
+refills together keep at most
 \[
-  T_E(h)\approx\sum_{j\ge0}\Big(d-j\,\frac{Kd}{\gamma}\Big)\approx
-  \frac{d\,\gamma}{2K}\ \ (\gamma\ge K),\qquad T_E(h)\approx d\ \ (\gamma\le K).
+  \sum_u\sum_{e\in S(u)}\sum_{v\in S(u)}I(u,e,v)
 \]
-A star whose neighbourhood is one piece costs two reads, the same as in
-family 1. Jaccard weights produce this order by themselves: any edge between
-two neighbours $x,y$ of $h$ has $h$ among its common neighbours, so it is
-lighter than it would otherwise be, while the edge $(h,x)$ has Jaccard
-similarity at most $\deg(x)/d$, close to $0$ for a large hub, and so a
-distance close to $1$. The hubs come last.
+edges. We now fix $u$, $e$ and $v$ and compute the expectation of $I(u,e,v)$. The
+weight $w(e)$ is uniform in $[0,1]$, and averaging over its value gives
+\begin{align*}
+  \mathbb{E}[I(u,e,v)]
+  &=\int_0^1\Pr\big[u,v\text{ not connected in }G^{w}\,\big|\,w(e)=w\big]\,dw\\
+  &\le\int_0^1\Pr\big[u,v\text{ not connected in }G^{w}\big]\,dw\\
+  &=\int_0^1\Pr[B(u,v)>w]\,dw\;=\;\mathbb{E}[B(u,v)].
+\end{align*}
+The inequality holds because the condition $w(e)=w$ places $e$ in $G^{w}$ and
+leaves the other weights unchanged, and an additional edge can connect two
+vertices but never disconnect them. The last two equalities follow from the
+definition of $B$ and from the integral form of the expectation of a variable in
+$[0,1]$. The result does not depend on $e$, so summing over the $d(u)$ edges
+$e\in S(u)$ gives the factor $d(u)$.
+\end{proof}
 
-We built a family to test this (\texttt{tools/gen\_mst\_hubs.c}): 3M vertices
-in groups with 20 inside edges per vertex and one random bridge per vertex,
-and 50 hubs of degree $d=50{,}000$, each linked to every vertex of
-$\gamma$ groups of its own, with Jaccard weights. The hubs have the smallest
-ids, so each star holds the whole neighbourhood. With $\gamma=1$ (one group of
-50k) and with $\gamma=10$, chained or not, the refills read $1.31$--$1.39\,m$:
-linear, as predicted. With $\gamma=1000$ groups of 50 they read $2.27\,m$,
-much less than the $\approx14\,m$ that 1000 separate pieces would cost. The
-reason is again Jaccard: a bridge between two groups of the same hub has the
-hub as a common neighbour, so it is lighter than the hub edges, and it merges
-the two pieces before the hub needs them. The real Jaccard graphs of
-\cref{tab:ops} are in the same range ($1.2$--$2.25\,m$).
+\begin{proposition}
+\label{prop:uniform}
+On $G(n,\rho)$ with independent uniform weights,
+$\mathbb{E}[T_E]\le 10\,\mathbb{E}[m]$ for every $n$ and every $\rho\in(0,1]$.
+In particular $\mathbb{E}[T_E]\le10m$ on $K_n$. This holds whichever endpoint
+stores each edge, as long as the choice is fixed before the edges and the
+weights are drawn.
+\end{proposition}
+\begin{proof}
+We first bound $\mathbb{E}[B(u,v)]$. An edge is in $G^{w}$ when it exists and
+weighs at most $w$, which happens with probability $\rho w$. We set
+$\lambda=n\rho w$, which is about the average degree of $G^{w}$, so that this
+probability becomes $\lambda/n$. If $u$ and $v$ are not connected, their
+components are disjoint and at least one of them has at most $n/2$ vertices. By
+symmetry,
+\[
+  \Pr[u,v\text{ not connected in }G^{w}]\;\le\;
+  2\Pr[\text{the component of $u$ has at most $n/2$ vertices}].
+\]
+For the component of $u$ to have exactly $s$ vertices, all the edges of some
+spanning tree on these vertices must be present and all the $s(n-s)$ edges that
+leave them must be absent. The other $s-1$ vertices can be chosen in
+$\binom{n-1}{s-1}$ ways, and by Cayley's formula there are $s^{s-2}$ trees on $s$
+vertices. For $s\le n/2$ the probability is therefore at most
+\[
+  \binom{n-1}{s-1}\,s^{s-2}\Big(\frac{\lambda}{n}\Big)^{s-1}
+  \Big(1-\frac\lambda n\Big)^{s(n-s)}
+  \;\le\;\frac{\lambda^{s-1}s^{s-2}}{(s-1)!}\,e^{-\lambda s/2}
+  \;\le\;\frac1\lambda\,x^s,\qquad x=\lambda\,e^{1-\lambda/2}.
+\]
+The first inequality uses $\binom{n-1}{s-1}\le n^{s-1}/(s-1)!$ together with
+$1-y\le e^{-y}$ and $n-s\ge n/2$, and the second uses
+$s^{s-2}/(s-1)!\le s^s/s!\le e^s$. When $\lambda\ge8$ we have
+$x\le8e^{-3}<0.4$, and summing the geometric series over $s\ge1$ gives
+\[
+  \Pr[u,v\text{ not connected in }G^{w}]\;\le\;
+  \frac{2}{\lambda}\cdot\frac{x}{1-x}\;\le\;\frac{2}{0.6}\,e^{1-\lambda/2}.
+\]
+When $\lambda<8$ we bound the probability by $1$. Since $w=\lambda/(n\rho)$, we
+obtain
+\[
+  \mathbb{E}[B(u,v)]\;\le\;
+  \frac1{n\rho}\Big(8+\frac{2}{0.6}\int_8^\infty e^{1-\lambda/2}\,d\lambda\Big)
+  \;<\;\frac{9}{n\rho}.
+\]
+
+We now sum over the stars. The sum in \cref{lem:refill} has one term for each
+pair of edges $(u,b)$ and $(u,v)$ in the same star. Let $n_u<n$ be the number of
+possible edges assigned to the star of $u$, so that $\sum_un_u=\binom n2$. There
+are at most $n_u^2$ such pairs, and two distinct edges both exist with
+probability $\rho^2$. Knowing that they exist can only connect $u$ and $v$
+earlier, so the bound on the bottleneck still applies. A pair made of the same
+edge twice contributes nothing, because an extracted edge connects its own ends.
+The expected value of the sum is then at most
+\[
+  \sum_u n_u^2\,\rho^2\cdot\frac{9}{n\rho}
+  \;=\;\frac{9\rho}{n}\sum_un_u^2
+  \;\le\;9\rho\sum_un_u
+  \;=\;9\rho\binom n2\;=\;9\,\mathbb{E}[m],
+\]
+and the first refills add $\mathbb{E}[m]$.
+\end{proof}
+
+The proof only requires a star to have fewer than $n$ edges. Storing every edge
+in both stars would double the constant and leave the order unchanged. The
+constant itself is loose, mainly because we use probability $1$ up to
+$\lambda=8$ and allow one refill per extraction. On the three uniform graphs of
+\cref{tab:ops} the counters read $1.05$--$1.11\,m$, with about one \find{} per
+edge read. Almost all of these reads belong to the first refill of each star,
+since a refill keeps only $18$--$20\%$ of the edges it reads.
+
+The only other term that can exceed $m$ is the heap, whose cost depends on the
+number $P$ of extractions.
+
+\begin{corollary}
+\label{cor:uniform}
+On $G(n,\rho)$ with independent uniform weights and constant $K$,
+$\mathbb{E}[T]=O(\mathbb{E}[m]+n\log^2n)$ for every $\rho\in(0,1]$.
+\end{corollary}
+\begin{proof}
+We first show that $\mathbb{E}[P]=O(n\log n)$. No edge is extracted twice, so
+$P\le m$. If $n\rho\le4\ln n$, then
+$\mathbb{E}[P]\le\mathbb{E}[m]\le\rho n^2/2\le2n\ln n$. If $n\rho>4\ln n$, take the
+weight $w_0=4\ln n/(n\rho)<1$, for which $\lambda=4\ln n$. The previous proof
+bounds the probability that a given vertex lies in a component
+of at most $n/2$ vertices by $e^{1-\lambda/2}/0.6$ when $\lambda\ge8$, which
+holds for $n\ge8$. If $G^{w_0}$ is not connected, some vertex does, so this
+happens with probability at most $n\,e^{1-2\ln n}/0.6=O(1/n)$. In that case we
+use $P\le m\le n^2/2$, which adds $O(n)$ to the expectation. Otherwise the tree
+is complete at weight $w_0$, every extracted edge is in $G^{w_0}$, and
+$G^{w_0}$ has at most $\rho w_0n^2/2=2n\ln n$ edges in expectation. In both
+cases $\mathbb{E}[P]\le2n\ln n+O(n)$.
+
+By \cref{prop:kbest,prop:uniform},
+\[
+  \mathbb{E}[T]=\underbrace{\mathbb{E}[m]}_{\text{first scan}}
+  +\underbrace{O(n\log n)}_{\text{insertions}}
+  +\underbrace{O(\mathbb{E}[m])}_{\text{refills}}
+  +\underbrace{O(n\log^2n)}_{\text{heap}}
+  =O(\mathbb{E}[m]+n\log^2n).
+\]
+The insertions are $O(nK^2\ln\frac{m}{nK})=O(n\log n)$ because $m<n^2$.
+\end{proof}
+
+On a dense graph, $m=\Theta(n^2)$, the heap term vanishes against $m$ and
+$T=\Theta(m)$: about two reads and one \find{} per edge. On $K_{2000}$,
+$m\approx2\cdot10^6$ while $k\log_2n\approx8\cdot10^4$, $4\%$ of $m$. The heap
+term matters only when $m=O(n\log^2n)$, that is, for an average degree of
+$O(\log^2n)$.
+
+\paragraph{Family 2: hubs whose neighbourhood is linked first.} Let $h$ be a hub
+with a star of $d$ edges, and suppose that its neighbours form $\gamma$ groups of
+equal size, each connected by edges lighter than those of $h$. Extracting one
+edge of $h$ into a group brings the whole group into the tree of $h$, and the
+remaining edges into that group become internal. The hub then needs about
+$\gamma$ extractions and $\gamma/K$ refills, while its star shrinks from $d$
+edges to none and has $d/2$ edges on average. This gives
+\[
+  T_E(h)\approx\frac{\gamma}{K}\cdot\frac d2=\frac{d\,\gamma}{2K}
+\]
+for $\gamma>K$, and $T_E(h)\approx d$ when a single refill is enough. With few
+groups the cost is linear in $d$, which is the favourable case for \kbest{}.
+Jaccard weights lead to it naturally. Two neighbours of $h$ have $h$ in common,
+which makes the edge between them lighter, whereas an edge $(h,x)$ has
+similarity at most about $\deg(x)/d$ and therefore a weight close to $1$.
+
+We test this estimate on graphs of 3M vertices divided into groups, with 20
+inside edges and one random bridge per vertex, to which we add 50 hubs of degree
+$d=50{,}000$, each linked to all the vertices of $\gamma$ groups
+(\texttt{tools/gen\_mst\_hubs.c}). The refills read $1.31$--$1.39\,m$ for
+$\gamma=1$ and $\gamma=10$. For $\gamma=1000$ they read $2.27\,m$, well below the
+estimate of about $14\,m$, because a bridge between two groups of the same hub
+also has the hub as a common neighbour and merges the groups before the hub
+reaches them. The real Jaccard graphs of \cref{tab:ops} lie in the same range,
+between $1.2$ and $2.25\,m$.
 
 \paragraph{Family 3: hubs whose neighbourhood is not linked in time.} If the
-neighbours of $h$ are leaves, no edge of $h$ ever becomes internal before it
-is extracted, every refill removes only the $K$ consumed edges, and
+neighbours of $h$ are leaves, no edge of $h$ becomes internal before it is
+extracted. Each refill removes only the $K$ edges just used, so the hub needs
+$d/K$ refills of $d/2$ edges on average and
 \[
-  T_E(h)=d+(d-K)+(d-2K)+\dots\approx\frac{d^2}{2K}.
+  T_E(h)\approx\frac dK\cdot\frac d2=\frac{d^2}{2K}.
 \]
-The neighbours need not be leaves: it is enough that their links come after
-the edges of the hub. Suppose the weights are independent of the structure
-and $N(h)$ is a random graph of internal degree $\delta$. Restricted to the
-edges of weight below $w$, $N(h)$ has average degree $\delta w$, and no giant
-component until $w_c\approx1/\delta$. Below $w_c$ the hub extracts about
-$d\,w_c=d/\delta$ edges, each into a different small piece, and its star
-hardly shrinks, so
+This quadratic cost is the unfavourable case for \kbest{}. It also appears when
+the neighbours are linked to each other but too late. Suppose that the weights
+are random and that each neighbour of $h$ has on average $\delta>1$ edges to
+other neighbours, of which about $\delta w$ are in $G^{w}$. A random graph has a
+giant component only when its average degree exceeds
+one~\cite{erdos1960evolution}, so the neighbours remain in small groups until
+$w=1/\delta$. By then about $d/\delta$ edges of $h$ have been extracted, with
+$d/(K\delta)$ refills that read about $d$ edges each, and
 \[
-  T_E(h)\approx\frac{d}{\delta K}\cdot d=\frac{d^2}{K\delta}.
+  T_E(h)\approx\frac{d}{K\delta}\cdot d=\frac{d^2}{K\delta}.
 \]
-The hub family with the same structure as $\gamma=1$ but uniform weights tests
-this: 50 hubs with $d=5\cdot10^4$, $\delta=20$ and $K=3$ give
-$50\cdot(5\cdot10^4)^2/60=2.08\cdot10^9$ reads, $58.7\,m$. The counter
-reads $59.2\,m$, and \kbest{} takes 21\,s where \fk{} takes 1.3\,s. The
-Chung--Lu graph is the same case: the neighbours of its hubs are mostly
-low-degree vertices that are not linked, and the refills read $10.2\,m$.
+The hub family with $\gamma=1$ and uniform weights falls into this case. With 50
+hubs of degree $d=50{,}000$, $\delta=20$ and $K=3$ the estimate is $58.7\,m$ and
+the counter reads $59.2\,m$. \kbest{} takes 21\,s on this graph and \fk{} takes
+1.3\,s. On the Chung--Lu graph, whose hubs have mostly unlinked neighbours, the
+refills read $10.2\,m$.
 
-\paragraph{Vertex numbering.} The quadratic cost of family~3 requires the
-edges of the hub to sit in the star of the hub, that is, the hub must have a
-smaller id than its neighbours. If it has a larger one, each of its edges sits
-in the star of a neighbour $x$, a star of at most $\deg(x)$ edges, and the
-quadratic term disappears, but so does the bulk discard of a linked
-neighbourhood (family~2). The cost of
-\kbest{} depends on the numbering of the vertices; \fk{} and \qk{} do not.
+\paragraph{Vertex numbering.} Both estimates assume that the edges of the hub are
+stored in its own star, which requires the hub to have a smaller id than its
+neighbours. Otherwise they are spread over the short stars of the neighbours, and
+both the quadratic cost and the bulk discard disappear. The cost of \kbest{}
+therefore depends on the numbering of the vertices, while that of \fk{} and
+\qk{} does not.
 
 \subsection{The baselines on the same families}
 
@@ -267,13 +420,20 @@ everywhere.}
 
 Putting the three costs side by side:
 \begin{itemize}
-  \item \emph{Family 1.} \kbest{} reads the list about twice and makes one
-        \find{} per edge; \qk{} reads it about twice, sequentially, with
-        swaps but no \find{}; \fk{} reads it about twice and writes it about
-        twice. The three bounds are linear in $m$, and the count gives no
-        reason for \kbest{} to be faster than \qk{}. It may be faster than \fk{},
-        which writes twice what \kbest{} only reads, although \kbest{} pays
-        one \find{} per edge for it.
+  % writes: results/ops-writes-20261217/ops_uniform.txt (build with -DMST_STATS, one run)
+  \item \emph{Family 1.} On dense graphs the three bounds are linear in $m$, so
+        the constants decide. All three read the list about twice (\qk{}
+        $3.5\,m$ on the graph of lowest degree). They differ in writes and \find{} calls. On the three uniform graphs of
+        \cref{tab:ops} \kbest{} writes $0.2\,m$ edges, since its first scan
+        writes nothing and a refill writes only what it keeps, \qk{} writes
+        $0.9$--$1.5\,m$ with its swaps, and \fk{} about $3\,m$, because a split
+        copies the light edges out and back. In exchange \kbest{} makes about
+        one \find{} per edge, which the other two almost never do. So \kbest{}
+        may be faster than both. Two effects limit this. The work of \kbest{}
+        per star (extractions, heap, refill) is shared by fewer edges when the
+        degree is low, and the cost of \qk{} on one graph depends on how its
+        first pivots fall, so a single instance says little about the
+        comparison with it.
   \item \emph{Family 2.} \qk{} sorts almost every edge, \kbest{} and \fk{} do
         not: both drop the edges that become internal without sorting them,
         \kbest{} in a refill and \fk{} in a filter. \kbest{} should be faster than
@@ -284,8 +444,8 @@ Putting the three costs side by side:
         than both.
 \end{itemize}
 The count leaves \kbest{} a possible advantage over \fk{} only in family 1,
-where it trades two sequential writes per edge for one \find{}, and over \qk{}
-only in family 2. The
+where it trades about three sequential writes per edge for one \find{}. Over
+\qk{} the advantage is clear in family 2 and uncertain in family 1. The
 original motivation of this work, that hubs with clustered neighbourhoods
 would favour \kbest{}, turns out to give a tie at best: \fk{} drops the same
 internal edges with its filter. \Cref{sec:results,sec:locality} show how the
