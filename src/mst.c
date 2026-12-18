@@ -5,6 +5,7 @@
 #ifdef MST_STATS
 #define QUICK_ON_PARTITION(reads, swaps)                                                           \
     (mst_stats.qs_reads += (reads), mst_stats.qs_writes += 2 * (unsigned long long)(swaps))
+#define UF_ON_FIND() ((void)mst_stats.finds++)
 #endif
 #include "../include/Sorting.h"
 #include "../include/UnionFInd.h"
@@ -1289,11 +1290,11 @@ void mst_stats_print(FILE* out, const char* graph, const char* variant, size_t m
             "STATS %s %s m=%zu kb_scan=%.3f kb_refills=%llu kb_refill_reads=%.3f "
             "kb_refill_finds=%.3f kb_refill_kept=%.3f kb_skipped=%llu kb_pops=%llu "
             "qk_k=%llu qk_k/m=%.4f fk_split=%.3f fk_filter_tests=%.3f fk_filter_drops=%.3f "
-            "fk_sorted=%.4f fk_writes=%.3f qs_reads=%.3f qs_writes=%.3f\n",
+            "fk_sorted=%.4f fk_writes=%.3f qs_reads=%.3f qs_writes=%.3f finds=%.3f\n",
             graph, variant, m, s->kb_scan / d, s->kb_refills, s->kb_refill_reads / d,
             s->kb_refill_finds / d, s->kb_refill_kept / d, s->kb_skipped, s->kb_pops,
             s->qk_extracted, s->qk_extracted / d, s->fk_split_reads / d, s->fk_filter_tests / d,
             s->fk_filter_drops / d, s->fk_sorted / d, s->fk_writes / d, s->qs_reads / d,
-            s->qs_writes / d);
+            s->qs_writes / d, s->finds / d);
 }
 #endif

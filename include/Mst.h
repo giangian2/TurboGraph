@@ -51,6 +51,7 @@ typedef struct
     unsigned long long fk_writes;       /* edges written by the splits and their copy back */
     unsigned long long qs_reads;        /* any quicksort: elements read by the partitions  */
     unsigned long long qs_writes;       /* elements written by their swaps, two per swap   */
+    unsigned long long finds;           /* any variant: every find, two per union          */
 } MstStats;
 
 extern MstStats mst_stats;

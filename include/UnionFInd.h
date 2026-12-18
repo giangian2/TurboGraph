@@ -11,6 +11,11 @@
 #define UF_TYPE DEFAULT_UF_TYPE
 #endif
 
+// Called once per find, before the walk: a counter can hook here
+#ifndef UF_ON_FIND
+#define UF_ON_FIND() ((void)0)
+#endif
+
 #ifndef UF_NULL_VALUE
 #define UF_NULL_VALUE ((UF_TYPE) - 1)
 #endif
@@ -126,6 +131,8 @@ static inline UF_TYPE uf__find(uf_header_t* uf_header, UF_TYPE u)
         return UF_NULL_VALUE;
     }
 #endif
+
+    UF_ON_FIND();
 
     UF_TYPE* parent = uf__parent(uf_header);
 
