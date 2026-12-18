@@ -9,10 +9,7 @@ streams of ascending or descending addresses, as the stream prefetchers of real
 cores do. Callgrind models two levels; we give it
 the geometry of one Zen~4 core, a 32\,KiB 8-way L1 and, as the last level, the
 16\,MiB 16-way L3 of its CCD. We set it explicitly because Valgrind reads the
-L3 of this processor as a single 64\,MiB direct-mapped cache. The profiles were
-taken on another host, an Intel i5-7200U. The simulated geometry does not depend
-on the host, and the instruction counts agree to the unit with those obtained on
-the test machine. We estimate
+L3 of this processor as a single 64\,MiB direct-mapped cache. We estimate
 cycles as $I_r + 10\,(\text{L1 misses}) + 100\,(\text{LL misses}) +
 15\,(\text{mispredicted branches})$. \Cref{tab:cachesim} gives the counts on
 four graphs: a dense block model without hubs, a real ego network, a
@@ -22,7 +19,7 @@ script is \texttt{tools/cachesim.sh}. On the first three the measured
 estimates with the prefetcher rank them in the same order ($1.20$, $1.46$,
 $5.33$).
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \caption{Cache simulation of \fk{} and \kbest{}, in millions: instructions
 (Ir), data reads (Dr), last-level misses and estimated cycles, without and with
@@ -95,64 +92,3 @@ The DC-SBM grid of \cref{fig:grid} puts its hubs inside communities, which is
 the favourable case of the analysis. It still shows a $2\times$ gap, so the
 two causes add up: hubs make the stars long, and a long star that is reread
 in heap order costs both the rereads and their unpredictable misses.
-
-\subsection{How the ties of the operation count are broken}
-\label{sec:ties}
-
-\Cref{sec:prediction} found two ties: with \qk{} on family 1, where both
-bounds are $O(m+n\log^2n)$, and with \fk{} on family 2, where both drop the
-internal edges without sorting them. Neither goes to \kbest{}, for two
-different reasons.
-
-\paragraph{Against \qk{} on family 1: instructions against branches.} We
-simulate \qk{} too on the two densest uniform graphs, with the prefetcher on.
-On the dense $G(n,m)$ ($n=4000$, $m=2$M) \kbest{} and \qk{} miss the last
-level equally often, 0.10M and 0.09M times (\fk{} 0.78M). They differ in
-instructions and in branches. \kbest{} executes 111M instructions against
-39M, 55 against 20 per edge. Both read the list about twice. \qk{} spends about
-17 instructions per edge on its two passes of partitioning. \kbest{} spends 11
-per edge on the first scan, and its second pass is a refill: per edge a
-two-key comparison with the threshold, a \find{} (27M instructions, a quarter
-of the total) and a write for the edges it keeps. But \qk{} mispredicts 1.98M
-branches against 1.30M, because its pivot test is a coin flip, while the fast
-reject of \kbest{} is almost always taken. On $K_{2000}$ the difference in
-branches is larger, 1.70M against 0.46M. Our cycle estimate, at 15 cycles per
-misprediction, puts \qk{} ahead on both graphs (88M against 153M cycles on
-$G(n,m)$). The measured times on the Zen~4 core do not agree with it: the two tie on
-$G(n,m)$ (19.0 against 18.1\,ms) and \kbest{} is $1.65\times$ faster on
-$K_{2000}$ (\cref{tab:ops}), the graph where it saves the most mispredictions. Where the count
-of instructions favours one algorithm and the count of mispredictions the
-other, the winner depends on what a misprediction costs relative to an
-instruction on the core at hand, and the operation count cannot decide it.
-
-The deeper reason is that on family 1 the refills save nothing. They pay one
-\find{} per edge to drop the edges that have become internal, but with
-$k\approx\frac12n\ln n$ Kruskal stops long before it would reach those edges:
-\qk{} leaves them, unsorted, in the right halves of its first partitions.
-Dropping an edge is worth something only if the algorithm would otherwise
-sort it, that is, only when $k$ is a large share of $m$. That is family 2,
-where \kbest{} is faster than \qk{} by up to $8.5\times$ (\cref{tab:ops}).
-
-\paragraph{Against \fk{} on family 2: locality.} Here the counts are close
-(\cref{tab:ops}), and the previous subsections explain the difference in time: \fk{} reads
-and writes more, but in sequential sweeps the prefetcher serves, while every
-extraction of \kbest{} jumps to an unpredictable star, and every refill
-rereads from DRAM a star last touched long ago. The size of the gap follows
-the amount of this random work. \kbest{} ties or is slightly faster where it
-pops at most 4\% of the edges and its refills read at most $1.5\,m$ (the two
-block models, $0.91$ and $1.03$). It is $1.29\times$ slower on gplus-ego
-(refills $2.25\,m$), $2.00\times$ on twitter-ego (15\% of the edges popped),
-and $1.7$--$1.9\times$ on the hub family (\cref{tab:hubs}), where it pops a quarter of the
-edges. The same random work explains why, on the hub family, it is only
-4--11\% faster than \qk{}, which sorts every edge but does it in sequential
-passes.
-
-\subsection{Summary}
-
-The operation-count model of \cref{sec:analysis} is right about the work
-\kbest{} saves and wrong about what that work costs. The work it saves,
-comparisons and writes, is cheap. The work it adds, jumps between stars and
-rereads of stars, is the expensive kind on a modern core, because a stream
-prefetcher makes sequential traffic almost free and leaves random traffic at
-DRAM latency. \fk{} is built entirely out of sequential traffic, and that is
-why it is faster.

@@ -412,74 +412,76 @@ where $k\approx m$, it sorts the whole list: $O(m\log m)$.
 graph with random weights, because the survival argument of
 \cref{sec:related} uses only the fact that a graph on $n$ vertices has at most
 $n-1$ bridges. It does not depend on $k$ or on the hubs. The counters of
-\cref{tab:ops} show $2.0$--$4.2\,m$ edges read by the splits, each copied once or twice, and
-$0.005$--$1.4\,m$ filter tests.
-
-\begin{table}[t]
-\centering
-\caption{Operation counts per edge ($/m$) and time ratios. \emph{fam.}: the
-family of \cref{sec:families}. \kbest{}: edges read by the refills, \find{}
-calls in the refills, heap extractions. \fk{}: edges read by the splits,
-edges tested by a filter. \qk{} makes $2k$ \find{} calls. The first scan of \kbest{} adds $1.0\,m$ reads
-everywhere.}
-\label{tab:ops}
-\small
-\resizebox{\linewidth}{!}{\input{sections/tab_ops}}
-\end{table}
+\cref{tab:ops} show $2.0$--$6.8\,m$ edges read, $2.9$--$7.2\,m$ written and at
+most $1.4\,m$ \find{} calls.
 
 \subsection{What the operation count predicts}
 \label{sec:prediction}
 
 We now compare the operations of the three algorithms on each family, to see
-which one should cost less and why. A \find{} is counted in the same way for
-all of them. An extracted edge costs two, one per endpoint, so \qk{} makes
-$2k$. \kbest{} adds about one for each edge read by a refill, and \fk{} one for
-each edge tested by a filter, which on large segments is replaced by a read
-from an array of roots.
+which one should cost less and why. \Cref{tab:ops} gives the counts, taken in the
+same way for all of them. An extracted edge costs two \find{} calls, one per
+endpoint. \kbest{} adds about one for each edge read by a refill. The filter of
+\fk{} also tests every edge it reads, but on a segment of at least $n$ edges it
+first stores the root of every vertex in an array and then reads the array, so
+$n$ calls serve the whole segment. \kbest{} cannot do the same, because it merges
+trees between one refill and the next and the stored roots would be out of date.
 
-\paragraph{Family 1.} The three algorithms do a similar amount of reading.
-\kbest{} reads the list about twice, once in the first scan and once in the
-refills, \fk{} reads $2.0$--$2.2\,m$ edges in its splits, and the first descent
-of \qk{} costs about $2m$ comparisons. The difference lies in what happens to
-the heavy edges. Kruskal stops after at most $9\%$ of the list, so \qk{} and
-\fk{} leave the heavy edges in partitions that they never open, and they make
-few \find{} calls, $0.01$--$0.17\,m$ for \qk{} and at most $0.14\,m$ filter
-tests for \fk{}. \kbest{} meets the heavy edges in its refills and pays about
-one \find{} each to discard edges that the other two never examine. Its
-advantage is that it moves less data. The first scan writes nothing and the
-refills write back only the $0.18$--$0.20\,m$ edges they keep, whereas \qk{}
-swaps edges at every partition and \fk{} writes every edge at least once in its
-first split. The bounds coincide, and the outcome depends on the cost of a
-\find{} relative to that of a write.
+\begin{table}[H]
+\centering
+\caption{Operation counts per edge ($/m$) and time ratios. \emph{fam.} is the
+family of \cref{sec:families}. Reads and writes are edges read and written, and
+\find{} counts every call, two per \textsc{union}. For \kbest{}, \emph{refill}
+is the edges read by the refills, to which the first scan adds $1.0\,m$ on every
+graph, and \emph{pops} the heap extractions. For \fk{} reads and writes include
+the sort of the small segments.}
+\label{tab:ops}
+\small
+\resizebox{\linewidth}{!}{\input{sections/tab_ops}}
+\end{table}
+
+\paragraph{Family 1.} On the two dense graphs the three algorithms read about
+$2m$ edges each, and at degree 100 \qk{} reads more, $3.5\,m$. The difference
+lies in what happens to the heavy edges. Kruskal stops after at most $9\%$ of the
+list, so \qk{} and \fk{} leave them in partitions that they never open, and both
+make at most $0.17\,m$ \find{} calls. \kbest{} meets the heavy edges in its
+refills and makes $1.1$--$1.2\,m$ calls, most of them to discard edges that the
+other two never examine. In exchange it moves less data. It writes only the
+$0.18$--$0.20\,m$ edges that its refills keep, against $0.9$--$1.5\,m$ for \qk{}
+and $2.9$--$3.3\,m$ for \fk{}. The bounds coincide, and the outcome depends on the
+cost of a \find{} relative to that of a write.
 
 \paragraph{Family 2.} Here $k$ is close to $m$ and \qk{} has no early stop to
-exploit. It extracts $93$--$100\%$ of the edges, which means sorting them and
-making about $2m$ \find{} calls. \kbest{} and \fk{} discard most of the internal
-edges without sorting them, the former in its refills and the latter in its
-filters. \kbest{} extracts only $1$--$26\%$ of the edges from the heap. Its
-refills make $0.9$--$2.2\,m$ \find{} calls, to which the extractions and the
-skips add their own, so the number of \find{} calls is of the same order as
-that of \qk{} and what \kbest{} saves is the sorting. \fk{} saves it as well,
-with $3.0$--$4.2\,m$ edges read by the splits and $1.0$--$1.4\,m$ filter tests.
-\kbest{} should therefore cost less than \qk{} by up to a logarithmic factor,
-and about as much as \fk{}.
+exploit. It sorts $93$--$100\%$ of the edges, which costs $23$--$30\,m$ reads,
+$10$--$23\,m$ writes and about $2m$ \find{} calls. \kbest{} and \fk{} discard most
+of the internal edges without sorting them, the former in its refills and the
+latter in its filters. \kbest{} extracts only $1$--$26\%$ of the edges and reads
+$2.2$--$3.3\,m$ in total. Its \find{} calls, $1.2$--$3.0\,m$, are of the same order
+as those of \qk{}, so what it saves is the sorting. \fk{} saves it as well, with
+$3.1$--$6.8\,m$ reads. Between these two the count shows an exchange and not a
+winner, since \kbest{} writes $0.2$--$1.3\,m$ edges against $3.1$--$7.2\,m$ but
+makes more \find{} calls on every graph, by a factor between $1.7$ and $18$.
 
 \paragraph{Family 3.} The refills of \kbest{} cost about $d^2/(K\delta)$ per hub,
-with one \find{} per edge read, and reach $10\,m$ and $59\,m$ on the two graphs of
-\cref{tab:ops}. \fk{} reads $2.5$--$3.0\,m$ edges and \qk{} extracts
-$27$--$68\%$ of the list, and neither depends on the size of the hubs. \kbest{}
-should be the slowest of the three.
+with about one \find{} per edge read, and reach $10\,m$ and $59\,m$ on the two
+graphs of \cref{tab:ops}. They also write back almost every edge they read,
+because few edges have become internal, so the advantage in writes is lost. \fk{}
+reads $2.9$--$5.4\,m$ edges and \qk{} $7.8$--$23\,m$, and neither depends on the
+size of the hubs. \kbest{} should be the slowest of the three.
 
 \paragraph{Strengths and weaknesses.} \qk{} is at its best when Kruskal stops
 early and at its worst when $k$ approaches $m$. \kbest{} avoids the sorting in
-that case, and it writes little, but it pays a \find{} for almost every edge
-even when Kruskal stops early, and its cost grows quadratically with the hubs
-whose neighbourhood is not linked in time. \fk{} has no unfavourable family
-among the three. It leaves the heavy edges unopened when Kruskal stops early and
-filters them when it does not. The count thus leaves \kbest{} a possible
-advantage over \fk{} only in family 1, where it trades writes for \find{} calls,
-and a clear one over \qk{} only in family 2. The original motivation of this
-work, that hubs with clustered neighbourhoods would favour \kbest{}, gives at
-best a tie, because the filter of \fk{} discards most of the same internal edges.
-\Cref{sec:results,sec:locality} show how the
-ties are broken on real hardware.
+that case and writes the least in the first two families, but it pays a \find{}
+for almost every edge even when Kruskal stops early, and its cost grows
+quadratically with the hubs whose neighbourhood is not linked in time. \fk{} has
+no unfavourable family among the three. It leaves the heavy edges unopened when
+Kruskal stops early and filters them when it does not, and it pays for this with
+the writes of its splits. The count thus gives \kbest{} a clear advantage over
+\qk{} only in family 2, and over \fk{} a possible one in the first two families,
+if the writes it saves are worth more than the \find{} calls and the heap
+operations it adds. The original motivation of this work was that hubs with
+clustered neighbourhoods would favour \kbest{}. They do not give it an advantage
+of their own, because the filter of \fk{} discards most of the same internal
+edges.
+\Cref{sec:results,sec:locality} compare these
+predictions with the measured times.

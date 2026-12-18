@@ -7,38 +7,38 @@ the stars, and lazy rescans drop in bulk the edges that have become internal.
 A rough count of operations suggested that the idea should be faster than
 \qk{} on dense graphs and than \fk{} on graphs with hubs.
 
-Half of the prediction holds. \kbest{} is faster than \qk{} on every large graph, by up
-to $4.8\times$ (\cref{tab:big}): with Jaccard weights Kruskal reads almost every edge, and
-\qk{} has to sort them, while \kbest{} drops the internal ones in bulk. The
-complete count of \cref{sec:analysis} also says where it has no advantage of
-its own: with uniform random weights \qk{} stops after about $\frac12
-n\ln n$ edges, the internal edges are never reached, and the \find{} that
-\kbest{} pays to drop them is wasted. There the two tie, and the machine
-decides: \qk{} executes fewer instructions, \kbest{} mispredicts fewer
-branches. The other half fails. Against a
-faithful implementation of \fk{}, \kbest{} is slower on 27 of 31 graphs (\cref{sec:results}), and
-it is hubs that make it worse, not better. It is faster only on dense graphs
-without hubs, where its long stars are read in long sequential scans. On hubs the count predicts a tie at best, even
-when their neighbourhoods are linked, because \fk{} drops the
-same internal edges with its filter, and where the counts tie, the algorithm that
-streams is faster on real hardware.
+The measurements give a more precise answer.
 
-The cache simulation of \cref{sec:locality} finds two causes. The first is where the work goes in
-memory, not how much of it there is. \fk{} spends its work on sequential
-passes over contiguous arrays, which the hardware prefetcher hides. \kbest{}
-moves from star to star in the order of the heap, to addresses no prefetcher
-can predict. It misses the cache less often than \fk{}, and without a
-prefetcher it would be faster on a dense block model, but its misses cannot be hidden.
-The second cause is algorithmic: when the neighbours of a hub are not linked
-among themselves, its long star never becomes internal in bulk, and the
-refills reread it again and again, up to ten times the whole edge list on a
-power-law graph (\cref{tab:ops}). A radix heap and an explicit software prefetch recover up to
-56\% and 52\% (\cref{tab:engineering}), but not the gap.
+\paragraph{Against \qk{}.} \kbest{} is faster where Kruskal reads most of the
+edges. This happens on all ten large graphs, by $1.5$--$4.8\times$
+(\cref{tab:big}), because \kbest{} drops the internal edges that \qk{} has to
+sort. Where Kruskal stops early these edges are never reached and dropping them
+saves nothing. The operation count leaves the two algorithms tied on uniform
+graphs, and the measured times agree on two of the three in \cref{tab:ops}, while
+on $K_{2000}$ \kbest{} is $1.65\times$ faster. It is $3.3\times$ slower on the dense
+block model with uniform weights, where \qk{} reads only 2\% of the edges.
 
-One lesson generalises. An operation count that ignores the access pattern can
-rank algorithms in the wrong order, since two algorithms with the same bound and
-the same instruction count can differ by $2\times$ because one streams and the
-other jumps.
+\paragraph{Against \fk{}.} On hubs with linked neighbourhoods \kbest{} writes
+fewer edges and makes more \find{} calls, and the measurements resolve this
+exchange in favour of \fk{}, which is $1.7$--$1.9\times$ faster (\cref{tab:hubs}). The bulk discard works as intended,
+but the filter of \fk{} discards most of the same edges in sequential passes that
+the prefetcher serves, while \kbest{} jumps from star to star. When the
+neighbourhood is not linked in time the refills become quadratic in the size of
+the hub and the gap reaches $16\times$. Hubs, which motivated this work, are
+therefore the case in which \fk{} is clearly preferable. Over the whole suite it
+is slower than \fk{} on 27 of 31 graphs.
+
+\paragraph{Where \kbest{} is useful.} The favourable case is a dense graph
+without hubs. The stars are long and of similar size, few edges are extracted
+from each, and almost all the work is sequential. \kbest{} is faster than \fk{} by
+$2.2\times$ on $K_{2000}$ and by up to $1.5\times$ on block models of 100k--300k
+vertices and average degree $240$--$1300$, where it is also more than $3\times$
+faster than \qk{}. On these graphs Prim is faster still when the adjacency
+structure is already available, so \kbest{} is of interest when the input is an
+edge list grouped by star and building that structure has a cost. A small vertex
+set may help further, because the union-find then fits in the first cache levels
+and each \find{} is cheap, but we have not measured this effect separately from
+that of the degree.
 
 \paragraph{Future work.} \kbest{} needs a memory layout in which the stars it
 visits next are close to the one it visits now: for instance, renumbering the

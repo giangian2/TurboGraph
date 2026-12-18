@@ -46,7 +46,9 @@ for the median graph, and within 25\% at the 90th percentile, on graphs that
 take a few milliseconds; we treat ratios within 10\% of 1 as ties. The
 container gives no access to the hardware performance counters, so cache
 behaviour is simulated with Callgrind~\cite{nethercote2007valgrind}, with the
-geometry of this core given explicitly (\cref{sec:locality}).
+geometry of this core given explicitly (\cref{sec:locality}). The simulation and
+the operation counts do not depend on the host and were run on a second server, an
+AMD EPYC 7642, with the same version of \texttt{gcc}.
 
 \paragraph{Reproducing.} \texttt{tools/fetch\_mst\_graphs.sh} downloads and
 converts the real graphs, and \texttt{tools/gen\_mst\_grid.sh} generates the
