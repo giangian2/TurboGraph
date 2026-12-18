@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Cache simulation of Filter-Kruskal and K-best (callgrind), with and without
-# the simulated hardware prefetcher (--simulate-hwpref), on mst_suite cases.
+# the simulated hardware prefetcher (--simulate-hwpref), and of qKruskal with
+# it, on mst_suite cases.
 # Run from the project root:
 #
 #   tools/cachesim.sh                                   the cases of the paper
@@ -40,7 +41,9 @@ for c in "$@"; do
     job "$c" kbest graph_mst_kbest_star_kruskal no 1 &
     job "$c" filter graph_mst_filter_star_kruskal yes 3 &
     wait
-    job "$c" kbest graph_mst_kbest_star_kruskal yes 0
+    job "$c" kbest graph_mst_kbest_star_kruskal yes 0 &
+    job "$c" quick graph_mst_quick_kruskal yes 1 &
+    wait
 done
 
 # totals of every profile, one row each
