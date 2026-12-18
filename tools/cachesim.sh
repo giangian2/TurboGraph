@@ -9,7 +9,8 @@
 #
 # Writes OUT/callgrind/<case>-<variant>-pref<yes|no>.out and appends the
 # totals to OUT/callgrind.csv. Slow: callgrind with cache simulation runs
-# ~50-100x slower than native; the jobs run 3 at a time on cores 0, 1, 3.
+# ~50-100x slower than native; the jobs run 3 at a time, not
+# pinned: the counts do not depend on the core.
 #
 # CACHE sets the simulated geometry. Left empty, valgrind reads it from the
 # host CPU, which is wrong on some of them: on an AMD EPYC 9124 it takes the
@@ -27,22 +28,22 @@ make --no-print-directory OPT=-O2 bin/mst_suite >/dev/null
 
 [[ $# -eq 0 ]] && set -- jsbm/dense-40k real/twitter-ego powerlaw/mid
 
-job() { # case variant function prefetch core
+job() { # case variant function prefetch
     local tag
     tag="$(echo "$1" | tr / _)-$2-pref$4"
-    taskset -c "$5" valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes $CACHE \
+    valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes $CACHE \
         --simulate-hwpref="$4" --toggle-collect="$3" \
         --callgrind-out-file="$OUT/callgrind/$tag.out" bin/mst_suite "$1" 1 "$2" \
         >"$OUT/callgrind/$tag.log" 2>&1
 }
 
 for c in "$@"; do
-    job "$c" filter graph_mst_filter_star_kruskal no 0 &
-    job "$c" kbest graph_mst_kbest_star_kruskal no 1 &
-    job "$c" filter graph_mst_filter_star_kruskal yes 3 &
+    job "$c" filter graph_mst_filter_star_kruskal no &
+    job "$c" kbest graph_mst_kbest_star_kruskal no &
+    job "$c" filter graph_mst_filter_star_kruskal yes &
     wait
-    job "$c" kbest graph_mst_kbest_star_kruskal yes 0 &
-    job "$c" quick graph_mst_quick_kruskal yes 1 &
+    job "$c" kbest graph_mst_kbest_star_kruskal yes &
+    job "$c" quick graph_mst_quick_kruskal yes &
     wait
 done
 
