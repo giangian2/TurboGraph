@@ -51,6 +51,18 @@ mean of the limit law of $c$), and \qk{} extracts $7{,}397$ edges, $0.4\%$ of
 $m$ (\cref{tab:ops}, row \texttt{uniform/complete}). A dense $G(n,m)$ behaves the same way, since a uniform subset of a
 uniform random graph is again uniform.
 
+\paragraph{Random graphs of any density.} Let $G(n,\rho)$ be the random graph in
+which each edge of $K_n$ is present independently with probability $\rho$. The
+value of $k$ on $K_n$ is an upper bound for every $\rho$. Give each edge of $K_n$
+a uniform weight in $[0,1]$ and keep only the edges of weight at most $\rho$. The
+result is $G(n,\rho)$ with random weights, and its edges are the first ones in
+the order of $K_n$. Kruskal therefore reads the same edges on both graphs and
+stops at the same point, or earlier if the edges of $G(n,\rho)$ run out. Since
+$\mathbb{E}[k]=\frac12n\ln n+O(n)$ on $K_n$~\cite{navarro2010sorting}, we have
+\[
+  \mathbb{E}[k]\le\tfrac12\,n\ln n+O(n)\qquad\text{for every }\rho\in(0,1].
+\]
+
 \paragraph{Other graphs.} The same computation for a vertex of degree
 $\delta$ gives an isolation probability of $e^{-i\delta/m}$, so roughly
 \[
@@ -305,12 +317,8 @@ $\mathbb{E}[T]=O(\mathbb{E}[m]+n\log^2n)$ for every $\rho\in(0,1]$, the bound of
 \qk{}.
 \end{corollary}
 \begin{proof}
-\kbest{} extracts at most the $k$ edges that Kruskal reads. On $K_n$ we have
-$\mathbb{E}[k]=\frac12n\ln n+O(n)$, the value on which the bound of \qk{} also
-rests~\cite{navarro2010sorting}. This is an upper bound for every $\rho$.
-Keeping only the edges of $K_n$ of weight at most $\rho$ gives $G(n,\rho)$ with
-the weights in the same order, so Kruskal reads the same edges on both graphs and
-stops at the same point, or earlier if the edges of $G(n,\rho)$ run out. Hence
+\kbest{} extracts at most the $k$ edges that Kruskal reads, and
+$\mathbb{E}[k]=O(n\log n)$ for every $\rho$ by \cref{sec:k}. Hence
 $\mathbb{E}[P]=O(n\log n)$, and the heap costs $O(n\log^2n)$.
 
 By \cref{prop:kbest,prop:uniform},
@@ -334,12 +342,16 @@ with a star of $d$ edges, and suppose that its neighbours form $\gamma$ groups o
 equal size, each connected by edges lighter than those of $h$. Extracting one
 edge of $h$ into a group brings the whole group into the tree of $h$, and the
 remaining edges into that group become internal. The hub then needs about
-$\gamma$ extractions and $\gamma/K$ refills, while its star shrinks from $d$
-edges to none and has $d/2$ edges on average. This gives
+$\gamma$ extractions, and its star is refilled about $R=\gamma/K$ times. The first
+refill reads all the $d$ edges, and each later one reads the edges left by the
+previous refill, which are fewer by the $d/\gamma$ edges of each of the $K$ groups
+joined in between, that is, by $Kd/\gamma=d/R$. Summing over the refills,
 \[
-  T_E(h)\approx\frac{\gamma}{K}\cdot\frac d2=\frac{d\,\gamma}{2K}
+  T_E(h)\approx\sum_{r=1}^{R}\Big(d-(r-1)\frac dR\Big)=\frac{d\,(R+1)}2
+  =\frac d2\Big(\frac{\gamma}{K}+1\Big)
 \]
-for $\gamma>K$, and $T_E(h)\approx d$ when a single refill is enough. With few
+for $\gamma\ge K$. With fewer groups a single refill is enough and
+$T_E(h)\approx d$. With few
 groups the cost is linear in $d$, which is the favourable case for \kbest{}.
 Jaccard weights lead to it naturally. Two neighbours of $h$ have $h$ in common,
 which makes the edge between them lighter, whereas an edge $(h,x)$ has
@@ -392,7 +404,8 @@ therefore depends on the numbering of the vertices, while that of \fk{} and
 \paragraph{\qk{}.} Its cost is the first descent of the incremental
 quicksort, about $2m$ sequential comparisons with swaps, plus
 $O(k\log k)$ to sort the $k$ edges it extracts, with no \find{} except on
-those $k$ edges. On family 1, $k\log k=O(n\log^2n)$. On the Jaccard graphs,
+those $k$ edges. On family 1 the sort costs $O(n\log^2n)$ in expectation at every
+density, by the bound on $k$ of \cref{sec:k}. On the Jaccard graphs,
 where $k\approx m$, it sorts the whole list: $O(m\log m)$.
 
 \paragraph{\fk{}.} Its bound, $O(m+n\log n\log\frac mn)$, holds on every
@@ -407,7 +420,7 @@ $0.005$--$1.4\,m$ filter tests.
 \caption{Operation counts per edge ($/m$) and time ratios. \emph{fam.}: the
 family of \cref{sec:families}. \kbest{}: edges read by the refills, \find{}
 calls in the refills, heap extractions. \fk{}: edges read by the splits,
-edges tested by a filter. The first scan of \kbest{} adds $1.0\,m$ reads
+edges tested by a filter. \qk{} makes $2k$ \find{} calls. The first scan of \kbest{} adds $1.0\,m$ reads
 everywhere.}
 \label{tab:ops}
 \small
@@ -417,36 +430,56 @@ everywhere.}
 \subsection{What the operation count predicts}
 \label{sec:prediction}
 
-Putting the three costs side by side:
-\begin{itemize}
-  % writes: results/ops-writes-20261217/ops_uniform.txt (build with -DMST_STATS, one run)
-  \item \emph{Family 1.} On dense graphs the three bounds are linear in $m$, so
-        the constants decide. All three read the list about twice (\qk{}
-        $3.5\,m$ on the graph of lowest degree). They differ in writes
-        and \find{} calls. On the three uniform graphs of \cref{tab:ops}, where
-        we also counted the writes, \kbest{} writes $0.2\,m$ edges, since its first scan
-        writes nothing and a refill writes only what it keeps, \qk{} writes
-        $0.9$--$1.5\,m$ with its swaps, and \fk{} about $3\,m$, because a split
-        copies the light edges out and back. In exchange \kbest{} makes about
-        one \find{} per edge, which the other two almost never do. So \kbest{}
-        may be faster than both. Two effects limit this. The work of \kbest{}
-        per star (extractions, heap, refill) is shared by fewer edges when the
-        degree is low, and the cost of \qk{} on one graph depends on how its
-        first pivots fall, so a single instance says little about the
-        comparison with it.
-  \item \emph{Family 2.} \qk{} sorts almost every edge, \kbest{} and \fk{} do
-        not: both drop the edges that become internal without sorting them,
-        \kbest{} in a refill and \fk{} in a filter. \kbest{} should be faster than
-        \qk{} by a logarithmic factor, and tie with \fk{}: $2.2$--$3.3\,m$ reads and
-        $0.9$--$2.2\,m$ \find{} calls against $3$--$4\,m$ reads with copies
-        and $1$--$1.4\,m$ \find{} calls (\cref{tab:ops}).
-  \item \emph{Family 3.} \kbest{} pays $d^2/(K\delta)$ per hub and is slower
-        than both.
-\end{itemize}
-The count leaves \kbest{} a possible advantage over \fk{} only in family 1,
-where it trades about three sequential writes per edge for one \find{}. Over
-\qk{} the advantage is clear in family 2 and uncertain in family 1. The
-original motivation of this work, that hubs with clustered neighbourhoods
-would favour \kbest{}, turns out to give a tie at best: \fk{} drops the same
-internal edges with its filter. \Cref{sec:results,sec:locality} show how the
+We now compare the operations of the three algorithms on each family, to see
+which one should cost less and why. A \find{} is counted in the same way for
+all of them. An extracted edge costs two, one per endpoint, so \qk{} makes
+$2k$. \kbest{} adds about one for each edge read by a refill, and \fk{} one for
+each edge tested by a filter, which on large segments is replaced by a read
+from an array of roots.
+
+\paragraph{Family 1.} The three algorithms do a similar amount of reading.
+\kbest{} reads the list about twice, once in the first scan and once in the
+refills, \fk{} reads $2.0$--$2.2\,m$ edges in its splits, and the first descent
+of \qk{} costs about $2m$ comparisons. The difference lies in what happens to
+the heavy edges. Kruskal stops after at most $9\%$ of the list, so \qk{} and
+\fk{} leave the heavy edges in partitions that they never open, and they make
+few \find{} calls, $0.01$--$0.17\,m$ for \qk{} and at most $0.14\,m$ filter
+tests for \fk{}. \kbest{} meets the heavy edges in its refills and pays about
+one \find{} each to discard edges that the other two never examine. Its
+advantage is that it moves less data. The first scan writes nothing and the
+refills write back only the $0.18$--$0.20\,m$ edges they keep, whereas \qk{}
+swaps edges at every partition and \fk{} writes every edge at least once in its
+first split. The bounds coincide, and the outcome depends on the cost of a
+\find{} relative to that of a write.
+
+\paragraph{Family 2.} Here $k$ is close to $m$ and \qk{} has no early stop to
+exploit. It extracts $93$--$100\%$ of the edges, which means sorting them and
+making about $2m$ \find{} calls. \kbest{} and \fk{} discard most of the internal
+edges without sorting them, the former in its refills and the latter in its
+filters. \kbest{} extracts only $1$--$26\%$ of the edges from the heap. Its
+refills make $0.9$--$2.2\,m$ \find{} calls, to which the extractions and the
+skips add their own, so the number of \find{} calls is of the same order as
+that of \qk{} and what \kbest{} saves is the sorting. \fk{} saves it as well,
+with $3.0$--$4.2\,m$ edges read by the splits and $1.0$--$1.4\,m$ filter tests.
+\kbest{} should therefore cost less than \qk{} by up to a logarithmic factor,
+and about as much as \fk{}.
+
+\paragraph{Family 3.} The refills of \kbest{} cost about $d^2/(K\delta)$ per hub,
+with one \find{} per edge read, and reach $10\,m$ and $59\,m$ on the two graphs of
+\cref{tab:ops}. \fk{} reads $2.5$--$3.0\,m$ edges and \qk{} extracts
+$27$--$68\%$ of the list, and neither depends on the size of the hubs. \kbest{}
+should be the slowest of the three.
+
+\paragraph{Strengths and weaknesses.} \qk{} is at its best when Kruskal stops
+early and at its worst when $k$ approaches $m$. \kbest{} avoids the sorting in
+that case, and it writes little, but it pays a \find{} for almost every edge
+even when Kruskal stops early, and its cost grows quadratically with the hubs
+whose neighbourhood is not linked in time. \fk{} has no unfavourable family
+among the three. It leaves the heavy edges unopened when Kruskal stops early and
+filters them when it does not. The count thus leaves \kbest{} a possible
+advantage over \fk{} only in family 1, where it trades writes for \find{} calls,
+and a clear one over \qk{} only in family 2. The original motivation of this
+work, that hubs with clustered neighbourhoods would favour \kbest{}, gives at
+best a tie, because the filter of \fk{} discards most of the same internal edges.
+\Cref{sec:results,sec:locality} show how the
 ties are broken on real hardware.

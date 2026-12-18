@@ -9,9 +9,10 @@ streams of ascending or descending addresses, as the stream prefetchers of real
 cores do. Callgrind models two levels; we give it
 the geometry of one Zen~4 core, a 32\,KiB 8-way L1 and, as the last level, the
 16\,MiB 16-way L3 of its CCD. We set it explicitly because Valgrind reads the
-L3 of this processor as a single 64\,MiB direct-mapped cache. The simulation
-does not depend on the machine it runs on: the instruction counts agree to
-the unit with those of a run on the laptop of \cref{sec:results}. We estimate
+L3 of this processor as a single 64\,MiB direct-mapped cache. The profiles were
+taken on another host, an Intel i5-7200U. The simulated geometry does not depend
+on the host, and the instruction counts agree to the unit with those obtained on
+the test machine. We estimate
 cycles as $I_r + 10\,(\text{L1 misses}) + 100\,(\text{LL misses}) +
 15\,(\text{mispredicted branches})$. \Cref{tab:cachesim} gives the counts on
 four graphs: a dense block model without hubs, a real ego network, a
@@ -117,7 +118,7 @@ branches against 1.30M, because its pivot test is a coin flip, while the fast
 reject of \kbest{} is almost always taken. On $K_{2000}$ the difference in
 branches is larger, 1.70M against 0.46M. Our cycle estimate, at 15 cycles per
 misprediction, puts \qk{} ahead on both graphs (88M against 153M cycles on
-$G(n,m)$), and so did the laptop. The Zen~4 core does not: the two tie on
+$G(n,m)$). The measured times on the Zen~4 core do not agree with it: the two tie on
 $G(n,m)$ (19.0 against 18.1\,ms) and \kbest{} is $1.65\times$ faster on
 $K_{2000}$ (\cref{tab:ops}), the graph where it saves the most mispredictions. Where the count
 of instructions favours one algorithm and the count of mispredictions the
