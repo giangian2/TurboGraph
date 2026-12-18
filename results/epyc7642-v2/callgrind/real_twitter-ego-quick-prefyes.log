@@ -1,0 +1,39 @@
+==1766== Callgrind, a call-graph generating cache profiler
+==1766== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1766== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==1766== Command: bin/mst_suite real/twitter-ego 1 quick
+==1766== 
+--1766-- warning: L3 cache found, using its data for the LL simulation.
+==1766== For interactive control, run 'callgrind_control -h'.
+==1766== brk segment overflow in thread #1: can't grow to 0x54d7000
+==1766== (see section Limitations in user manual)
+==1766== NOTE: further instances of this message will not be shown
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+real/twitter-ego       Twitter ego networks               n    81306  m   1342296  deg   33.0 |   6017.38    7025.88          -          -          -          -  | quick
+
+all forests agree with the reference
+==1766== 
+==1766== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==1766== Collected : 434962222 75976898 22311347 23 7278128 37495 23 68019 24498 63556359 11686385 5
+==1766== 
+==1766== I   refs:      434,962,222
+==1766== I1  misses:             23
+==1766== LLi misses:             23
+==1766== I1  miss rate:        0.00%
+==1766== LLi miss rate:        0.00%
+==1766== 
+==1766== D   refs:       98,288,245  (75,976,898 rd + 22,311,347 wr)
+==1766== D1  misses:      7,315,623  ( 7,278,128 rd +     37,495 wr)
+==1766== LLd misses:         92,517  (    68,019 rd +     24,498 wr)
+==1766== D1  miss rate:         7.4% (       9.6%   +        0.2%  )
+==1766== LLd miss rate:         0.1% (       0.1%   +        0.1%  )
+==1766== 
+==1766== LL refs:         7,315,646  ( 7,278,151 rd +     37,495 wr)
+==1766== LL misses:          92,540  (    68,042 rd +     24,498 wr)
+==1766== LL miss rate:          0.0% (       0.0%   +        0.1%  )
+==1766== 
+==1766== Branches:       63,556,364  (63,556,359 cond +          5 ind)
+==1766== Mispredicts:    11,686,385  (11,686,385 cond +          0 ind)
+==1766== Mispred rate:         18.4% (      18.4%     +        0.0%   )

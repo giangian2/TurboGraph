@@ -1,0 +1,36 @@
+==1806== Callgrind, a call-graph generating cache profiler
+==1806== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1806== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==1806== Command: bin/mst_suite uniform/dense 1 kbest
+==1806== 
+--1806-- warning: L3 cache found, using its data for the LL simulation.
+==1806== For interactive control, run 'callgrind_control -h'.
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/dense          n 4k, deg 1000                     n     4000  m   2000000  deg 1000.0 |   8372.01          -          -          -    2077.96          -  | kbest
+
+all forests agree with the reference
+==1806== 
+==1806== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==1806== Collected : 110754808 27441732 2083061 122 1184320 30317 122 996205 13849 25967444 1303349 7908 61
+==1806== 
+==1806== I   refs:      110,754,808
+==1806== I1  misses:            122
+==1806== LLi misses:            122
+==1806== I1  miss rate:        0.00%
+==1806== LLi miss rate:        0.00%
+==1806== 
+==1806== D   refs:       29,524,793  (27,441,732 rd + 2,083,061 wr)
+==1806== D1  misses:      1,214,637  ( 1,184,320 rd +    30,317 wr)
+==1806== LLd misses:      1,010,054  (   996,205 rd +    13,849 wr)
+==1806== D1  miss rate:         4.1% (       4.3%   +       1.5%  )
+==1806== LLd miss rate:         3.4% (       3.6%   +       0.7%  )
+==1806== 
+==1806== LL refs:         1,214,759  ( 1,184,442 rd +    30,317 wr)
+==1806== LL misses:       1,010,176  (   996,327 rd +    13,849 wr)
+==1806== LL miss rate:          0.7% (       0.7%   +       0.7%  )
+==1806== 
+==1806== Branches:       25,975,352  (25,967,444 cond +     7,908 ind)
+==1806== Mispredicts:     1,303,410  ( 1,303,349 cond +        61 ind)
+==1806== Mispred rate:          5.0% (       5.0%     +       0.8%   )

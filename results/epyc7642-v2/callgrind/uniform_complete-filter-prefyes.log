@@ -1,0 +1,36 @@
+==1832== Callgrind, a call-graph generating cache profiler
+==1832== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1832== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==1832== Command: bin/mst_suite uniform/complete 1 filter
+==1832== 
+--1832-- warning: L3 cache found, using its data for the LL simulation.
+==1832== For interactive control, run 'callgrind_control -h'.
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/complete       K2000                              n     2000  m   1999000  deg 1999.0 |   8624.58          -          -    1470.20          -          -  | filter
+
+all forests agree with the reference
+==1832== 
+==1832== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==1832== Collected : 72683388 10718111 10603513 68 1467410 1458429 61 194336 147819 17778995 1991647 56 1
+==1832== 
+==1832== I   refs:      72,683,388
+==1832== I1  misses:            68
+==1832== LLi misses:            61
+==1832== I1  miss rate:       0.00%
+==1832== LLi miss rate:       0.00%
+==1832== 
+==1832== D   refs:      21,321,624  (10,718,111 rd + 10,603,513 wr)
+==1832== D1  misses:     2,925,839  ( 1,467,410 rd +  1,458,429 wr)
+==1832== LLd misses:       342,155  (   194,336 rd +    147,819 wr)
+==1832== D1  miss rate:       13.7% (      13.7%   +       13.8%  )
+==1832== LLd miss rate:        1.6% (       1.8%   +        1.4%  )
+==1832== 
+==1832== LL refs:        2,925,907  ( 1,467,478 rd +  1,458,429 wr)
+==1832== LL misses:        342,216  (   194,397 rd +    147,819 wr)
+==1832== LL miss rate:         0.4% (       0.2%   +        1.4%  )
+==1832== 
+==1832== Branches:      17,779,051  (17,778,995 cond +         56 ind)
+==1832== Mispredicts:    1,991,648  ( 1,991,647 cond +          1 ind)
+==1832== Mispred rate:        11.2% (      11.2%     +        1.8%   )

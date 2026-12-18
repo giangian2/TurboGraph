@@ -1,0 +1,39 @@
+==1842== Callgrind, a call-graph generating cache profiler
+==1842== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1842== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==1842== Command: bin/mst_suite uniform/complete 1 quick
+==1842== 
+--1842-- warning: L3 cache found, using its data for the LL simulation.
+==1842== For interactive control, run 'callgrind_control -h'.
+==1842== brk segment overflow in thread #1: can't grow to 0x4fa4000
+==1842== (see section Limitations in user manual)
+==1842== NOTE: further instances of this message will not be shown
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/complete       K2000                              n     2000  m   1999000  deg 1999.0 |   9437.13     584.31          -          -          -          -  | quick
+
+all forests agree with the reference
+==1842== 
+==1842== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==1842== Collected : 33428866 5657134 1795218 47 913368 803 47 79664 115 4759174 1698119 5
+==1842== 
+==1842== I   refs:      33,428,866
+==1842== I1  misses:            47
+==1842== LLi misses:            47
+==1842== I1  miss rate:       0.00%
+==1842== LLi miss rate:       0.00%
+==1842== 
+==1842== D   refs:       7,452,352  (5,657,134 rd + 1,795,218 wr)
+==1842== D1  misses:       914,171  (  913,368 rd +       803 wr)
+==1842== LLd misses:        79,779  (   79,664 rd +       115 wr)
+==1842== D1  miss rate:       12.3% (     16.1%   +       0.0%  )
+==1842== LLd miss rate:        1.1% (      1.4%   +       0.0%  )
+==1842== 
+==1842== LL refs:          914,218  (  913,415 rd +       803 wr)
+==1842== LL misses:         79,826  (   79,711 rd +       115 wr)
+==1842== LL miss rate:         0.2% (      0.2%   +       0.0%  )
+==1842== 
+==1842== Branches:       4,759,179  (4,759,174 cond +         5 ind)
+==1842== Mispredicts:    1,698,119  (1,698,119 cond +         0 ind)
+==1842== Mispred rate:        35.7% (     35.7%     +       0.0%   )

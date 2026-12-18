@@ -1,0 +1,36 @@
+==1807== Callgrind, a call-graph generating cache profiler
+==1807== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==1807== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==1807== Command: bin/mst_suite uniform/dense 1 filter
+==1807== 
+--1807-- warning: L3 cache found, using its data for the LL simulation.
+==1807== For interactive control, run 'callgrind_control -h'.
+times in ms, best of 1; '!' = forest size or weight differs from the full-sort Kruskal
+
+case                   graph                                                                        |    kruskal      quick     q-star     filter      kbest       prim | fastest
+uniform/dense          n 4k, deg 1000                     n     4000  m   2000000  deg 1000.0 |   8275.26          -          -    1453.69          -          -  | filter
+
+all forests agree with the reference
+==1807== 
+==1807== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+==1807== Collected : 76206539 10690184 10394934 79 1553758 1535464 71 444170 331839 18003570 2097153 58 1
+==1807== 
+==1807== I   refs:      76,206,539
+==1807== I1  misses:            79
+==1807== LLi misses:            71
+==1807== I1  miss rate:       0.00%
+==1807== LLi miss rate:       0.00%
+==1807== 
+==1807== D   refs:      21,085,118  (10,690,184 rd + 10,394,934 wr)
+==1807== D1  misses:     3,089,222  ( 1,553,758 rd +  1,535,464 wr)
+==1807== LLd misses:       776,009  (   444,170 rd +    331,839 wr)
+==1807== D1  miss rate:       14.7% (      14.5%   +       14.8%  )
+==1807== LLd miss rate:        3.7% (       4.2%   +        3.2%  )
+==1807== 
+==1807== LL refs:        3,089,301  ( 1,553,837 rd +  1,535,464 wr)
+==1807== LL misses:        776,080  (   444,241 rd +    331,839 wr)
+==1807== LL miss rate:         0.8% (       0.5%   +        3.2%  )
+==1807== 
+==1807== Branches:      18,003,628  (18,003,570 cond +         58 ind)
+==1807== Mispredicts:    2,097,154  ( 2,097,153 cond +          1 ind)
+==1807== Mispred rate:        11.6% (      11.6%     +        1.7%   )
