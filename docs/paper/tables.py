@@ -1,10 +1,11 @@
-"""Writes the LaTeX tables of the paper (sections/tab_*.tex) from one run.
+"""Writes the LaTeX tables of the paper (sections/tab_*.tex) from the results of the benches.
 
-    .venv/bin/python docs/paper/tables.py results/epyc9124-20261211
+    .venv/bin/python docs/paper/tables.py results/epyc9124-20261211 results/epyc7642-v2
 
 Every time is the median of the runs of tools/full_bench.sh; the operation
 counts come from the -DMST_STATS build (ops_*.txt), the cache counts from
-tools/cachesim.sh (callgrind.csv). The notebook analysis.ipynb draws the
+tools/cachesim.sh (callgrind.csv). Neither depends on the host, so they can come
+from another run, the second argument. The notebook analysis.ipynb draws the
 figures from the same files.
 """
 import re
@@ -15,8 +16,10 @@ import numpy as np
 import pandas as pd
 
 RUN = Path(sys.argv[1])
+COUNTS = Path(sys.argv[2]) if len(sys.argv) > 2 else RUN
 OUT = Path(__file__).resolve().parent / "sections"
 SRC = RUN.as_posix()
+CSRC = COUNTS.as_posix()
 VARIANTS = ["kruskal", "quick", "q-star", "filter", "kbest", "prim"]
 
 
@@ -35,7 +38,7 @@ def times(name):
 def stats(name):
     """STATS lines -> one row per (graph, variant), every counter a column."""
     rows = {}
-    for line in open(RUN / name):
+    for line in open(COUNTS / name):
         f = line.split()
         if not f or f[0] != "STATS":
             continue
@@ -98,7 +101,7 @@ for name in HUBS:
              f"{r.prim:.0f} & {r.kbest / r['filter']:.2f} & {r.kbest / r.quick:.2f} & "
              f"{oh.loc[(g, 'kbest'), 'kb_refill_reads']:.2f} \\\\\n")
 body += "\\bottomrule\n\\end{tabular}\n"
-write("hubs", f"% times: {SRC}/hubs.csv (median); refills: {SRC}/ops_hubs.txt (docs/paper/tables.py)\n", body)
+write("hubs", f"% times: {SRC}/hubs.csv (median); refills: {CSRC}/ops_hubs.txt (docs/paper/tables.py)\n", body)
 
 # --- operation counts against times ------------------------------------------
 OPS = [("uniform/complete", 1), ("uniform/dense", 1), ("uniform/mid", 1),
@@ -107,24 +110,26 @@ OPS = [("uniform/complete", 1), ("uniform/dense", 1), ("uniform/mid", 1),
        ("powerlaw/mid", 3), ("hubs/d50k-g1-unif", 3)]
 os_ = pd.concat([stats("ops_suite.txt"), oh])
 tt = pd.concat([t, th])
-body = "\\begin{tabular}{@{}llrrrrrrrr@{}}\n\\toprule\n"
-body += (" & & \\qk{} & \\multicolumn{3}{c}{\\kbest{}} & \\multicolumn{2}{c}{\\fk{}} & "
+body = "\\begin{tabular}{@{}llrrrrrrrrrrrrr@{}}\n\\toprule\n"
+body += (" & & \\multicolumn{4}{c}{\\qk{}} & \\multicolumn{4}{c}{\\kbest{}} & \\multicolumn{3}{c}{\\fk{}} & "
          "\\multicolumn{2}{c}{\\kbest{} time over} \\\\\n"
-         "\\cmidrule(lr){3-3}\\cmidrule(lr){4-6}\\cmidrule(lr){7-8}\\cmidrule(l){9-10}\n"
-         "graph & fam. & $k/m$ & refill & \\find{} & pops & split & filter & \\fk{} & \\qk{} \\\\\n\\midrule\n")
+         "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\\cmidrule(lr){11-13}\\cmidrule(l){14-15}\n"
+         "graph & fam. & $k/m$ & reads & writes & \\find{} & pops & refill & writes & \\find{} & "
+         "reads & writes & \\find{} & \\fk{} & \\qk{} \\\\\n\\midrule\n")
 prev = 1
+fmt = lambda x: f"{x:.1f}" if x >= 10 else f"{x:.2f}" if x >= 0.1 else f"{x:.3f}"
 for g, fam in OPS:
     if fam != prev:
         body += "\\addlinespace\n"
         prev = fam
     q, k, f = os_.loc[(g, "quick")], os_.loc[(g, "kbest")], os_.loc[(g, "filter")]
-    pops = k.kb_pops / k.m
     rf, rq = tt.loc[g, "kbest"] / tt.loc[g, "filter"], tt.loc[g, "kbest"] / tt.loc[g, "quick"]
-    fmt = lambda x: f"{x:.1f}" if x >= 10 else f"{x:.2f}"
-    body += (f"{g:<18} & {fam} & {q['qk_k/m']:.3f} & {fmt(k.kb_refill_reads)} & {fmt(k.kb_refill_finds)} & "
-             f"{pops:.3f} & {f.fk_split:.2f} & {f.fk_filter_tests:.3f} & {fmt(rf)} & {fmt(rq)} \\\\\n")
+    cells = [f"{q['qk_k/m']:.3f}", fmt(q.qs_reads), fmt(q.qs_writes), fmt(q.finds),
+             f"{k.kb_pops / k.m:.3f}", fmt(k.kb_refill_reads), fmt(k.kb_refill_kept), fmt(k.finds),
+             fmt(f.fk_split + f.qs_reads), fmt(f.fk_writes + f.qs_writes), fmt(f.finds), fmt(rf), fmt(rq)]
+    body += f"{g:<18} & {fam} & " + " & ".join(cells) + " \\\\\n"
 body += "\\bottomrule\n\\end{tabular}\n"
-write("ops", (f"% operation counts: {SRC}/ops_{{suite,hubs}}.txt (build with -DMST_STATS, one run)\n"
+write("ops", (f"% operation counts: {CSRC}/ops_{{suite,hubs}}.txt (build with -DMST_STATS, one run)\n"
               f"% times: medians of {SRC}/robust.csv and {SRC}/hubs.csv (docs/paper/tables.py)\n"), body)
 
 # --- engineering -------------------------------------------------------------
@@ -137,7 +142,7 @@ body += "\\bottomrule\n\\end{tabular}\n"
 write("engineering", f"% generated from {SRC}/engineering.csv (docs/paper/tables.py)\n", body)
 
 # --- cache simulation --------------------------------------------------------
-f = RUN / "callgrind.csv"
+f = COUNTS / "callgrind.csv"
 if f.exists():
     c = pd.read_csv(f)
     c["L1"] = c.I1mr + c.D1mr + c.D1mw
@@ -161,4 +166,4 @@ if f.exists():
             body += (f"{name} & {lab} & {no.Ir / 1e6:.0f} & {no.Dr / 1e6:.0f} & {no.LL / 1e6:.2f} & "
                      f"{yes.LL / 1e6:.2f} & {no.cyc / 1e6:.0f} & {yes.cyc / 1e6:.0f} \\\\\n")
     body += "\\bottomrule\n\\end{tabular}\n"
-    write("cachesim", f"% generated from {SRC}/callgrind.csv (docs/paper/tables.py)\n", body)
+    write("cachesim", f"% generated from {CSRC}/callgrind.csv (docs/paper/tables.py)\n", body)
