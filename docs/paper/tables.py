@@ -110,12 +110,11 @@ OPS = [("uniform/complete", 1), ("uniform/dense", 1), ("uniform/mid", 1),
        ("powerlaw/mid", 3), ("hubs/d50k-g1-unif", 3)]
 os_ = pd.concat([stats("ops_suite.txt"), oh])
 tt = pd.concat([t, th])
-body = "\\begin{tabular}{@{}llrrrrrrrrrrrrr@{}}\n\\toprule\n"
-body += (" & & \\multicolumn{4}{c}{\\qk{}} & \\multicolumn{4}{c}{\\kbest{}} & \\multicolumn{3}{c}{\\fk{}} & "
-         "\\multicolumn{2}{c}{\\kbest{} time over} \\\\\n"
-         "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\\cmidrule(lr){11-13}\\cmidrule(l){14-15}\n"
+body = "\\begin{tabular}{@{}llrrrrrrrrrrr@{}}\n\\toprule\n"
+body += (" & & \\multicolumn{4}{c}{\\qk{}} & \\multicolumn{4}{c}{\\kbest{}} & \\multicolumn{3}{c}{\\fk{}} \\\\\n"
+         "\\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\\cmidrule(l){11-13}\n"
          "graph & fam. & $k/m$ & reads & writes & \\find{} & pops & refill & writes & \\find{} & "
-         "reads & writes & \\find{} & \\fk{} & \\qk{} \\\\\n\\midrule\n")
+         "reads & writes & \\find{} \\\\\n\\midrule\n")
 prev = 1
 fmt = lambda x: f"{x:.1f}" if x >= 10 else f"{x:.2f}" if x >= 0.1 else f"{x:.3f}"
 for g, fam in OPS:
@@ -123,14 +122,29 @@ for g, fam in OPS:
         body += "\\addlinespace\n"
         prev = fam
     q, k, f = os_.loc[(g, "quick")], os_.loc[(g, "kbest")], os_.loc[(g, "filter")]
-    rf, rq = tt.loc[g, "kbest"] / tt.loc[g, "filter"], tt.loc[g, "kbest"] / tt.loc[g, "quick"]
     cells = [f"{q['qk_k/m']:.3f}", fmt(q.qs_reads), fmt(q.qs_writes), fmt(q.finds),
              f"{k.kb_pops / k.m:.3f}", fmt(k.kb_refill_reads), fmt(k.kb_refill_kept), fmt(k.finds),
-             fmt(f.fk_split + f.qs_reads), fmt(f.fk_writes + f.qs_writes), fmt(f.finds), fmt(rf), fmt(rq)]
+             fmt(f.fk_split + f.qs_reads), fmt(f.fk_writes + f.qs_writes), fmt(f.finds)]
     body += f"{g:<18} & {fam} & " + " & ".join(cells) + " \\\\\n"
 body += "\\bottomrule\n\\end{tabular}\n"
-write("ops", (f"% operation counts: {CSRC}/ops_{{suite,hubs}}.txt (build with -DMST_STATS, one run)\n"
-              f"% times: medians of {SRC}/robust.csv and {SRC}/hubs.csv (docs/paper/tables.py)\n"), body)
+write("ops", f"% operation counts: {CSRC}/ops_{{suite,hubs}}.txt, build with -DMST_STATS, one run (docs/paper/tables.py)\n", body)
+
+# --- measured times on the graphs of the operation counts -------------------
+body = "\\begin{tabular}{@{}llrrrrr@{}}\n\\toprule\n"
+body += (" & & \\multicolumn{3}{c}{time (ms)} & \\multicolumn{2}{c}{\\kbest{} time over} \\\\\n"
+         "\\cmidrule(lr){3-5}\\cmidrule(l){6-7}\n"
+         "graph & fam. & \\qk{} & \\kbest{} & \\fk{} & \\qk{} & \\fk{} \\\\\n\\midrule\n")
+prev = 1
+ms = lambda x: f"{x:.0f}" if x >= 100 else f"{x:.1f}"
+for g, fam in OPS:
+    if fam != prev:
+        body += "\\addlinespace\n"
+        prev = fam
+    r = tt.loc[g]
+    body += (f"{g:<18} & {fam} & {ms(r.quick)} & {ms(r.kbest)} & {ms(r['filter'])} & "
+             f"{fmt(r.kbest / r.quick)} & {fmt(r.kbest / r['filter'])} \\\\\n")
+body += "\\bottomrule\n\\end{tabular}\n"
+write("times", f"% times: medians of {SRC}/robust.csv and {SRC}/hubs.csv (docs/paper/tables.py)\n", body)
 
 # --- engineering -------------------------------------------------------------
 e = medians("engineering")
@@ -147,12 +161,13 @@ if f.exists():
     c = pd.read_csv(f)
     c["L1"] = c.I1mr + c.D1mr + c.D1mw
     c["LL"] = c.ILmr + c.DLmr + c.DLmw
-    c["cyc"] = c.Ir + 10 * c.L1 + 100 * c.LL + 15 * (c.Bcm + c.Bim)
+    c["BM"] = c.Bcm + c.Bim
+    c["cyc"] = c.Ir + 10 * c.L1 + 100 * c.LL + 15 * c.BM
     c = c.set_index(["graph", "variant", "hwpref"])
-    body = ("\\begin{tabular}{@{}llrrrrrr@{}}\n\\toprule\n"
-            "graph & & Ir & Dr & \\multicolumn{2}{c}{LL misses} & \\multicolumn{2}{c}{est. cycles} \\\\\n"
-            "\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\n"
-            " & & & & no pref. & pref. & no pref. & pref. \\\\\n\\midrule\n")
+    body = ("\\begin{tabular}{@{}llrrrrrrr@{}}\n\\toprule\n"
+            "graph & & $I_r$ & L1 misses & mispred. & \\multicolumn{2}{c}{LL misses} & \\multicolumn{2}{c}{est. cycles} \\\\\n"
+            "\\cmidrule(lr){6-7}\\cmidrule(l){8-9}\n"
+            " & & & & & no pref. & pref. & no pref. & pref. \\\\\n\\midrule\n")
     first = True
     for g in ["jsbm/dense-40k", "real/twitter-ego", "powerlaw/mid", "uniform/dense"]:
         if (g, "filter", "no") not in c.index:
@@ -163,7 +178,7 @@ if f.exists():
         for v, lab in [("filter", "\\fk{}"), ("kbest", "\\kbest{}")]:
             no, yes = c.loc[(g, v, "no")], c.loc[(g, v, "yes")]
             name = re.sub("/", " ", short(g) if g.startswith("real/") else g) if v == "filter" else ""
-            body += (f"{name} & {lab} & {no.Ir / 1e6:.0f} & {no.Dr / 1e6:.0f} & {no.LL / 1e6:.2f} & "
+            body += (f"{name} & {lab} & {no.Ir / 1e6:.0f} & {no.L1 / 1e6:.2f} & {no.BM / 1e6:.2f} & {no.LL / 1e6:.2f} & "
                      f"{yes.LL / 1e6:.2f} & {no.cyc / 1e6:.0f} & {yes.cyc / 1e6:.0f} \\\\\n")
     body += "\\bottomrule\n\\end{tabular}\n"
     write("cachesim", f"% generated from {CSRC}/callgrind.csv (docs/paper/tables.py)\n", body)

@@ -15,15 +15,16 @@ cycles as $I_r + 10\,(\text{L1 misses}) + 100\,(\text{LL misses}) +
 four graphs: a dense block model without hubs, a real ego network, a
 Chung--Lu power-law graph with hubs, and the dense uniform $G(n,m)$. The
 script is \texttt{tools/cachesim.sh}. On the first three the measured
-\kbest{}/\fk{} time ratios are $1.03$, $2.00$ and $4.63$ (\cref{tab:ops}), and the cycle
+\kbest{}/\fk{} time ratios are $1.03$, $2.00$ and $4.63$ (\cref{tab:times}), and the cycle
 estimates with the prefetcher rank them in the same order ($1.20$, $1.46$,
 $5.33$).
 
 \begin{table}[H]
 \centering
-\caption{Cache simulation of \fk{} and \kbest{}, in millions: instructions
-(Ir), data reads (Dr), last-level misses and estimated cycles, without and with
-the simulated hardware prefetcher.}
+\caption{Cache simulation of \fk{} and \kbest{}, in millions: every term of the
+cycle estimate, that is instructions ($I_r$), L1 misses, mispredicted branches and
+last-level (LL) misses, and the resulting cycles. The simulated prefetcher
+(pref.) changes only the LL misses.}
 \label{tab:cachesim}
 \small
 \input{sections/tab_cachesim}
@@ -31,64 +32,27 @@ the simulated hardware prefetcher.}
 
 \subsection{Cause 1: the prefetcher serves \fk{}, not \kbest{}}
 
-On the dense block model \kbest{} executes 38\% more instructions than \fk{}
-and reads $2.25\times$ as much data (\cref{tab:cachesim}). In the operation counts of
-\cref{sec:analysis} this is the price of the heap and of the rescans. Yet it
-misses the last-level cache \emph{less} often: 2.09M misses against 4.08M.
-Without a prefetcher, the estimate puts \kbest{} 20\% \emph{ahead} (572M against
-711M cycles), which is what the operation-count argument predicted.
+On the dense block model and on the twitter network \kbest{} executes
+$1.4$--$1.6\times$ the instructions of \fk{} but, without a prefetcher, misses
+the last-level cache less often (\cref{tab:cachesim}). The prefetcher changes the picture. It removes
+$75$--$80\%$ of the misses of \fk{} and only $46$--$54\%$ of those of \kbest{}, and
+the estimated cycles go from $0.80$ to $1.20$ times those of \fk{} on the first
+graph and from $1.19$ to $1.46$ on the second.
 
-The prefetcher reverses the ranking. It removes 80\% of the misses of \fk{}
-but only 54\% of those of \kbest{}, and \fk{} ends up 20\% ahead. The twitter
-ego network shows the same effect: the prefetcher removes 75\% of the misses
-of \fk{} and 46\% of those of \kbest{}, and the gap grows from 19\% to 46\%.
-The dense uniform graph is the counter-example that confirms the mechanism.
-There \kbest{} pops 0.4\% of the edges, and almost all its work is the first
-scan and the refills, each a sequential pass over one star. The prefetcher
-then removes 90\% of its misses, more than the 60\% it removes from \fk{}, and
-\kbest{} stays ahead with it (153M against 216M cycles; the measured time ratio is $0.77$, \cref{tab:ops}).
-
-The reason lies in the access patterns. Every pass of \fk{}, the split around a
-pivot, the filter and the sort of a small segment, walks a contiguous range of
-the edge list from left to right. Its misses are compulsory but predictable:
-the prefetcher sees the stream and fetches the next lines before they are
-needed. \kbest{} touches memory in the order of the heap. Each extraction moves
-to the block and the edges of whichever star holds the next lightest head, at
-an address that depends on the comparison just made, and a refill rereads a
-star that was last touched long ago and has since been evicted. These misses
-are fewer, but almost none of them can be predicted. The software prefetch of
-the next star (\cref{tab:engineering}) attacks exactly these misses: it is
-worth up to 52\%, but it can only look one extraction ahead.
-
-The same mechanism explains why the gap grows with $n$ (\cref{sec:results}).
-While the whole working set fits in cache, the order of the accesses does not
-matter. Once it no longer fits, each random access becomes a DRAM access,
-while each sequential one is still served by the prefetcher.
+The reason is the order of the accesses. \fk{} walks contiguous ranges of the
+edge list, and the prefetcher loads the next lines before they are needed.
+\kbest{} follows the order of the heap, so each extraction jumps to another star
+at an address that is hard to predict. The dense uniform graph confirms this
+explanation. There \kbest{} extracts only $0.4\%$ of the edges and spends almost
+all its time in sequential passes over long stars, the prefetcher removes $90\%$
+of its misses, and \kbest{} is faster than \fk{} (\cref{tab:times}).
 
 \subsection{Cause 2: hubs whose neighbours are not linked}
 
-On the power-law graph the picture is different. \kbest{} misses the cache
-about as often as \fk{} without the prefetcher and less with it, yet it
-executes $7.7\times$ the instructions (\cref{tab:cachesim}) and is $4.6\times$
-slower (\cref{tab:ops}). The annotated
-profile shows that 94\% of the instructions are in the drain loop, and most of
-those in the refills. The refills read the edge list $10.2$ times over, against
-$1.5$ times on the block model and $1.9$ times on twitter
-(\cref{tab:ops}).\footnote{Reads of
-\texttt{star\_edges[i]} in the refill loop, divided by $m$.}
-
-This is the second case of the hub analysis in \cref{sec:analysis}. In a
-Chung--Lu graph the neighbours of a hub are not linked among themselves, so no
-edge of the hub becomes internal before it is extracted. Every refill reads
-the whole remaining star, drops nothing, and keeps $K$ edges, which Kruskal
-consumes before asking for the next refill. A star of $s$ edges is read about
-$s/K$ times, $\approx s^2/(2K)$ edge reads in total, where \fk{} reads it a
-logarithmic number of times. A larger $K$ divides this cost but does not
-change its shape, and on the grid $K=8$ was no faster than $K=3$
-(\cref{sec:results}), because a larger buffer holds more edges that become
-internal while they wait.
-
-The DC-SBM grid of \cref{fig:grid} puts its hubs inside communities, which is
-the favourable case of the analysis. It still shows a $2\times$ gap, so the
-two causes add up: hubs make the stars long, and a long star that is reread
-in heap order costs both the rereads and their unpredictable misses.
+On the power-law graph the cache is not the problem, since with the prefetcher
+\kbest{} misses less often than \fk{}. The problem is the amount of work. \kbest{}
+executes $7.7\times$ the instructions, because its refills read the edge list
+$10.2$ times (\cref{tab:ops}). This is family 3 of \cref{sec:families}, where the
+neighbours of a hub are not linked and every refill reads almost the whole star
+again. Hubs inside communities avoid this quadratic cost but not the first cause,
+and on the grid of \cref{fig:grid} \kbest{} is still about $2\times$ slower.

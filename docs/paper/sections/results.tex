@@ -23,40 +23,47 @@ graphs of the suite (the tiny correctness cases excluded).}
 \input{sections/tab_robust}
 \end{table}
 
+\subsection{Measured times on the counted graphs}
+
+\Cref{tab:times} gives the times on the graphs of \cref{tab:ops}, to be compared
+with the predictions of \cref{sec:prediction}. The next two subsections discuss
+them together with the rest of the suite and the large graphs.
+
+\begin{table}[H]
+\centering
+\caption{Median times on the graphs of \cref{tab:ops}, grouped by family
+(\cref{sec:families}). A ratio below 1 means that \kbest{} is faster.}
+\label{tab:times}
+\small
+\input{sections/tab_times}
+\end{table}
+
 \subsection{\kbest{} against \qk{}}
 
-\Cref{sec:prediction} expects \kbest{} to be faster than \qk{} where \qk{} has
-to sort most of the list (family 2), and a tie where \qk{} stops early
-(family 1). On the 10 large graphs, all with Jaccard weights and $k\approx m$,
-\kbest{} is faster than \qk{} on all 10, by $1.5$--$4.8\times$
-(\cref{tab:big}). In the suite it is faster by $4.9\times$ on gplus-ego,
-$3.4\times$ on jsbm dense-40k, and $8.5\times$ on the block model with light
-in-block edges, where \qk{} extracts 98\% of the edges (\cref{tab:ops}). With uniform weights
-\qk{} stops after 0.4--9\% of the edges, and the two are within 5\% on the
-dense $G(n,m)$ and at degree 100. \kbest{} is $1.65\times$ faster on
-$K_{2000}$ (\cref{tab:ops}, family 1), and $3.3\times$ slower on the block model whose weights do not
-depend on the blocks, where \qk{} stops after 2\% of the edges. On family 1
-\kbest{} executes more instructions, 111M against 39M on the dense $G(n,m)$,
-because of the \find{} calls of its refills, and \qk{} mispredicts more
-branches, 1.98M against 1.30M, because the outcome of a pivot comparison is
-hard to predict. The two effects roughly cancel there, while on $K_{2000}$ the
-mispredictions are 1.70M against 0.46M and \kbest{} is faster. \kbest{} is slower on sparse graphs,
-where stars hold two or three edges and the heap costs more than the scan
-saves: $1.6\times$ on the BayArea road network and $1.5\times$ on Amazon. In
-total it is slower than \qk{} on 13 of the 31 graphs: the sparse ones, the
-power-law ones (family 3), and the block model above.
+The measurements follow the operation count. Where Kruskal reads most of the
+edges \kbest{} is faster, by up to $8.5\times$ in family 2 (\cref{tab:times}) and by
+$1.5$--$4.8\times$ on all ten large graphs (\cref{tab:big}).
+
+Where Kruskal stops early the result depends on the graph. On the uniform graphs
+the two are within $5\%$, except on $K_{2000}$, where \kbest{} is $1.65\times$
+faster. \kbest{} executes more instructions, because of its \find{} calls, but
+mispredicts fewer branches than the partitions of \qk{}. On the dense block model
+with uniform weights, where \qk{} reads only $2\%$ of the edges, \kbest{} is
+$3.3\times$ slower.
+
+Overall \kbest{} is slower on 13 of the 31 graphs of the suite. Most of them are
+sparse, with an average degree of at most 16, so the stars are short and the heap
+costs more than the scan saves. The largest ratios among the others are on that
+block model, on the power-law graph of family 3 ($1.98$) and on the dense geometric
+graph ($1.53$).
 
 \subsection{\kbest{} against \fk{}}
 
-The operation count shows an exchange of fewer writes for more \find{} calls on
-families 1 and 2, and a higher cost for \kbest{} on family 3. \kbest{} is slower than \fk{} on 27
-of the 31 graphs of the suite (median ratio $1.61$) and on 9 of the 10 large
-graphs (median $1.64$, \cref{tab:big}). It is faster on three graphs with random
-weights of degree 500--2000, by up to $2.2\times$ on $K_{2000}$, and on the block
-model with light in-block edges ($0.91$, \cref{tab:ops}). It ties on the dense
-block model with uniform weights ($1.02$), on the dense one with Jaccard weights
-($1.03$, \cref{tab:ops}) and on the 300k block model of degree 269 without hubs
-($0.93$, \cref{tab:big}).
+\kbest{} is slower than \fk{} on 27 of the 31 graphs of the suite, with a median
+ratio of $1.61$, and on 9 of the 10 large ones (\cref{tab:big}). The writes it saves
+do not make up for its additional \find{} calls and heap operations. The
+exceptions are dense graphs without hubs, where it is up to $2.2\times$ faster
+(\cref{tab:times}).
 
 \begin{table}[H]
 \centering
@@ -67,23 +74,12 @@ the 1\% largest stars, a measure of the hubs. Sorted by it.}
 \resizebox{\linewidth}{!}{\input{sections/tab_big}}
 \end{table}
 
-The hubs make it \emph{worse}, not better. \Cref{fig:grid} isolates the two
-factors on the DC-SBM grid, which varies the degree and the hub strength one at
-a time. Without hubs the ratio falls as the degree grows, from $1.17$ at degree
-96 to $0.94$ at degree 302, and on five denser graphs without hubs, of degree
-240--1300, \kbest{} is faster than \fk{} on all five ($0.65$--$0.98$), although
-Prim is faster still. What
-matters is the length of the stars and not only the size of the union-find. The
-lowest ratio of the five, $0.65$, is on a graph of 100k vertices and degree
-1300, whose parent array takes 400\,KB and does not fit in the L1 cache, while on
-the sparse jsbm graph of 4k vertices, whose array does fit, \kbest{} is
-$1.27\times$ slower. With hubs the ratio stays at $1.7$--$2.0$ at every
-degree, and the size of the hub stars does not help. Taking $K=8$ instead of 3
-does not help either: it is slightly slower almost everywhere. The large graphs
-of \cref{tab:big} agree: the two synthetic graphs with hubs are $1.8\times$ slower, their twins
-without hubs $0.93$--$1.22\times$. The real graph with hubs that comes closest
-is indochina ($1.14$), whose hubs link pages of the same site: exactly the
-clustered neighbourhoods of \cref{sec:analysis}.
+\Cref{fig:grid} separates the effect of the degree from that of the hubs. Without
+hubs the ratio falls as the degree grows, from $1.17$ at degree 96 to $0.94$ at
+degree 302. On a further graph of 100k vertices and degree 1300, not in the figure,
+it is $0.65$. With hubs it stays at $1.7$--$2.0$ at every degree. Long stars therefore help \kbest{}
+only when all the stars are long, and a larger buffer ($K=8$) does not change
+this.
 
 \begin{figure}[H]
 \centering

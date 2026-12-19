@@ -127,19 +127,58 @@ plus one $\find(u)$ per call, and are absorbed by (E).
 
 \paragraph{(E) Refills.} A refill of $S(u)$ reads the whole current star,
 with one comparison with the threshold per edge, one \find{} per edge above
-it, and one write per edge it keeps. A refill happens when the $K$ slots of
-the previous scan have been consumed, so $S(u)$ is refilled at most
-$\lceil c(u)/K\rceil$ times. Each refill removes from the star at least the
-$K$ edges consumed since the previous scan, and in addition every edge that
-has become internal. So $d_{r+1}(u)\le d_r(u)-K$, and
+it, and one write per edge it keeps. Its cost is therefore proportional to the
+number of edges it reads. The $r$-th refill of $S(u)$ reads $d_r(u)$ edges, and
+we count the reads of one star and of the whole graph as
 \[
-  T_E=\sum_u\sum_{r\ge1}d_r(u)
-  \;\le\;\sum_u d(u)\Big\lceil\frac{c(u)}{K}\Big\rceil
-  \quad\text{and}\quad
+  T_E(u)=\sum_{r\ge1}d_r(u),\qquad T_E=\sum_uT_E(u).
+\]
+Two bounds on $T_E(u)$ follow from the algorithm alone, without any assumption on
+the graph or on the weights.
+
+The first bound multiplies the number of refills by the largest cost of one. A
+refill starts only when every slot of the buffer has been used, either by an
+extraction or by a skip. The buffer holds $K$ edges after every scan, except
+possibly the last one, which may find fewer than $K$ edges left. Since $c(u)$
+edges are used in total, there are at most $\lceil c(u)/K\rceil$ refills. Each of
+them reads at most the $d(u)$ edges of the initial star, hence
+\[
+  T_E(u)\;\le\;d(u)\Big\lceil\frac{c(u)}{K}\Big\rceil .
+\]
+
+The second bound takes into account that the star becomes shorter. The first scan
+does not write to the star, so the first refill still finds all its edges and
+$d_1(u)=d(u)$. A refill then removes the $K$ edges used since the previous scan,
+which are at or below the threshold, and also every other edge that has become
+internal. The number of internal edges is not known in general, but it is never
+negative, so at least $K$ edges disappear each time, or the whole star if fewer
+are left. As long as edges remain, this gives
+\[
+  d_{r+1}(u)\le d_r(u)-K
+  \qquad\text{and, by induction,}\qquad
+  d_r(u)\le d(u)-(r-1)K .
+\]
+The refills thus read at most $d(u)$, $d(u)-K$, $d(u)-2K$ edges and so on, until
+the star is empty. These values decrease with $r$, so each term after the first is
+at most the integral of $d(u)-xK$ over the unit interval that precedes it, and
+\[
+  T_E(u)\;\le\;d(u)+\int_0^{d(u)/K}\big(d(u)-xK\big)\,dx
+  \;=\;d(u)+\frac{d(u)^2}{K}-\frac{d(u)^2}{2K}
+  \;=\;\frac{d(u)^2}{2K}+d(u).
+\]
+In other words there are about $d(u)/K$ refills, which read $d(u)/2$ edges on
+average. Summing over the stars we obtain
+\[
+  T_E\le\sum_ud(u)\Big\lceil\frac{c(u)}{K}\Big\rceil
+  \qquad\text{and}\qquad
   T_E\le\sum_u\Big(\frac{d(u)^2}{2K}+d(u)\Big).
 \]
-We write $T_E(u)=\sum_{r\ge1}d_r(u)$ for the refill reads of one star, so that
-$T_E=\sum_uT_E(u)$.
+The first bound is the better one when few edges of a long star are used, the
+second when most of them are. The second is a worst case that a hub whose
+neighbours are leaves reaches up to lower-order terms, because none of its edges
+becomes internal before it is extracted. When many edges become internal between
+two refills both bounds are far from the actual cost, and \cref{sec:families}
+replaces them with sharper estimates.
 
 \begin{proposition}
 \label{prop:kbest}
@@ -429,7 +468,7 @@ trees between one refill and the next and the stored roots would be out of date.
 
 \begin{table}[H]
 \centering
-\caption{Operation counts per edge ($/m$) and time ratios. \emph{fam.} is the
+\caption{Operation counts per edge ($/m$). \emph{fam.} is the
 family of \cref{sec:families}. Reads and writes are edges read and written, and
 \find{} counts every call, two per \textsc{union}. For \kbest{}, \emph{refill}
 is the edges read by the refills, to which the first scan adds $1.0\,m$ on every
