@@ -19,7 +19,7 @@ endif
 # library sources (main.c is NOT part of the library)
 # DHeap.h, FibHeap.h, AVL.h, UnionFInd.h, Sorting.h and hashmap.h are single headers: nothing to compile
 SRC = src/graph.c src/list.c src/star_impl.c src/matrix_impl.c src/queue.c src/stack.c \
-      src/importer.c src/traversal.c src/export.c
+      src/importer.c src/traversal.c src/mst.c src/export.c
 HDR = $(wildcard include/*.h) $(wildcard src/*.h)
 OBJ = $(SRC:src/%.c=build/%.o)
 LIB = bin/libgraph.a
@@ -110,21 +110,26 @@ suite:
 bin/gen_mst_bin: tools/gen_mst_bin.c bench/jaccard.h $(HDR) | bin
 	$(CC) -std=gnu11 -Wall -Wextra -O2 -fopenmp -Iinclude $< -lm -o $@
 
+# Hubs with a given number of groups in their neighbourhood (hub analysis)
+bin/gen_mst_hubs: tools/gen_mst_hubs.c bench/jaccard.h $(HDR) | bin
+	$(CC) -std=gnu11 -Wall -Wextra -O2 -fopenmp -Iinclude $< -lm -o $@
+
 # --- big MST bench ----------------------------------------------------------
-# Filter-Kruskal, hybrid and K-best on graphs of 10M - 120M edges (see
-# bench/mst_big.c; tools/fetch_mst_graphs.sh big fetches and generates them).
-# BIGFLAGS is compiled into src/traversal.c, so the bench is always relinked:
+# Every variant on graphs of 10M - 151M edges (see bench/mst_big.c;
+# tools/fetch_mst_graphs.sh big fetches and generates them). BIGFLAGS is
+# compiled into src/mst.c, so the bench is always relinked:
 #
 #   make big                                              defaults
 #   make big BIG="orkut 5"                                one graph, best of 5
-#   make big BIGFLAGS="-DFS_TARGET=8 -DFKB_TARGET=8 -DKB_K=8"   same target for both
+#   make big BIGFLAGS="-DKB_K=8"                          K-best with 8 slots per star
 BIG      ?=
 BIGFLAGS ?=
 
 big:
 	$(MAKE) --no-print-directory OPT=-O2 $(LIB)
 	$(CC) -std=c11 -Wall -Wextra -g -Iinclude -O2 $(BIGFLAGS) -DBIGFLAGS='"$(BIGFLAGS)"' \
-		bench/mst_big.c src/traversal.c $(filter-out build/traversal.o,$(OBJ)) -lm -o bin/mst_big
+		bench/mst_big.c src/mst.c \
+		$(filter-out build/mst.o,$(OBJ)) -lm -o bin/mst_big
 	bin/mst_big $(BIG)
 
 clean:

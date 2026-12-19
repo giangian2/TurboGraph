@@ -71,27 +71,4 @@ void        traversal_cleanup(Traversal** t);
 #define AUTO_FREE_TRAVERSAL __attribute__((cleanup(traversal_cleanup))) Traversal*
 #define AUTO_FREE_COMPONENTS __attribute__((cleanup(components_cleanup))) Components*
 
-/* ---- MST -------------------------------------------------------- */
-
-/* ---- algorithms ------------------------------------------------- */
-/*
- * Minimum spanning forest of an undirected graph g by Kruskal. The edge list
- * holds the edges of g, each once (see EdgeList / StarEdgeList in Graph.h),
- * and is reordered in place. Returns a malloc'd array of the forest edges
- * (to free()), *mst_size receives its length: n - 1 if g is connected,
- * n - #components otherwise. NULL on error or directed g.
- *
- * The variants differ in how much they sort. Those that exploit the edges
- * being grouped by source take a StarEdgeList, the others any EdgeList.
- */
-GraphEdge* graph_mst_kruskal(const Graph* g, EdgeList edges, int* mst_size);
-GraphEdge* graph_mst_quick_kruskal(const Graph* g, EdgeList edges, int* mst_size);
-
-GraphEdge* graph_mst_quick_star_kruskal(const Graph* g, StarEdgeList edges, int* mst_size);
-GraphEdge* graph_mst_kbest_star_kruskal(const Graph* g, StarEdgeList edges, int* mst_size);
-GraphEdge* graph_mst_filter_star_kruskal(const Graph* g, StarEdgeList edges, int* mst_size);
-GraphEdge* graph_mst_filter_kbest_kruskal(const Graph* g, StarEdgeList edges, int* mst_size);
-
-GraphEdge* graph_mst_prim(const Graph* g, GraphEdge* edges, int* mst_size);
-
 #endif /* TRAVERSAL_H */

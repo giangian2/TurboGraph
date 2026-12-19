@@ -2,6 +2,7 @@
 #include "../include/Graph.h"
 #include "../include/Importer.h"
 #include "../include/Sorting.h"
+#include "../include/Mst.h"
 #include "../include/Traversal.h"
 #include "../include/Generator.h"
 #include <stdio.h>

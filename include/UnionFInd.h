@@ -11,6 +11,11 @@
 #define UF_TYPE DEFAULT_UF_TYPE
 #endif
 
+// Called once per find, before the walk: a counter can hook here
+#ifndef UF_ON_FIND
+#define UF_ON_FIND() ((void)0)
+#endif
+
 #ifndef UF_NULL_VALUE
 #define UF_NULL_VALUE ((UF_TYPE) - 1)
 #endif
@@ -45,6 +50,9 @@ typedef struct
 #define uf_count(uf) (uf__hdr(uf)->count)
 #define uf_sets(uf) (uf__hdr(uf)->sets)
 #define uf_find(uf, u) (uf__find(uf__hdr(uf), (UF_TYPE)(u)))
+// Root of u without path compression: only reads, safe while other threads read too
+#define uf_root(uf, u) (uf__root(uf__hdr(uf), (UF_TYPE)(u)))
+#define uf_is_root(uf, u) (uf__parent(uf__hdr(uf))[(u)] == UF_NULL_VALUE)
 // Returns true if u and v were in different trees (i.e. a merge happened)
 #define uf_union(uf, u, v) (uf__union(uf__hdr(uf), (UF_TYPE)(u), (UF_TYPE)(v)))
 #define uf_connected(uf, u, v) (uf_find(uf, u) == uf_find(uf, v))
@@ -94,37 +102,52 @@ static inline void uf__free(uf_header_t* uf_head)
     free(uf_head);
 }
 
+// Walks parent[] up to the root of u, writing nothing
+static inline UF_TYPE uf__root(uf_header_t* uf_header, UF_TYPE u)
+{
+    const UF_TYPE* parent = uf__parent(uf_header);
+
+    while (parent[u] != UF_NULL_VALUE)
+    {
+        u = parent[u];
+    }
+    return u;
+}
+
+/*
+ * Root of u, with path halving: one pass, every node visited is hooked to its
+ * grandparent. With union by rank it keeps the O(alpha(n)) amortized bound
+ * of full path compression (Tarjan, van Leeuwen 1984) without a second walk
+ * of the path. When the grandparent is already the root it returns without
+ * writing: the common case, the trees stay flat. The bounds check is
+ * compiled only with -DDEBUG: it costs a branch on every call.
+ */
 static inline UF_TYPE uf__find(uf_header_t* uf_header, UF_TYPE u)
 {
+#ifdef DEBUG
     if ((size_t)u >= uf_header->count)
     {
         printf("Union find index out of range!");
         return UF_NULL_VALUE;
     }
+#endif
+
+    UF_ON_FIND();
 
     UF_TYPE* parent = uf__parent(uf_header);
-    UF_TYPE  root   = u;
 
-    while (parent[root] != UF_NULL_VALUE)
+    while (parent[u] != UF_NULL_VALUE)
     {
-        root = parent[root];
+        const UF_TYPE up = parent[u];
+        const UF_TYPE gp = parent[up];
+        if (gp == UF_NULL_VALUE)
+        {
+            return up;
+        }
+        parent[u] = gp;
+        u         = gp;
     }
-
-    // Fast path: u is the root or already hooked to it, nothing to compress
-    if (u == root || parent[u] == root)
-    {
-        return root;
-    }
-
-    // Path compression: second pass hooks every node on the path directly to the root
-    while (u != root)
-    {
-        UF_TYPE next = parent[u];
-        parent[u]    = root;
-        u            = next;
-    }
-
-    return root;
+    return u;
 }
 
 static inline bool uf__union(uf_header_t* uf_header, UF_TYPE u, UF_TYPE v)
