@@ -1,12 +1,12 @@
 CC      = gcc
-
+NVCC	= nvcc
 # Optimization level, overridable from the command line:
 #   make            ordinary build, -O0, easy to step through
 #   make OPT=-O2    optimized build, required for profiling and measuring
 # Changing OPT invalidates the objects already compiled (see $(OPTSTAMP)
 # below), so build/ can never end up holding a mix of the two.
 OPT     ?= -O0
-
+CUDA	?= 0
 # Structured debug logging (see include/Debug.h), off by default:
 #   make            LOG_DEBUG/LOG_ERROR compile to nothing
 #   make DEBUG=1    -DDEBUG, every LOG_DEBUG/LOG_ERROR prints to stderr
@@ -18,16 +18,33 @@ endif
 
 # library sources (main.c is NOT part of the library)
 # DHeap.h, FibHeap.h, AVL.h, UnionFInd.h, Sorting.h and hashmap.h are single headers: nothing to compile
-SRC = src/graph.c src/list.c src/star_impl.c src/matrix_impl.c src/queue.c src/stack.c \
-      src/importer.c src/traversal.c src/mst.c src/export.c
-HDR = $(wildcard include/*.h) $(wildcard src/*.h)
-OBJ = $(SRC:src/%.c=build/%.o)
-LIB = bin/libgraph.a
+SRC 		= src/graph.c src/list.c src/star_impl.c src/matrix_impl.c src/queue.c src/stack.c \
+      		src/importer.c src/traversal.c src/mst.c src/export.c
+HDR 		= $(wildcard include/*.h) $(wildcard src/*.h)
+OBJ 		= $(SRC:src/%.c=build/%.o)
+LIB 		= bin/libgraph.a
+
+LDLIBS = -lm
+
+CUDA      ?= 0
+GPU_ARCH  ?= native
+CUDA_HOME ?= /usr/local/cuda
+NVCC      ?= $(CUDA_HOME)/bin/nvcc
+CUDA_LIBS ?= -L$(CUDA_HOME)/lib64 -lcudart_static -lstdc++ -lpthread -ldl -lrt
+NVFLAGS    = -std=c++17 -O3 -arch=$(GPU_ARCH) -Iinclude -Icuda/include
+CUDATAG    = off
+ifeq ($(CUDA),1)
+CFLAGS  += -DGRAPH_CUDA -Icuda/include
+OBJ     += $(patsubst cuda/%.cu,build/%.cu.o,$(wildcard cuda/*.cu))
+HDR     += $(wildcard cuda/include/*.h)
+LDLIBS  += $(CUDA_LIBS)
+CUDATAG  = $(GPU_ARCH)
+endif
 
 # Witness of the optimization level (and DEBUG setting) build/ was produced
 # with: the file name embeds both, so switching either means it does not
 # exist, the rule fires and throws the stale objects away before recompiling.
-OPTSTAMP = build/.opt$(subst -,,$(OPT))-debug$(DEBUG)
+OPTSTAMP = build/.opt$(subst -,,$(OPT))-debug$(DEBUG)-cuda-$(CUDATAG)
 
 all: $(LIB) bin/main
 
@@ -40,6 +57,12 @@ $(LIB): $(OBJ) | bin
 
 build/%.o: src/%.c $(HDR) $(OPTSTAMP) | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+build/%.cu.o: cuda/%.cu $(HDR) $(OPTSTAMP) | build
+	$(NVCC) $(NVFLAGS) -c $< -o $@
+
+bin/cuda_test: cuda/test.c $(LIB) | bin
+	$(CC) $(CFLAGS) $< -Lbin -lgraph $(LDLIBS) -o $@
 
 $(OPTSTAMP): | build
 	rm -f build/*.o build/.opt* $(LIB)
