@@ -31,3 +31,9 @@ perf.data*
 
 # --- large generated exports at the root (321 MB, over the GitHub limit) ---
 /twitch_bfs.dot
+
+# --- local test runs of tools/full_bench.sh ---
+/results/laptop-test/
+
+# --- 530 MB road graph, over the GitHub limit ---
+/res/WesternUSA.dot
