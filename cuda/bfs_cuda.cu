@@ -3,6 +3,24 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
+static unsigned int init_first_frontier(const char* h_csr, size_t offset_to, unsigned int* h_active_frontier, unsigned int root)
+{
+    const unsigned int* to = (const unsigned int*)(h_csr + offset_to);
+    unsigned int first_edge_u = to[root];
+    unsigned int last_edge_u  = (root + 1u < n) ? to[root + 1u] : n_arcs;
+
+    unsigned int kept = 0;
+    for (unsigned int j = first_edge_u; j < last_edge_u; ++j)
+    {
+ 	h_active_frontier[kept] = j; //SAVE THE ARC ID WE NEED TO EXPLORE IN THE FIRST LEVEL 
+	kept++;
+    }
+
+    return kept;
+}
+	
+
 __global__ void scatter_kernel(
     const char* csr_data,
     unsigned int n,
@@ -46,21 +64,42 @@ int bfs_cuda(
     unsigned int* d_edge_u          = NULL;
     unsigned int* d_block_explored  = NULL;
     unsigned int* h_block_explored  = NULL;
+    unsigned int* d_active_frontier = NULL; //ACTIVE FRONTIER AT EACH ITERATION ON  DEVICE
+    unsigned int* d_next_frontier   = NULL;
+    unsigned int* d_frontier_length = NULL; //LENGHT OF THE ACTIVE FORNTIER
+    
+    unsigned int* d_next_frontier_length = NULL;
 
     unsigned int root_u = (unsigned int)root;
     unsigned int zero   = 0u;
 
+    /**********************************************HOST ALLOC*****************************************************/   
+    unsigned int* h_block_explored = (unsigned int*)malloc(sizeof(unsigned int) * blocks);
+
+    unsigned int* h_active_frontier = (unsigned int*)malloc(sizeof(unsigned int) * g->m); //ACTIVE NODES AT EACh ITERATION
+
+    //we need to initialize the first available forntier with nodes of the rott's star
+
+    unsigned int h_frontier_length = init_first_frontier(csr_data, offset_to, h_active_frotnier, (unsigned int)root);
+
+    /**********************************************DEVICE ALLOC***************************************************/
     cudaError_t err = cudaMalloc((void**)&d_csr, bytes);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_block_explored, sizeof(unsigned int) * blocks);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_edge_u, sizeof(unsigned int) * (n_arcs > 0u ? n_arcs : 1u));
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_active_frontier, sizeof(unsigned int)* g->m);
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_next_frontier, sizeof(unsigned int) * g->m);
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_frotnier_length, sizeof(unsigned int));
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_next_frontier_length, sizeof(unsigned int));
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_parent, sizeof(unsigned int) * n);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_dist, sizeof(unsigned int) * n);
 
     if (err == cudaSuccess) err = cudaMemset(d_dist, 0xFF, sizeof(unsigned int) * n);
     if (err == cudaSuccess) err = cudaMemset(d_parent, 0xFF, sizeof(unsigned int) * n);
     if (err == cudaSuccess) err = cudaMemcpy(d_csr, g->data, bytes, cudaMemcpyHostToDevice);
-
-    /* Imposta la sorgente a distanza 0 */
+    if (err == cudaSuccess) err = cudaMemcpy(d_active_frotnier, h_active_frotnier, sizeof(unsigned int) * g->m, cudaMemcpyHostToDevice);
+    if (err == cudaSuccess) err = cudaMemset(d_next_frontier, 0x00, sizeof(unsigned int) *  g->m);
+    if (err == cudaSuccess) err = cudaMemcpy(d_frontier_length, &h_frontier_length, sizeof(unsigned int), cudaMemcpyHostToDevice);
+    if (err == cudaSuccess) err = cudaMemset(d_next_frontier_length, &zero, sizeof(unsigned int));
     if (err == cudaSuccess) err = cudaMemcpy(d_dist + root_u, &zero, sizeof(unsigned int), cudaMemcpyHostToDevice);
     if (err == cudaSuccess) err = cudaMemcpy(d_parent + root_u, &root_u, sizeof(unsigned int), cudaMemcpyHostToDevice);
 
@@ -71,7 +110,6 @@ int bfs_cuda(
         if (err == cudaSuccess) err = cudaDeviceSynchronize();
     }
 
-    h_block_explored = (unsigned int*)malloc(sizeof(unsigned int) * blocks);
     if (!h_block_explored)
         err = cudaErrorMemoryAllocation;
 
@@ -110,12 +148,20 @@ int bfs_cuda(
     if (err == cudaSuccess) err = cudaMemcpy(t->parent, d_parent, sizeof(unsigned int) * n, cudaMemcpyDeviceToHost);
     if (err == cudaSuccess) err = cudaMemcpy(t->dist, d_dist, sizeof(unsigned int) * n, cudaMemcpyDeviceToHost);
 
+    //DVEICE FREE
+    cudaFree(d_active_frontier);
+    cudaFree(d_next_frontier);
+    cudaFree(d_frontier_length);
+    cudaFree(d_next_frontier_length);
     cudaFree(d_edge_u);
     cudaFree(d_dist);
     cudaFree(d_parent);
     cudaFree(d_block_explored);
     cudaFree(d_csr);
+
+    //HOST FREE
     free(h_block_explored);
+    free(h_active_frontier);
 
     if (err != cudaSuccess)
     {
@@ -155,6 +201,8 @@ __global__ void bfs_step_kernel(
     unsigned int* dist,
     unsigned int* parent,
     unsigned int* block_explored,
+    unsigned int* current_frontier,
+    unsigned int* next_frotnier,
     const unsigned int* edge_u)
 {
     __shared__ unsigned int s_explored;
