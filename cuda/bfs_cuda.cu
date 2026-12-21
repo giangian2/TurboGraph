@@ -4,6 +4,10 @@
 #include <stdlib.h>
 
 
+/******************************************************************************************************************************/
+//WE NEED AN OPERATION SUITE FOR BITWISE OPERATIONS WITH THE FRONTIER MASK
+/******************************************************************************************************************************/
+
 static unsigned int init_first_frontier(const char* h_csr, size_t offset_to, unsigned int* h_active_frontier, unsigned int root)
 {
     const unsigned int* to = (const unsigned int*)(h_csr + offset_to);
@@ -68,7 +72,13 @@ int bfs_cuda(
     unsigned int* d_next_frontier   = NULL;
     unsigned int* d_frontier_length = NULL; //LENGHT OF THE ACTIVE FORNTIER
     
+    // we have to optimize space so instead of having a complete array for the frotniers we will use a bitmask
     unsigned int* d_next_frontier_length = NULL;
+
+    //UNSIGNED INT = 32 bit , so we have to divide our arcs number with for each word (32bit)
+
+    unsigned int frontier_words  = (g->n + 31) / 32;
+    unsigned int frotnier_bytes  = frontier_words * sizeof(unsigned int);
 
     unsigned int root_u = (unsigned int)root;
     unsigned int zero   = 0u;
@@ -76,7 +86,7 @@ int bfs_cuda(
     /**********************************************HOST ALLOC*****************************************************/   
     unsigned int* h_block_explored = (unsigned int*)malloc(sizeof(unsigned int) * blocks);
 
-    unsigned int* h_active_frontier = (unsigned int*)malloc(sizeof(unsigned int) * g->m); //ACTIVE NODES AT EACh ITERATION
+    unsigned int* h_active_frontier = (unsigned int*)malloc(frontier_bytes); //ACTIVE NODES AT EACh ITERATION
 
     //we need to initialize the first available forntier with nodes of the rott's star
 
@@ -86,8 +96,8 @@ int bfs_cuda(
     cudaError_t err = cudaMalloc((void**)&d_csr, bytes);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_block_explored, sizeof(unsigned int) * blocks);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_edge_u, sizeof(unsigned int) * (n_arcs > 0u ? n_arcs : 1u));
-    if (err == cudaSuccess) err = cudaMalloc((void**)&d_active_frontier, sizeof(unsigned int)* g->m);
-    if (err == cudaSuccess) err = cudaMalloc((void**)&d_next_frontier, sizeof(unsigned int) * g->m);
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_active_frontier, frontier_bytes);
+    if (err == cudaSuccess) err = cudaMalloc((void**)&d_next_frontier, frontier_bytes);
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_frotnier_length, sizeof(unsigned int));
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_next_frontier_length, sizeof(unsigned int));
     if (err == cudaSuccess) err = cudaMalloc((void**)&d_parent, sizeof(unsigned int) * n);
@@ -96,8 +106,8 @@ int bfs_cuda(
     if (err == cudaSuccess) err = cudaMemset(d_dist, 0xFF, sizeof(unsigned int) * n);
     if (err == cudaSuccess) err = cudaMemset(d_parent, 0xFF, sizeof(unsigned int) * n);
     if (err == cudaSuccess) err = cudaMemcpy(d_csr, g->data, bytes, cudaMemcpyHostToDevice);
-    if (err == cudaSuccess) err = cudaMemcpy(d_active_frotnier, h_active_frotnier, sizeof(unsigned int) * g->m, cudaMemcpyHostToDevice);
-    if (err == cudaSuccess) err = cudaMemset(d_next_frontier, 0x00, sizeof(unsigned int) *  g->m);
+    if (err == cudaSuccess) err = cudaMemcpy(d_active_frotnier, h_active_frotnier, frotnier_bytes, cudaMemcpyHostToDevice);
+    if (err == cudaSuccess) err = cudaMemset(d_next_frontier, 0x00, frontier_bytes);
     if (err == cudaSuccess) err = cudaMemcpy(d_frontier_length, &h_frontier_length, sizeof(unsigned int), cudaMemcpyHostToDevice);
     if (err == cudaSuccess) err = cudaMemset(d_next_frontier_length, &zero, sizeof(unsigned int));
     if (err == cudaSuccess) err = cudaMemcpy(d_dist + root_u, &zero, sizeof(unsigned int), cudaMemcpyHostToDevice);
